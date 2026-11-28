@@ -1,11 +1,28 @@
 import type { MusicPack } from "@/src/lib/music";
 
+export type ClosureDesign = 
+    | {
+        kind : "wax";
+        shape : "classic" | "heart" | "butterfly" | "lotus";
+        color : string;
+        emblem : string;  
+    } 
+    | {
+        kind : "ribbon";
+        color : string;
+    }  
+    | { 
+        kind : "tape";
+        color : string;
+    };
+
 export type Design = {
     v : 1;
     theme : string;
     motif?: string;
     accent?: string;
     seal?: string;
+    closure?: ClosureDesign; 
     cardLayout?:string;
     ornament?: boolean;
     divider?: string;

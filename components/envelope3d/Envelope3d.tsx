@@ -19,9 +19,9 @@ import {
   type CardSpec,
   type CardTexts,
   type SlotFont,
+  type CardLayer
 } from "@/src/cards/spec";
-import { CardLayer } from "@/src/cards/spec";
-import { scale } from "motion";
+
 
 const SLOT_FONTS  : Record<SlotFont , string> = {
   serif : 'Georgia, "Times New Roman" , serif',
@@ -109,7 +109,7 @@ type CardTextureRenderer = {
 
 async function makeCardTexture(spec: CardSpec,texts: CardTexts): Promise<CardTextureRenderer> {
   const canvas = document.createElement("canvas");
-  canvas.width = 2048;
+  canvas.width = 1280;
   canvas.height = Math.round(canvas.width / spec.aspect);
 
   const ctx = canvas.getContext("2d")!;
@@ -911,7 +911,6 @@ function FlapShadow({ P, shape }: { P: React.RefObject<Progress>; shape: flapSha
 function Letter({
   P,
   map,
-  bump,
   aspect,
   open,
 }: {
@@ -938,22 +937,6 @@ function Letter({
     [paperWidth , halfHeight],
   );
 
-  const topTexture = useMemo(() => {
-    const texture = map.clone();
-    texture.repeat.set(1,0.5);
-    texture.offset.set(0,0.5);
-    texture.needsUpdate = true;
-    return texture;
-  },[map]);
-
-  const bottomTexture = useMemo(() => {
-    const texture = map.clone();
-    texture.repeat.set(1,0.5);
-    texture.offset.set(0,0);
-    texture.needsUpdate = true;
-    return texture;
-  },[map])
-
   useEffect(() => {
     const group = hinge.current;
     if(!group) return;
@@ -971,9 +954,6 @@ function Letter({
     if(!group) return;
 
     const u = P.current.pull;
-    const up = clamp01(u / 0.6);
-
-
 
     const clearY = H / 2 + halfHeight + 0.12;
     const extract = smooth(clamp01(u / 0.68));
@@ -1155,7 +1135,7 @@ function Scene({
 
       const now = clock.elapsedTime;
       if(animationStart.current === null)   animationStart.current = now;
-      if(now - lastAnimationFrame.current < 1/24)  return;
+      if(now - lastAnimationFrame.current < 1/16)  return;
       lastAnimationFrame.current = now;
       cardRenderer.redraw(now- animationStart.current);
     }) 
@@ -1249,7 +1229,7 @@ function Scene({
                   map={cardTex ?? letterTex}
                   bump={bump}
                   aspect={cardSpec?.aspect ?? LW / LH}
-                  open={!!cardTex && cardOpen}
+                  open={cardOpen && (!cardSpec || !!cardTex)}
                 />
 
                 {/* thick front pocket */}
