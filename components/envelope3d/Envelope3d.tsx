@@ -109,7 +109,7 @@ type CardTextureRenderer = {
 
 async function makeCardTexture(spec: CardSpec,texts: CardTexts): Promise<CardTextureRenderer> {
   const canvas = document.createElement("canvas");
-  canvas.width = 2048;
+  canvas.width = 1280;
   canvas.height = Math.round(canvas.width / spec.aspect);
 
   const ctx = canvas.getContext("2d")!;
@@ -1135,7 +1135,7 @@ function Scene({
 
       const now = clock.elapsedTime;
       if(animationStart.current === null)   animationStart.current = now;
-      if(now - lastAnimationFrame.current < 1/24)  return;
+      if(now - lastAnimationFrame.current < 1/16)  return;
       lastAnimationFrame.current = now;
       cardRenderer.redraw(now- animationStart.current);
     }) 
