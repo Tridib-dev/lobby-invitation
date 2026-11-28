@@ -11,12 +11,31 @@ export const MusicSchema = z.object({
     end : z.number().min(0).max(30),
 }).refine((m) => m.end - m.start >= 3, {message : "The loop must be atleat 3 seconds" , path : ["end"] })
  
+export const ClosureSchema = z.discriminatedUnion("kind" , [
+    z.object({
+        kind : z.literal("wax"),
+        shape : z.enum(["classic" , "heart" , "butterfly" , "lotus"]),
+        color : z.string().max(40),
+        emblem : z.string().max(40),
+    }),
+    z.object({
+        kind : z.literal("ribbon"),
+        color : z.string().max(40),
+    }),
+    z.object({
+        kind : z.literal("tape"),
+        color : z.string().max(40),
+    })
+])
+
+
 export const DesignSchema = z.object({
     v : z.literal(1),
     theme : z.string().max(40),
     motif : z.string().max(40).optional(),
     accent : z.string().max(40).optional(),
     seal : z.string().max(40).optional(),
+    closure: ClosureSchema.optional(), 
     cardLayout : z.string().max(40).optional(),
     ornament : z.boolean().optional(),
     divider : z.string().max(40).optional(),
