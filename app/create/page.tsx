@@ -13,12 +13,17 @@ import { saveMine } from "@/src/lib/myProjects";
 import StepDesign from "@/features/wizard/StepDesign";
 import DesignWorkspace from "@/features/design/DesignWorkspace";
 import DesignPreview from "@/features/design/DesignPreview";
+import StepClosure from "@/features/wizard/StepClosure";
+
 
 
 const STEPS : StepDef[] = [
     {id : "event" , label : "Event"},
     {id : "host" , label : "Host"},
-    { id: "design", label: "Design" },
+    { id: "envelope", label: "Envelope" },
+    { id: "closure", label: "Closure" },
+    { id: "card", label: "Invitation card" },
+    { id: "music", label: "Song" },
     {id : "access" , label : "Access"},
 ];
 
@@ -112,6 +117,9 @@ export default function CreatePage(){
                 <DesignWorkspace preview={<DesignPreview draft={draft} />}>
                     <StepDesign draft={draft} update={update} />
                 </DesignWorkspace>
+            )}
+            {step.id === "closure" && (
+                <StepClosure draft={draft} update={update} />
             )}
             {step.id === "access" &&  <StepAccess draft={draft} update={update} />}
         </WizardShell>
