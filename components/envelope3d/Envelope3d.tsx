@@ -1221,34 +1221,34 @@ function Seal({ P, color, emblem, metal, shape , onOpen }: { P: React.RefObject<
       uR : { value : SEAL_R },
       uPh : { value : new THREE.Vector4(0.4 , 1.2 , 2.4 , 3.1) },
     })
-    const [depthMaterials, setDepthMaterials] = useState<THREE.MeshDepthMaterial[]>([]);
+    // const [depthMaterials, setDepthMaterials] = useState<THREE.MeshDepthMaterial[]>([]);
 
-    useEffect(() => {
-      const materials = pieces.map((piece) => {
-        const material = new THREE.MeshDepthMaterial({
-          depthPacking: THREE.RGBADepthPacking,
-        });
+    // useEffect(() => {
+    //   const materials = pieces.map((piece) => {
+    //     const material = new THREE.MeshDepthMaterial({
+    //       depthPacking: THREE.RGBADepthPacking,
+    //     });
 
-        patchDissolve(
-          material,
-          {
-            ...dissolveUniforms.current,
-            uOffset: {
-              value: new THREE.Vector2(piece.centroid.x, piece.centroid.y),
-            },
-          },
-          true,
-        );
+    //     patchDissolve(
+    //       material,
+    //       {
+    //         ...dissolveUniforms.current,
+    //         uOffset: {
+    //           value: new THREE.Vector2(piece.centroid.x, piece.centroid.y),
+    //         },
+    //       },
+    //       true,
+    //     );
 
-        return material;
-      });
+    //     return material;
+    //   });
 
-      setDepthMaterials(materials);
+    //   setDepthMaterials(materials);
 
-      return () => {
-        materials.forEach((material) => material.dispose());
-      };
-    }, [pieces]);
+    //   return () => {
+    //     materials.forEach((material) => material.dispose());
+    //   };
+    // }, [pieces]);
 
     const mats = useRef<(THREE.MeshPhysicalMaterial | null)[]>([]);
 
@@ -1390,6 +1390,40 @@ function Tape({
   },[]);
 
   const materialRef = useRef<THREE.MeshPhysicalMaterial>(null);
+
+  const tapeTexture = useMemo(() => {
+    const canvas= document.createElement("canvas");
+    canvas.width = 128;
+    canvas.height = 512;
+    const ctx = canvas.getContext("2d");
+    if(!ctx) throw new Error("Couldnot create Tape Texture");
+
+    ctx.fillStyle = "#fff";
+    ctx.fillRect(0,0,canvas.width , canvas.height);
+
+    const shine = ctx.createLinearGradient(0,0,canvas.width,0);
+    shine.addColorStop(0, "rgba(255,255,255,0.55)");
+    shine.addColorStop(0.12, "rgba(255,255,255,0.05)");
+    shine.addColorStop(0.55, "rgba(0,0,0,0.12)");
+    shine.addColorStop(0.9, "rgba(255,255,255,0.08)");
+    shine.addColorStop(1, "rgba(255,255,255,0.5)");
+    ctx.fillStyle = shine;
+    ctx.fillRect(0,0,canvas.width,canvas.height);
+
+    ctx.fillStyle = "rgba(255,255,255,0.6)";
+    ctx.fillRect(0,0,2,canvas.height);
+    ctx.fillRect(canvas.width - 2 , 0 , 2 , canvas.height);
+
+    const texture = new THREE.CanvasTexture(canvas);
+    texture.colorSpace = THREE.SRGBColorSpace;
+    texture.anisotropy = 4;
+    return texture;
+  } , [])
+
+  useEffect(() => {
+    return () => tapeTexture.dispose();
+  },[tapeTexture]);
+
   const lastProgress = useRef(-1);
 
   useFrame(() => {
@@ -1480,6 +1514,7 @@ function Tape({
         clearcoatRoughness={0.08}
         side={THREE.DoubleSide}
         depthWrite={false}
+        map={tapeTexture}
       />
     </mesh>
   )
