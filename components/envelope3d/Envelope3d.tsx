@@ -611,8 +611,7 @@ const CUTS = [0.3, 2.3, 4.2];
 
 type SealPiece = { geo: THREE.BufferGeometry; centroid: THREE.Vector3 };
 
-function buildSealPieces(shape : SealShape): SealPiece[] {
-  const outline = buildSealOutline(shape);
+function buildSealPieces(outline : SealOutline): SealPiece[] {
   const count = (RINGS + 1) * SEGS;
   const pos = new Float32Array(count * 3);
   const uv = new Float32Array(count * 2);
@@ -998,9 +997,8 @@ function traceSealOutline(
 
 
 
-function makeSealTextures(emblem: string, color: string,  metal: boolean , shape : SealShape) {
-    const S = 1024;
-    const outline = buildSealOutline(shape);
+function makeSealTextures(emblem: string, color: string,  metal: boolean , outline : SealOutline) {
+    const S = 512;
 
     const mc = document.createElement("canvas");
     mc.width = mc.height = S;
@@ -1141,7 +1139,7 @@ void main() {
 }`
 
 function buildDustGeometry(pieces : SealPiece[] , color : string) {
-  const count = 5200;
+  const count = 2000;
   const positions = new Float32Array(count * 3);
   const colors = new Float32Array(count * 3);
   const randoms = new Float32Array(count * 4);
@@ -1183,7 +1181,11 @@ function buildDustGeometry(pieces : SealPiece[] , color : string) {
     randoms[randomOffset + 2] = Math.random();
     randoms[randomOffset + 3] = Math.random();
 
-    delays[i] = Math.min(1,Math.max(0,0.5 + x / (SEAL_R * 2) + (Math.random() - 0.5) * 0.08 ),);
+    const px = x / SEAL_R;
+    const py = y / SEAL_R;
+    const front = clamp01(( px * 0.9 + py * 0.1) * 0.5 + 0.5);
+    const noise = 0.5 + 0.25 * Math.sin(px * 7 + 0.4) * Math.sin(py * 6 + 1.2) + 0.15 * Math.sin(px * 13 - py * 11 + 2.4) + 0.1 * Math.sin(px * 21 + py * 17 + 3.1);
+    delays[i] = front * 0.62 + clamp01(noise) * 0.38
   }
 
   const geometry = new THREE.BufferGeometry();
@@ -1196,15 +1198,15 @@ function buildDustGeometry(pieces : SealPiece[] , color : string) {
 }
 
 
-const PIECES = [
-  { delay: 0.0, dx: -0.7, dy: -1.7, rz: -1.4, rx: 0.9 },
-  { delay: 0.18, dx: 0.5, dy: -2.1, rz: 1.1, rx: -0.6 },
-  { delay: 0.33, dx: 0.95, dy: -1.4, rz: 2.0, rx: 0.4 },
-];
 
 function Seal({ P, color, emblem, metal, shape , onOpen }: { P: React.RefObject<Progress>; color: string; emblem: string; metal: boolean; shape : "classic" | "heart" | "butterfly" | "lotus" ; onOpen: () => void; }) {
-    const pieces = useMemo(() => buildSealPieces(shape), [shape]);
-    const tex = useMemo(() => makeSealTextures(emblem, color, metal, shape), [emblem, color, metal,shape]);  const refs = useRef<(THREE.Mesh | null)[]>([]);
+    const outline = useMemo(() => buildSealOutline(shape), [shape]);
+    const pieces = useMemo(() => buildSealPieces(outline), [outline]);
+    const tex = useMemo(
+      () => makeSealTextures(emblem, color, metal, outline),
+      [emblem, color, metal, outline],
+    );
+    const refs = useRef<(THREE.Mesh | null)[]>([]);
 
     const dustGeometry = useMemo(
       () => buildDustGeometry(pieces, color),
@@ -1264,23 +1266,16 @@ function Seal({ P, color, emblem, metal, shape , onOpen }: { P: React.RefObject<
         if(s > 0) {
           dissolveUniforms.current.uSweep.value = s;
         }
-        PIECES.forEach((p, i) => {
-        const m = refs.current[i];
-        const mat = mats.current[i];
-        if (!m || !mat) return;
-        const c = pieces[i].centroid;
-        const t = clamp01((s - p.delay) / 0.62);
-        const e = t * t;
-        m.position.set(c.x + p.dx * e * 0.6, c.y + p.dy * e * 0.7 + Math.sin(t * Math.PI) * 0.08, c.z + e * 0.5);
-        m.rotation.set(p.rx * e, 0, p.rz * e);
-        mat.opacity = 1 - smooth(clamp01((t - 0.65) / 0.35));
-        });
+        
     });
 
     return (
         <group
           position={[0, H / 2 - FLAP_H, Z_FLAP_CLOSED + 0.05]}
-          onClick={onOpen}
+          onClick={(event) => {
+            event.stopPropagation();
+            onOpen();
+          }}
           onPointerOver={() => (document.body.style.cursor = "pointer")}
           onPointerOut={() => (document.body.style.cursor = "auto")}
         >
@@ -1291,9 +1286,7 @@ function Seal({ P, color, emblem, metal, shape , onOpen }: { P: React.RefObject<
                   refs.current[i] = el;
               }}
               geometry={pc.geo}
-              customDepthMaterial={depthMaterials[i]}
               position={pc.centroid}
-              castShadow
             >
               <meshPhysicalMaterial
                   ref={(mat) => {
@@ -1335,8 +1328,8 @@ function Seal({ P, color, emblem, metal, shape , onOpen }: { P: React.RefObject<
             depthWrite={false}
             uniforms={{
               uTime : { value : -1 },
-              uSweepDur : { value : 1.1 },
-              uLife : { value : 1.9 },
+              uSweepDur : { value : 0.9 },
+              uLife : { value : 3.2 },
               uDrift : { value : 1 },
               uScale : { value : 900 },
               uSize : { value : 0.026 },
@@ -1346,6 +1339,150 @@ function Seal({ P, color, emblem, metal, shape , onOpen }: { P: React.RefObject<
         </points>
       </group>
     );
+}
+
+
+function Tape({
+  P,
+  color,
+  shape,
+  onOpen,
+} : {
+  P : React.RefObject<Progress>;
+  color : string;
+  shape : flapShapeId;
+  onOpen : () => void;
+}) {
+  const length = 1.15;
+  const width = 0.4;
+  const columns = 13;
+  const rows = 72;
+  const geometry = useMemo(() => {
+    const geo = new THREE.BufferGeometry();
+    const positions = new Float32Array(columns * rows * 3);
+    const uvs = new Float32Array(columns * rows * 2);
+    const indicies : number[] = [];
+
+    for(let row = 0 ; row < rows ; row++) {
+      for(let col = 0 ; col < columns ; col++) {
+        const i = row * columns + col;
+        uvs[i * 2] = col / (columns - 1);
+        uvs[i * 2 + 1] = row / (rows - 1);
+      }
+    }
+
+    for(let row = 0 ; row < rows - 1 ; row++) {
+      for(let col = 0 ; col < columns - 1 ; col++) {
+        const a = row * columns + col;
+        const b = a + 1;
+        const c = a + columns;
+        const d = c + 1;
+        
+        indicies.push(a,c,b,b,c,d)
+      }
+    }
+
+    geo.setAttribute("position", new THREE.BufferAttribute(positions , 3));
+    geo.setAttribute("uv" , new THREE.BufferAttribute(uvs , 2));
+    geo.setIndex(indicies);
+
+    return geo;
+  },[]);
+
+  const materialRef = useRef<THREE.MeshPhysicalMaterial>(null);
+  const lastProgress = useRef(-1);
+
+  useFrame(() => {
+    const progress = clamp01(P.current.seal);
+    if(Math.abs(progress - lastProgress.current) < 0.001) return;
+    lastProgress.current = progress;
+
+    const positions = geometry.getAttribute("position") as THREE.BufferAttribute;
+    const flapProfile = FLAP_SHAPES[shape];
+
+    function flapEdgeY(x : number){
+      const target = Math.min( 1,Math.abs(x) / (W / 2));
+      let low = 0;
+      let high = 1;
+      
+      for(let i = 0  ; i < 20 ; i++) {
+        const mid = (low + high) / 2;
+        if(flapProfile(mid) > target) low = mid;
+        else high = mid;
+      }
+
+      return H/2 - (( low + high ) / 2) * FLAP_H;                                                                   
+    }
+
+    const peelFront = -length/2 + progress * (length + 0.24);
+    const curlRadius = 0.085;
+    const maxCurl = 2.25;
+    const curlLength = curlRadius * maxCurl;
+
+    for(let row = 0 ; row < rows ; row++){
+      const xBase = (row / (rows - 1) - 0.5) * length;
+      const edgeY = flapEdgeY(xBase);
+
+      for(let col = 0; col < columns ; col++){
+        const across = (col / (columns - 1) - 0.5) * width;
+        const yBase = edgeY + across;
+        const distance = Math.max(0 , peelFront - xBase);
+        const curled =  Math.min(distance , curlLength);
+        const angle = curled / curlRadius;
+        const extra = Math.max(0 , distance - curlLength);
+        
+        const pullBack = curlRadius * Math.sin(angle) + extra * Math.cos(maxCurl);
+        const lift = curlRadius * (1 - Math.cos(angle)) + extra * Math.sin(maxCurl);
+        
+        const twist = (across / (width / 2)) * Math.sin(progress * Math.PI) * 0.025;
+        const x = xBase - pullBack;
+        const y = yBase + twist;
+        const zBase = Z_FRONT + (Z_FLAP_CLOSED - Z_FRONT) * smooth(clamp01((yBase - edgeY + 0.025) / 0.05)) + 0.008;
+        
+        positions.setXYZ(
+          row * columns + col,
+          x,
+          y,
+          zBase + lift + twist * 0.35,
+        );
+      }
+    }
+    positions.needsUpdate = true;
+    geometry.computeVertexNormals();
+
+    if(materialRef.current){
+      materialRef.current.opacity = 0.78 * ( 1 - smooth(clamp01((progress - 0.88) / 0.12)));
+    }
+  });
+
+  return(
+    <mesh
+      geometry={geometry}
+      frustumCulled={false}
+      onClick={(event) => {
+        event.stopPropagation();
+        onOpen();
+      }}
+      onPointerOver={() => {
+        document.body.style.cursor = "pointer";
+      }}
+      onPointerOut={() => {
+        document.body.style.cursor = "auto";
+      }}
+    >
+      <meshPhysicalMaterial
+        ref={materialRef}
+        color={color}
+        transparent
+        opacity={0.78}
+        roughness={0.18}
+        clearcoat={0.9}
+        clearcoatRoughness={0.08}
+        side={THREE.DoubleSide}
+        depthWrite={false}
+      />
+    </mesh>
+  )
 }
 
 /* ---------------- flap ---------------- */
@@ -1649,6 +1786,7 @@ function Scene({
   cardSpec,
   cardTexts,
   waxSeal,
+  tapeColor,
   onOpen,
   onOpened,
 }: {
@@ -1659,6 +1797,7 @@ function Scene({
   cardSpec?: CardSpec | null;
   cardTexts: CardTexts;
   waxSeal?: WaxSealView;
+  tapeColor?: string
   onOpen: () => void;
   onOpened?: () => void;
 }) {
@@ -1739,7 +1878,7 @@ function Scene({
         if (!open) return;
         const p = P.current;
         const tl = gsap.timeline({ onComplete: () => openedRef.current?.() });
-        tl.to(p, { seal: 1, duration: 0.9, ease: "power2.out" }, 0)
+        tl.to(p, { seal: 1, duration: 0.9, ease: "none" }, 0)
             .addLabel("flap", 0.9)
             .to(p, { flap: 1, duration: 0.9, ease: "power2.inOut" }, "flap")
             .to(p, { pull: 1, duration: 1.5 , ease: "power1.inOut" }, "flap+=0.45")
@@ -1804,7 +1943,11 @@ function Scene({
 
                 <FlapShadow P={P} shape={theme.flap}/>
                 <Flap P={P} outside={flapOutside} inside={flapInside} shape={theme.flap} bump={bump} outsideBump={flapBump} />
-                <Seal P={P} color={sealColor} emblem={sealEmblem} metal={!waxSeal && theme.seal.finish === "metal"} shape={waxSeal?.shape ?? "classic"} onOpen={onOpen} />
+                {tapeColor ? (
+                  <Tape P={P} color={tapeColor} shape={theme.flap} onOpen={onOpen} />
+                ) : (
+                  <Seal P={P} color={sealColor} emblem={sealEmblem} metal={!waxSeal && theme.seal.finish === "metal"} shape={waxSeal?.shape ?? "classic"} onOpen={onOpen} />
+                )}
             </group>
 
             <ContactShadows position={[0, -H / 2 - 0.5, 0]} opacity={0.5} scale={9} blur={2.6} far={3} />
@@ -1846,6 +1989,7 @@ export default function Envelope3D({
   cardSpec,
   cardTexts,
   waxSeal,
+  tapeColor,
   onOpened,
   fill,
   onOpenStart,
@@ -1856,17 +2000,19 @@ export default function Envelope3D({
   cardSpec?: CardSpec | null;
   cardTexts: CardTexts;
   waxSeal?: WaxSealView;
+  tapeColor?: string;
   onOpened?: () => void;
   fill?: boolean;
   onOpenStart?: () => void; 
 }) {
   const [open, setOpen] = useState(false);
+  const openStartedRef = useRef(false);
   return (
     <div style={fill ? { width: "100%", height: "100%" } : { width: "100%", maxWidth: 720, height: 560 }}>
       <Canvas
         shadows="percentage"
         camera={{ position: [0.3, 0.9, 9.2], fov: 35, near: 0.5, far: 30 }}
-        dpr={fill ? [1, 2] : [3, 3]}
+        dpr={fill ? [1, 1.25] : [1, 1.5]}
       >
         <FitCamera cardAspect={cardSpec?.aspect}/>
         <Scene
@@ -1877,8 +2023,10 @@ export default function Envelope3D({
           cardSpec={cardSpec}
           cardTexts={cardTexts}
           waxSeal={waxSeal}
+          tapeColor={tapeColor}
           onOpen={() => {
-            if(open) return;
+            if (openStartedRef.current) return;
+            openStartedRef.current = true;
             setOpen(true);
             onOpenStart?.();
           }}
