@@ -50,3 +50,7 @@ export const TAPE_COLORS = [
     {id : "sage" , name: "Sage" , hex : "#4d7d57"},
     {id : "burgandy" , name: "Burgandy" , hex : "#630e1b"},
 ] as const;
+
+export function getWaxSealColor(shape : keyof typeof WAX_SEALS , colorId : string) {
+    return WAX_SEALS[shape].colors.find((color) => color.id === colorId)?.hex ?? WAX_SEALS[shape].colors[0].hex;
+}

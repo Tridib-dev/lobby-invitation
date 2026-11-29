@@ -11,7 +11,7 @@ import { FLAP_SHAPES, type flapShapeId } from "@/src/envelopes/flapShapes";
 
 import{
   W, H, FLAP_H, POCKET_TIP, FLAP_SEG, BACK_DEPTH, Z_LETTER, Z_POCKET,
-  POCKET_DEPTH, Z_FRONT, Z_FLAP_CLOSED, Z_FLAP_OPEN, LW, LH, LETTER_Y0, LETTER_RISE_Y,
+  POCKET_DEPTH, Z_FRONT, Z_FLAP_CLOSED, Z_FLAP_OPEN, LW, LH, LETTER_Y0 ,
 } from "./constants";
 import { type Progress, clamp01, smooth, shadeHex } from "./math";
 import {
@@ -21,7 +21,7 @@ import {
   type SlotFont,
   type CardLayer
 } from "@/src/cards/spec";
-
+import type { ClosureDesign } from "@/src/lib/projectsClient";
 
 const SLOT_FONTS  : Record<SlotFont , string> = {
   serif : 'Georgia, "Times New Roman" , serif',
@@ -523,8 +523,81 @@ const UVR = SEAL_R * 1.15;
 const RINGS = 40;
 const SEGS = 128;
 
-const radiusAt = (a: number) =>
-  SEAL_R * (1 + 0.018 * Math.sin(3 * a + 1) + 0.012 * Math.sin(5 * a + 2));
+type SealShape = "classic" | "heart" | "butterfly" | "lotus" ;
+const OUTLINE_SAMPLE = 720;
+const TAU = Math.PI * 2;
+
+function smoothCircular(values : Float32Array , sigma : number){
+  const n = values.length;
+  const radius = Math.ceil(sigma * 3);
+  const output = new Float32Array(n);
+  const weights : number[] = [];
+  let total = 0;
+
+  for(let i = -radius ; i <= radius ; i++) {
+    const weight = Math.exp(-(i*i) / (2 * sigma * sigma));
+    weights.push(weight);
+    total+= weight;
+  }
+
+  for(let i = 0; i < n ; i++){
+    let value = 0;
+    for(let j = -radius ; j <= radius ; j++){
+      value+=values[(i + j + n * 4) % n] * weights[j + radius];
+    }
+    output[i] = value/total;    
+  }
+
+  return output;
+}
+
+function rayPolygon(
+  points : Array<[number, number]>,
+  originX : number,
+  originY : number,
+  angle : number,
+) {
+  const dx = Math.cos(angle);
+  const dy = Math.sin(angle);
+  let furthest = 0;
+
+  for(let i = 0 ; i < points.length; i++) {
+    const [x1 , y1] = points[i];
+    const [x2 , y2] = points[(i + 1) % points.length];
+    const edgeX = x2 - x1;
+    const edgeY = y2 - y1;
+    const denominator = dx * edgeY - dy * edgeX;
+    
+    if(Math.abs(denominator) < 1e-9) continue;
+
+    const distance = ((x1 -originX) * edgeY - (y1 - originY) * edgeX) / denominator;
+    const edgePosition = ((x1 - originX) * dy - (y1 - originY) * dx) / denominator;
+
+    if( distance > 0 && edgePosition >= 0 && edgePosition <= 1) {
+      furthest = Math.max(furthest , distance);
+    }
+  }
+  return furthest;
+}
+
+function ellapseContains(
+  x : number,
+  y : number,
+  cx : number,
+  cy : number,
+  rx : number,
+  ry : number,
+  rotation : number,
+) {
+  const cos = Math.cos(rotation);
+  const sin = Math.sin(rotation);
+  const px = x - cx;
+  const py = y - cy;
+  const u = px * cos + py * sin;
+  const v = -px * sin + py * cos;
+  
+  return (u * u) / (rx * rx) + (v * v) / (ry * ry) <= 1;
+} 
 
 function profile(rn: number): number {
   const edge = smooth(clamp01((1 - rn) / 0.12));
@@ -536,7 +609,8 @@ const CUTS = [0.3, 2.3, 4.2];
 
 type SealPiece = { geo: THREE.BufferGeometry; centroid: THREE.Vector3 };
 
-function buildSealPieces(): SealPiece[] {
+function buildSealPieces(shape : SealShape): SealPiece[] {
+  const outline = buildSealOutline(shape);
   const count = (RINGS + 1) * SEGS;
   const pos = new Float32Array(count * 3);
   const uv = new Float32Array(count * 2);
@@ -544,10 +618,11 @@ function buildSealPieces(): SealPiece[] {
     const rn = j / RINGS;
     for (let i = 0; i < SEGS; i++) {
       const a = (i / SEGS) * Math.PI * 2;
-      const r = rn * radiusAt(a);
-      const k = j * SEGS + i;
-      const x = Math.cos(a) * r;
-      const y = Math.sin(a) * r;
+      const outlineIndex = Math.round(( i / SEGS ) * OUTLINE_SAMPLE) % OUTLINE_SAMPLE;
+      const outlineRadius = rn * outline[outlineIndex];
+      const x = Math.cos(a) * outlineRadius * SEAL_R;
+      const y = Math.sin(a) * outlineRadius * SEAL_R;
+      const k = j * SEGS + i;    
       pos[k * 3] = x;
       pos[k * 3 + 1] = y;
       pos[k * 3 + 2] = profile(rn);
@@ -618,6 +693,72 @@ function buildSealPieces(): SealPiece[] {
     geo.setAttribute("uv", new THREE.BufferAttribute(u, 2));
     return { geo, centroid };
   });
+}
+
+function buildSealOutline(shape : SealShape) {
+  const radii = new Float32Array(OUTLINE_SAMPLE);
+  const originX = 0;
+  const originY = 0;
+
+  if(shape === "classic") {
+    radii.fill(1);
+  } else if (shape === "lotus") {
+    const petals = 12;
+    for (let i = 0 ; i < OUTLINE_SAMPLE ; i++) {
+      const phase = (((i / OUTLINE_SAMPLE) * petals) % 1);
+      const petal = Math.pow(Math.sin(Math.PI*phase) , 0.85);
+      radii[i] = 0.77 + 0.22 * petal;
+    }
+    radii.set(smoothCircular(radii , 2.5));
+  } else if(shape === "heart") {
+    const points : Array<[number , number]> = [];
+
+    for(let i = 0; i < 400 ; i++) {
+      const t = (i / 400) * TAU;
+      points.push([
+        (16 * Math.pow(Math.sin(t) , 3)) / 17,
+        (13 * Math.cos(t) - 
+        5 * Math.cos(2 * t) - 
+        2 * Math.cos(3 * t) -
+        Math.cos(4 * t)) / 17,
+      ]);
+    }
+
+    for (let i = 0 ; i < OUTLINE_SAMPLE ; i++){
+      radii[i] = rayPolygon(points , originX , originY , (i / OUTLINE_SAMPLE) * TAU);
+    }
+    radii.set(smoothCircular(radii , 2));
+  } else {
+    const inside = ( x : number , y : number) => 
+      ellapseContains(x , y , 0.49 , 0.31 , 0.52 , 0.38 , 0.48) || 
+      ellapseContains(x , y , -0.49 , 0.31 , 0.52 , 0.38 , -0.48) ||
+      ellapseContains(x , y , 0.37 , -0.4 , 0.37 , 0.3 , -0.4) || 
+      ellapseContains(x , y , -0.37 , -0.4 , 0.37 , 0.3 , 0.4) ||
+      ellapseContains(x , y , 0 , -0.1 , 0.1 , 0.4 , 0);
+
+    for (let i = 0 ; i < OUTLINE_SAMPLE ; i++) {
+      const angle = (i / OUTLINE_SAMPLE) * TAU;
+      const dx = Math.cos(angle);
+      const dy = Math.sin(angle);
+      let lastInside = 0;
+
+      for(let distance = 0 ; distance < 1.6 ; distance += 0.004) {
+        if(inside(dx * distance , dy * distance)) {
+          lastInside = distance;
+        } else if(distance - lastInside > 0.07) {
+          break;
+        } 
+      }
+
+      radii[i] = lastInside;
+    }
+    radii.set(smoothCircular(radii, 5));
+  }
+
+  const maxRadius = Math.max(...radii);
+  for (let i = 0 ; i < OUTLINE_SAMPLE ; i++) radii[i] /= maxRadius;
+
+  return radii;
 }
 
 function drawSprig(g: CanvasRenderingContext2D, S: number) {
@@ -729,8 +870,8 @@ const PIECES = [
   { delay: 0.33, dx: 0.95, dy: -1.4, rz: 2.0, rx: 0.4 },
 ];
 
-function Seal({ P, color, emblem, metal, onOpen }: { P: React.RefObject<Progress>; color: string; emblem: string; metal: boolean; onOpen: () => void; }) {
-    const pieces = useMemo(() => buildSealPieces(), []);
+function Seal({ P, color, emblem, metal, shape , onOpen }: { P: React.RefObject<Progress>; color: string; emblem: string; metal: boolean; shape : "classic" | "heart" | "butterfly" | "lotus" ; onOpen: () => void; }) {
+    const pieces = useMemo(() => buildSealPieces(shape), [shape]);
     const tex = useMemo(() => makeSealTextures(emblem, color, metal), [emblem, color, metal]);  const refs = useRef<(THREE.Mesh | null)[]>([]);
     const mats = useRef<(THREE.MeshPhysicalMaterial | null)[]>([]);
 
@@ -1087,6 +1228,7 @@ function Scene({
   accent,
   cardSpec,
   cardTexts,
+  waxSeal,
   onOpen,
   onOpened,
 }: {
@@ -1096,6 +1238,7 @@ function Scene({
   accent?: string;
   cardSpec?: CardSpec | null;
   cardTexts: CardTexts;
+  waxSeal?: WaxSealView;
   onOpen: () => void;
   onOpened?: () => void;
 }) {
@@ -1109,7 +1252,8 @@ function Scene({
     const flapOutside = useMemo(() => makeSurface(theme.flapPaper ?? theme.paper, theme.flapPattern ?? theme.paperPattern, undefined, FLAP_H / W, theme.flapMotif), [theme]);
     const flapBump = useMemo(() => makeMotifBump(theme.flapMotif, 2048, Math.round((2048 * FLAP_H) / W), bump), [theme, bump]);
     const flapInside = useMemo(() => makeFlapInside(theme.liner, theme.paper, theme.linerPattern, theme.flap),[theme]);
-    const sealColor = theme.seal.finish === "metal" ? theme.seal.color : (accent ?? theme.seal.color);
+    const sealColor = waxSeal?.color ?? (theme.seal.finish === "metal" ? theme.seal.color : accent ?? theme.seal.color);
+    const sealEmblem = waxSeal?.emblem ?? theme.seal.emblem;
     const letterTex = useMemo(() => makeLetterTexture(letter, sealColor), [letter, sealColor]);
     const [ loadedCards , setLoadedCards ] = useState<{
       spec : CardSpec;
@@ -1240,7 +1384,7 @@ function Scene({
 
                 <FlapShadow P={P} shape={theme.flap}/>
                 <Flap P={P} outside={flapOutside} inside={flapInside} shape={theme.flap} bump={bump} outsideBump={flapBump} />
-                <Seal P={P} color={sealColor} emblem={theme.seal.emblem} metal={theme.seal.finish === "metal"} onOpen={onOpen} />
+                <Seal P={P} color={sealColor} emblem={sealEmblem} metal={!waxSeal && theme.seal.finish === "metal"} shape={waxSeal?.shape ?? "classic"} onOpen={onOpen} />
             </group>
 
             <ContactShadows position={[0, -H / 2 - 0.5, 0]} opacity={0.5} scale={9} blur={2.6} far={3} />
@@ -1271,12 +1415,17 @@ function FitCamera({ cardAspect } : { cardAspect?: number}) {
   return null;
 }
 
+type WaxSealView = Extract<ClosureDesign,{kind : "wax"}> & {
+  color : string;
+};
+
 export default function Envelope3D({
   theme,
   letter,
   accent,
   cardSpec,
   cardTexts,
+  waxSeal,
   onOpened,
   fill,
   onOpenStart,
@@ -1286,6 +1435,7 @@ export default function Envelope3D({
   accent?: string;
   cardSpec?: CardSpec | null;
   cardTexts: CardTexts;
+  waxSeal?: WaxSealView;
   onOpened?: () => void;
   fill?: boolean;
   onOpenStart?: () => void; 
@@ -1306,6 +1456,7 @@ export default function Envelope3D({
           accent={accent}
           cardSpec={cardSpec}
           cardTexts={cardTexts}
+          waxSeal={waxSeal}
           onOpen={() => {
             if(open) return;
             setOpen(true);

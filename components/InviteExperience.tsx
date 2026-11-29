@@ -6,12 +6,12 @@ import dynamic from "next/dynamic";
 import type { Design } from "@/src/lib/projectsClient";
 import { accentHex, buildTheme } from "@/src/envelopes/design";
 import { useCardSpec } from "@/features/card/useCardSpec";
-
 import { formatWhen } from "@/src/cards/format";
 import { useImagePreload } from "@/features/card/useImagePreload";
 import { specUrls } from "@/src/cards/spec";
 import { useAudioLoop } from "@/features/music/useLoopAudio";
 import NowPlaying from "@/features/music/NowPlaying";
+import { getWaxSealColor } from "@/src/envelopes/closures";
 
 
 
@@ -69,6 +69,14 @@ export default function InviteExperience({ invite , fill } : { invite : Shown ; 
         }),
         [title , when , location , message , hostName]
     )
+
+    const closure = design?.closure;
+    const waxSeal = closure?.kind === "wax" ? { 
+        kind : "wax" as const,
+        shape : closure.shape,
+        color : getWaxSealColor(closure.shape , closure.color),
+        emblem : closure.emblem,
+    } : undefined;
     return (
         <div style={{ position: "relative", width: "100%", height: fill ? "100%" : undefined }}>
             <Envelope3D
@@ -79,6 +87,7 @@ export default function InviteExperience({ invite , fill } : { invite : Shown ; 
                 accent={accent}
                 fill={fill}
                 onOpenStart={() => sound.play()}
+                waxSeal = {waxSeal}
             />     
             {sound.playing && music && (
                 <NowPlaying music={music} muted={sound.muted} appleUrl={sound.appleUrl} onToggleMute={sound.toggleMute} getProgress={sound.getProgress} />
