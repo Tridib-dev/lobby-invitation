@@ -1079,7 +1079,7 @@ type DissolveUniforms = {
 };
 
 function patchDissolve(
-  material : THREE.MeshPhysicalMaterial,
+  material : THREE.Material,
   U : DissolveUniforms,
   isDepth : boolean,
 ) {
@@ -1219,6 +1219,35 @@ function Seal({ P, color, emblem, metal, shape , onOpen }: { P: React.RefObject<
       uR : { value : SEAL_R },
       uPh : { value : new THREE.Vector4(0.4 , 1.2 , 2.4 , 3.1) },
     })
+    const [depthMaterials, setDepthMaterials] = useState<THREE.MeshDepthMaterial[]>([]);
+
+    useEffect(() => {
+      const materials = pieces.map((piece) => {
+        const material = new THREE.MeshDepthMaterial({
+          depthPacking: THREE.RGBADepthPacking,
+        });
+
+        patchDissolve(
+          material,
+          {
+            ...dissolveUniforms.current,
+            uOffset: {
+              value: new THREE.Vector2(piece.centroid.x, piece.centroid.y),
+            },
+          },
+          true,
+        );
+
+        return material;
+      });
+
+      setDepthMaterials(materials);
+
+      return () => {
+        materials.forEach((material) => material.dispose());
+      };
+    }, [pieces]);
+
     const mats = useRef<(THREE.MeshPhysicalMaterial | null)[]>([]);
 
     useFrame((state) => {
@@ -1262,6 +1291,7 @@ function Seal({ P, color, emblem, metal, shape , onOpen }: { P: React.RefObject<
                   refs.current[i] = el;
               }}
               geometry={pc.geo}
+              customDepthMaterial={depthMaterials[i]}
               position={pc.centroid}
               castShadow
             >
