@@ -619,9 +619,9 @@ function buildSealPieces(shape : SealShape): SealPiece[] {
     for (let i = 0; i < SEGS; i++) {
       const a = (i / SEGS) * Math.PI * 2;
       const outlineIndex = Math.round(( i / SEGS ) * OUTLINE_SAMPLE) % OUTLINE_SAMPLE;
-      const outlineRadius = rn * outline[outlineIndex];
-      const x = Math.cos(a) * outlineRadius * SEAL_R;
-      const y = Math.sin(a) * outlineRadius * SEAL_R;
+      const outlineRadius = rn * outline.r[outlineIndex];
+      const x = (outline.ox + outlineRadius + Math.cos(a) - outline.cx) * (SEAL_R / outline.half);
+      const y = (outline.oy + outlineRadius + Math.sin(a) - outline.cy) * (SEAL_R / outline.half) ;
       const k = j * SEGS + i;    
       pos[k * 3] = x;
       pos[k * 3 + 1] = y;
@@ -695,10 +695,19 @@ function buildSealPieces(shape : SealShape): SealPiece[] {
   });
 }
 
-function buildSealOutline(shape : SealShape) {
+type SealOutline = {
+  r : Float32Array,
+  ox : number,
+  oy : number;
+  cx : number;
+  cy : number;
+  half : number;
+}
+
+function buildSealOutline(shape : SealShape) : SealOutline {
   const radii = new Float32Array(OUTLINE_SAMPLE);
-  const originX = 0;
-  const originY = 0;
+  let originX = 0;
+  let originY = 0;
 
   if(shape === "classic") {
     radii.fill(1);
@@ -723,9 +732,27 @@ function buildSealOutline(shape : SealShape) {
         Math.cos(4 * t)) / 17,
       ]);
     }
+    let areaTwice = 0;
+    let centroidXTimesSixArea = 0;
+    let centroidYTimesSixArea = 0;
+
+    for(let i = 0 ; i < points.length ; i++) {
+      const p = points[i];
+      const q = points[(i + 1) % points.length];
+      const cross = p[0] *q[1] - q[0] * p[1];
+
+      areaTwice += cross;
+      centroidXTimesSixArea += (p[0] + q[0]) * cross;
+      centroidYTimesSixArea += (p[1] + q[1]) * cross;
+    }
+
+    const area = areaTwice / 2;
+    originX = centroidXTimesSixArea / (6 * area);
+    originY = centroidYTimesSixArea / (6 * area);
 
     for (let i = 0 ; i < OUTLINE_SAMPLE ; i++){
-      radii[i] = rayPolygon(points , originX , originY , (i / OUTLINE_SAMPLE) * TAU);
+      const angle = (i / OUTLINE_SAMPLE) * TAU;
+      radii[i] = rayPolygon(points , originX , originY , angle);
     }
     radii.set(smoothCircular(radii , 2));
   } else {
@@ -758,7 +785,27 @@ function buildSealOutline(shape : SealShape) {
   const maxRadius = Math.max(...radii);
   for (let i = 0 ; i < OUTLINE_SAMPLE ; i++) radii[i] /= maxRadius;
 
-  return radii;
+  let minX = Infinity;
+  let maxX = -Infinity;
+  let minY = Infinity;
+  let maxY = -Infinity;
+
+  for (let i = 0 ; i < OUTLINE_SAMPLE ; i++){
+    const angle = (i / OUTLINE_SAMPLE) * TAU;
+    const x = originX + radii[i] * Math.cos(angle);
+    const y = originY + radii[i] * Math.sin(angle);
+    
+    minX = Math.min(minX , x); 
+    maxX = Math.max(maxX , x); 
+    minY = Math.min(minY , y); 
+    maxY = Math.max(maxY , y); 
+  }
+
+  const cx = (minX + maxX) / 2;
+  const cy = (minY + maxY) / 2;
+  const half = Math.max(maxX - minX , maxY - minY) / 2;
+
+  return { r : radii , ox : originX , oy : originY , cx , cy , half };
 }
 
 function drawSprig(g: CanvasRenderingContext2D, S: number) {
