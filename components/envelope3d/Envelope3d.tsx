@@ -1050,6 +1050,152 @@ function makeSealTextures(emblem: string, color: string,  metal: boolean , shape
     return { map, height };
 }
 
+
+const DISSOLVE_GLSL = `
+varying vec3 vLocal;
+uniform float uSweep;
+uniform vec2 uDir;
+uniform float uR;
+uniform vec4 uPh;
+uniform vec2 uOffset;
+
+float dissolveT(vec3 lp) {
+  vec2 p = (lp.xy + uOffset) / uR;
+  float s = clamp(dot(p, uDir) * 0.5 + 0.5, 0.0, 1.0);
+  float n = 0.5 + 0.25 * sin(p.x * 7.0 + uPh.x) * sin(p.y * 6.0 + uPh.y)
+                + 0.15 * sin(p.x * 13.0 - p.y * 11.0 + uPh.z)
+                + 0.10 * sin(p.x * 21.0 + p.y * 17.0 + uPh.w);
+  return s * 0.62 + clamp(n, 0.0, 1.0) * 0.38;
+}
+`;
+
+
+type DissolveUniforms = {
+  uSweep : { value : number };
+  uDir : {value : THREE.Vector2 };
+  uOffset : {value : THREE.Vector2 };
+  uR : { value : number };
+  uPh : { value : THREE.Vector4 }
+};
+
+function patchDissolve(
+  material : THREE.MeshPhysicalMaterial,
+  U : DissolveUniforms,
+  isDepth : boolean,
+) {
+  material.onBeforeCompile = (shader) => {
+    shader.uniforms.uSweep = U.uSweep;
+    shader.uniforms.uDir = U.uDir;
+    shader.uniforms.uOffset = U.uOffset;
+    shader.uniforms.uR = U.uR; 
+    shader.uniforms.uPh = U.uPh;
+    shader.vertexShader = shader.vertexShader
+      .replace('#include <common>', '#include <common>\nvarying vec3 vLocal;')
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvLocal = position;');
+    shader.fragmentShader = shader.fragmentShader
+      .replace('#include <common>', '#include <common>\n' + DISSOLVE_GLSL)
+      .replace('void main() {', 'void main() {\n  float te = dissolveT(vLocal) - uSweep;\n  if (uSweep >= 0.0 && te < 0.0) discard;\n');
+    if (!isDepth) {
+      // the wax right at the crumbling edge turns to dark ash
+      shader.fragmentShader = shader.fragmentShader.replace('#include <map_fragment>',
+        '#include <map_fragment>\n  if (uSweep >= 0.0) { float edge = 1.0 - smoothstep(0.0, 0.07, te); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.16, 0.14, 0.13), edge * 0.85); }');
+    }
+  };
+  material.customProgramCacheKey = () => 'sealDissolve' + (isDepth ? 'D' : 'M');
+}
+
+const DUST_VERT = `
+attribute vec3 aColor;
+attribute vec4 aRand;
+attribute float aT;
+uniform float uTime, uSweepDur, uLife, uDrift, uScale, uSize;
+uniform vec3 uWind;
+varying vec3 vCol;
+varying float vAlpha;
+void main() {
+  float t0 = aT * uSweepDur;
+  float lt = clamp((uTime - t0) / uLife, 0.0, 1.0);
+  float act = step(0.0, uTime - t0);
+  vec3 drift = uWind * uDrift * (0.55 + aRand.x * 0.9) * pow(lt, 1.35) * 2.4;
+  float ang = aRand.y * 6.2831 + lt * (2.5 + aRand.z * 5.0);
+  vec3 swirl = vec3(cos(ang), sin(ang * 1.37), sin(ang * 0.73) * 0.6) * (0.06 + 0.22 * aRand.w) * lt;
+  vec3 p = position + drift + swirl;
+  p.y += lt * lt * 0.18;
+  vec4 mv = modelViewMatrix * vec4(p, 1.0);
+  gl_Position = projectionMatrix * mv;
+  float sz = uSize * (0.6 + aRand.w * 0.9) * (1.0 - 0.55 * lt);
+  gl_PointSize = max(1.0, sz * uScale / -mv.z);
+  vAlpha = act * (1.0 - smoothstep(0.5, 1.0, lt)) * (0.6 + 0.4 * aRand.x);
+  vec3 ash = mix(vec3(0.16, 0.145, 0.135), vec3(0.62, 0.58, 0.53), aRand.z);
+  vCol = mix(aColor * 1.05, ash, smoothstep(0.0, 0.45, lt));
+}
+`;
+const DUST_FRAG = `
+varying vec3 vCol;
+varying float vAlpha;
+void main() {
+  float d = length(gl_PointCoord - 0.5);
+  float a = smoothstep(0.5, 0.15, d) * vAlpha;
+  if (a < 0.01) discard;
+  gl_FragColor = vec4(vCol, a);
+}`
+
+function buildDustGeometry(pieces : SealPiece[] , color : string) {
+  const count = 5200;
+  const positions = new Float32Array(count * 3);
+  const colors = new Float32Array(count * 3);
+  const randoms = new Float32Array(count * 4);
+  const delays = new Float32Array(count);
+
+  const wax = new THREE.Color(color);
+  for(let i = 0; i < count ; i++) {
+    const piece = pieces[Math.floor(Math.random() * pieces.length)];
+    const attr = piece.geo.getAttribute("position");
+    const triangleCount = Math.floor(attr.count / 3);
+    const triangle = Math.floor(Math.random() * triangleCount) * 3;
+
+    let u = Math.random();
+    let v = Math.random();
+
+    if(u + v > 1) {
+      u = 1 - u;
+      v = 1 - v;
+    }
+    const w = 1 - u - v;
+
+
+    const x = piece.centroid.x + attr.getX(triangle) * w + attr.getX(triangle + 1) * u + attr.getX(triangle + 2) * v;
+    const y = piece.centroid.y + attr.getY(triangle) * w + attr.getY(triangle + 1) * u + attr.getY(triangle + 2) * v;
+    const z = piece.centroid.z + attr.getZ(triangle) * w + attr.getZ(triangle + 1) * u + attr.getZ(triangle + 2) * v;
+
+    const offset = i * 3;
+    positions[offset] = x;
+    positions[offset + 1] = y;
+    positions[offset + 2] = z;
+
+    colors[offset] = wax.r;
+    colors[offset + 1] = wax.g;
+    colors[offset + 2] = wax.b;
+
+    const randomOffset = i * 4;
+    randoms[randomOffset] = Math.random();
+    randoms[randomOffset + 1] = Math.random();
+    randoms[randomOffset + 2] = Math.random();
+    randoms[randomOffset + 3] = Math.random();
+
+    delays[i] = Math.min(1,Math.max(0,0.5 + x / (SEAL_R * 2) + (Math.random() - 0.5) * 0.08 ),);
+  }
+
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute("position",new THREE.BufferAttribute(positions , 3));
+  geometry.setAttribute("aColor",new THREE.BufferAttribute(colors , 3));
+  geometry.setAttribute("aRand",new THREE.BufferAttribute(randoms , 4));
+  geometry.setAttribute("aT",new THREE.BufferAttribute(delays , 1));
+
+  return geometry;
+}
+
+
 const PIECES = [
   { delay: 0.0, dx: -0.7, dy: -1.7, rz: -1.4, rx: 0.9 },
   { delay: 0.18, dx: 0.5, dy: -2.1, rz: 1.1, rx: -0.6 },
@@ -1059,10 +1205,36 @@ const PIECES = [
 function Seal({ P, color, emblem, metal, shape , onOpen }: { P: React.RefObject<Progress>; color: string; emblem: string; metal: boolean; shape : "classic" | "heart" | "butterfly" | "lotus" ; onOpen: () => void; }) {
     const pieces = useMemo(() => buildSealPieces(shape), [shape]);
     const tex = useMemo(() => makeSealTextures(emblem, color, metal, shape), [emblem, color, metal,shape]);  const refs = useRef<(THREE.Mesh | null)[]>([]);
+
+    const dustGeometry = useMemo(
+      () => buildDustGeometry(pieces, color),
+      [pieces , color],
+    );
+
+    const dustMaterialRef = useRef<THREE.ShaderMaterial>(null);
+    const dustStart = useRef<number | null>(null);
+    const dissolveUniforms = useRef({
+      uSweep : {value : -1},
+      uDir : { value : new THREE.Vector2(0.9 , 0.1) },
+      uR : { value : SEAL_R },
+      uPh : { value : new THREE.Vector4(0.4 , 1.2 , 2.4 , 3.1) },
+    })
     const mats = useRef<(THREE.MeshPhysicalMaterial | null)[]>([]);
 
-    useFrame(() => {
+    useFrame((state) => {
+        if(P.current.seal > 0 && dustStart.current === null) {
+          dustStart.current = state.clock.elapsedTime;
+        }
+        if(dustStart.current !== null) {
+          const material = dustMaterialRef.current;
+          if(material) {
+            material.uniforms.uTime.value = state.clock.elapsedTime - dustStart.current;
+          }
+        }
         const s = P.current.seal;
+        if(s > 0) {
+          dissolveUniforms.current.uSweep.value = s;
+        }
         PIECES.forEach((p, i) => {
         const m = refs.current[i];
         const mat = mats.current[i];
@@ -1078,39 +1250,71 @@ function Seal({ P, color, emblem, metal, shape , onOpen }: { P: React.RefObject<
 
     return (
         <group
-        position={[0, H / 2 - FLAP_H, Z_FLAP_CLOSED + 0.05]}
-        onClick={onOpen}
-        onPointerOver={() => (document.body.style.cursor = "pointer")}
-        onPointerOut={() => (document.body.style.cursor = "auto")}
+          position={[0, H / 2 - FLAP_H, Z_FLAP_CLOSED + 0.05]}
+          onClick={onOpen}
+          onPointerOver={() => (document.body.style.cursor = "pointer")}
+          onPointerOut={() => (document.body.style.cursor = "auto")}
         >
-        {pieces.map((pc, i) => (
+          {pieces.map((pc, i) => (
             <mesh
-            key={i}
-            ref={(el) => {
-                refs.current[i] = el;
-            }}
-            geometry={pc.geo}
-            position={pc.centroid}
-            castShadow
+              key={i}
+              ref={(el) => {
+                  refs.current[i] = el;
+              }}
+              geometry={pc.geo}
+              position={pc.centroid}
+              castShadow
             >
-            <meshPhysicalMaterial
-                ref={(el) => {
-                mats.current[i] = el;
-                }}
-                map={tex.map}
-                bumpMap={tex.height}
-                bumpScale={metal ? 2.5 : 2}
-                metalness={metal ? 0.9 : 0}
-                roughness={metal ? 0.38 : 0.3}
-                clearcoat={metal ? 0 : 0.85}
-                clearcoatRoughness={0.18}
-                side={THREE.DoubleSide}
-                envMapIntensity={metal ? 1.1 : 1}
-                transparent
-            />
+              <meshPhysicalMaterial
+                  ref={(mat) => {
+                    mats.current[i] = mat;
+
+                    if(mat) {
+                      const c = pieces[i].centroid;
+                      patchDissolve(
+                        mat, {
+                          ...dissolveUniforms.current,
+                          uOffset : { value : new THREE.Vector2(c.x , c.y) },
+                        },
+                        false,
+                      );
+                    }
+                  }}
+                  map={tex.map}
+                  bumpMap={tex.height}
+                  bumpScale={metal ? 2.5 : 2}
+                  metalness={metal ? 0.9 : 0}
+                  roughness={metal ? 0.38 : 0.3}
+                  clearcoat={metal ? 0 : 0.85}
+                  clearcoatRoughness={0.18}
+                  side={THREE.DoubleSide}
+                  envMapIntensity={metal ? 1.1 : 1}
+                  transparent
+              />
             </mesh>
-        ))}
-        </group>
+          ))}
+        <points
+          geometry={dustGeometry}
+          frustumCulled={false}
+        >
+          <shaderMaterial
+            ref = {dustMaterialRef}
+            vertexShader={DUST_VERT}
+            fragmentShader={DUST_FRAG}
+            transparent
+            depthWrite={false}
+            uniforms={{
+              uTime : { value : -1 },
+              uSweepDur : { value : 1.1 },
+              uLife : { value : 1.9 },
+              uDrift : { value : 1 },
+              uScale : { value : 900 },
+              uSize : { value : 0.026 },
+              uWind : { value : new THREE.Vector3(0.85 , 0.55 , 0.35) },
+            }}
+          />
+        </points>
+      </group>
     );
 }
 
@@ -1506,7 +1710,7 @@ function Scene({
         const p = P.current;
         const tl = gsap.timeline({ onComplete: () => openedRef.current?.() });
         tl.to(p, { seal: 1, duration: 0.9, ease: "power2.out" }, 0)
-            .addLabel("flap", 0.35)
+            .addLabel("flap", 0.9)
             .to(p, { flap: 1, duration: 0.9, ease: "power2.inOut" }, "flap")
             .to(p, { pull: 1, duration: 1.5 , ease: "power1.inOut" }, "flap+=0.45")
             .call(() => setCardOpen(true));
