@@ -15,7 +15,7 @@ export const WAX_SEALS = {
             {id : "crimson" , name : "Crimson Red" , hex : "#d9567a" },
             {id : "gold" , name : "Antique Gold" , hex : "#c9a24a" },
         ],
-        emblems : ["heart" , "rings" , "flowers" , "monogram" , "infinity" , "star"],
+        emblems : ["heart" , "rings" , "flower" , "monogram" , "infinity" , "star"],
     },
     butterfly : {
         label : "Butterfly",

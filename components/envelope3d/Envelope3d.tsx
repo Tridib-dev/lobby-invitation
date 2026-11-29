@@ -23,6 +23,8 @@ import {
 } from "@/src/cards/spec";
 import type { ClosureDesign } from "@/src/lib/projectsClient";
 
+
+
 const SLOT_FONTS  : Record<SlotFont , string> = {
   serif : 'Georgia, "Times New Roman" , serif',
   script : '"Brush Script MT", cursive',
@@ -618,10 +620,17 @@ function buildSealPieces(shape : SealShape): SealPiece[] {
     const rn = j / RINGS;
     for (let i = 0; i < SEGS; i++) {
       const a = (i / SEGS) * Math.PI * 2;
-      const outlineIndex = Math.round(( i / SEGS ) * OUTLINE_SAMPLE) % OUTLINE_SAMPLE;
+      const outlineIndex =
+        Math.round((i / SEGS) * OUTLINE_SAMPLE) % OUTLINE_SAMPLE;
       const outlineRadius = rn * outline.r[outlineIndex];
-      const x = (outline.ox + outlineRadius + Math.cos(a) - outline.cx) * (SEAL_R / outline.half);
-      const y = (outline.oy + outlineRadius + Math.sin(a) - outline.cy) * (SEAL_R / outline.half) ;
+
+      const x =
+        (outline.ox + outlineRadius * Math.cos(a) - outline.cx) *
+        (SEAL_R / outline.half);
+
+      const y =
+        (outline.oy + outlineRadius * Math.sin(a) - outline.cy) *
+        (SEAL_R / outline.half);
       const k = j * SEGS + i;    
       pos[k * 3] = x;
       pos[k * 3 + 1] = y;
@@ -807,59 +816,191 @@ function buildSealOutline(shape : SealShape) : SealOutline {
 
   return { r : radii , ox : originX , oy : originY , cx , cy , half };
 }
+ // some cokmmplex code 
+const EMB_RAISED = '#ffffff';
+const EMB_CARVED = '#303030';
 
-function drawSprig(g: CanvasRenderingContext2D, S: number) {
-  g.save();
-  g.translate(S / 2, S / 2);
-  g.scale(1.15, 1.15);
-  g.lineCap = "round";
-  g.lineWidth = S * 0.018;
+function drawHeartPath(
+  g: CanvasRenderingContext2D,
+  s: number,
+  dy: number,
+) {
   g.beginPath();
-  g.moveTo(0, S * 0.2);
-  g.quadraticCurveTo(S * 0.02, 0, 0, -S * 0.2);
-  g.stroke();
-  for (let i = 0; i < 5; i++) {
-    const y = S * 0.14 - i * S * 0.07;
-    const len = S * (0.13 - i * 0.012);
-    for (const side of [-1, 1]) {
-      g.save();
-      g.translate(0, y);
-      g.rotate(side * 0.9);
+  for (let i = 0; i <= 200; i++) {
+    const t = (i / 200) * TAU;
+    const x = (16 * Math.pow(Math.sin(t), 3)) / 17 * s;
+    const y = ((13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t)) / 17) * s + dy;
+    if (i === 0) g.moveTo(x, y); else g.lineTo(x, y);
+  }
+  g.closePath();
+}
+function petal(
+  g : CanvasRenderingContext2D,
+  len : number,
+  w : number,
+) {
+  g.beginPath(); g.moveTo(0, 0);
+  g.bezierCurveTo(w, len * 0.3, w * 0.9, len * 0.8, 0, len);
+  g.bezierCurveTo(-w * 0.9, len * 0.8, -w, len * 0.3, 0, 0); g.closePath();
+}
+function layer(
+  g : CanvasRenderingContext2D,
+  draw : (layerContext : CanvasRenderingContext2D ) => void,
+) {
+  const canvas = document.createElement('canvas');
+  canvas.width = g.canvas.width; 
+  canvas.height = g.canvas.height;
+
+  const layerContext = canvas.getContext('2d')!; 
+  layerContext.setTransform(g.getTransform()); 
+  draw(layerContext);
+
+  const transfrom = g.getTransform(); 
+  g.setTransform(1, 0, 0, 1, 0, 0); 
+  g.drawImage(canvas, 0, 0); 
+  g.setTransform(transfrom);
+}
+
+function drawEmblemUnit(
+  g : CanvasRenderingContext2D,
+  id : string,
+) {
+  g.fillStyle = EMB_RAISED; g.strokeStyle = EMB_RAISED; g.lineJoin = 'round'; g.lineCap = 'round';
+  switch (id) {
+    case 'heart': drawHeartPath(g, 0.98, 0.04); g.fill(); g.lineWidth = 0.05; g.stroke(); break;
+    case 'star': {
       g.beginPath();
-      g.ellipse(0, -len / 2, len * 0.28, len / 2, 0, 0, Math.PI * 2);
-      g.fill();
-      g.restore();
+      for (let i = 0; i < 10; i++) { const a = Math.PI / 2 + (i * Math.PI) / 5, r = i % 2 ? 0.42 : 1; g.lineTo(Math.cos(a) * r, Math.sin(a) * r); }
+      g.closePath(); g.fill(); g.lineWidth = 0.07; g.stroke(); break;
     }
+    case 'flower': {
+      for (let i = 0; i < 8; i++) { g.save(); g.rotate((i * TAU) / 8); g.translate(0, 0.12); petal(g, 0.88, 0.30); g.fill(); g.restore(); }
+      g.fillStyle = EMB_CARVED; g.beginPath(); g.arc(0, 0, 0.24, 0, TAU); g.fill();
+      g.fillStyle = EMB_RAISED; g.beginPath(); g.arc(0, 0, 0.15, 0, TAU); g.fill(); break;
+    }
+    case 'crown': {
+      g.beginPath(); g.moveTo(-0.85, -0.52); g.lineTo(-0.9, 0.2); g.lineTo(-0.42, -0.14); g.lineTo(0, 0.62);
+      g.lineTo(0.42, -0.14); g.lineTo(0.9, 0.2); g.lineTo(0.85, -0.52); g.closePath(); g.fill(); g.lineWidth = 0.08; g.stroke();
+      [[-0.9, 0.26], [0, 0.7], [0.9, 0.26]].forEach(([x, y]) => { g.beginPath(); g.arc(x, y, 0.11, 0, TAU); g.fill(); });
+      g.fillStyle = EMB_CARVED; g.fillRect(-0.8, -0.34, 1.6, 0.045);
+      [-0.45, 0, 0.45].forEach((x) => { g.beginPath(); g.arc(x, -0.2, 0.05, 0, TAU); g.fill(); }); break;
+    }
+    case 'rings': {
+      g.lineWidth = 0.16;
+      g.beginPath(); g.arc(-0.34, -0.06, 0.52, 0, TAU); g.stroke();
+      g.beginPath(); g.arc(0.34, -0.06, 0.52, 0, TAU); g.stroke();
+      g.beginPath(); g.moveTo(0.34, 0.58); g.lineTo(0.2, 0.78); g.lineTo(0.34, 0.98); g.lineTo(0.48, 0.78); g.closePath(); g.fill(); break;
+    }
+    case 'laurel': {
+      for (const side of [-1, 1]) {
+        g.lineWidth = 0.05; g.beginPath();
+        for (let i = 0; i <= 40; i++) { const a = -1.45 + (i / 40) * 2.55, x = side * Math.cos(a) * 0.74, y = Math.sin(a) * 0.74; if (i === 0) g.moveTo(x, y); else g.lineTo(x, y); }
+        g.stroke();
+        for (let i = 0; i < 8; i++) {
+          const a = -1.25 + i * 0.30, x = side * Math.cos(a) * 0.74, y = Math.sin(a) * 0.74;
+          const tangent = Math.atan2(Math.cos(a), -side * Math.sin(a)) ;      // direction the branch is heading
+          for (const o of [-0.62, 0.62]) {
+            g.save(); g.translate(x, y); g.rotate(tangent - Math.PI / 2 + o);
+            g.beginPath(); g.ellipse(0, 0.2, 0.105, 0.24, 0, 0, TAU); g.fill(); g.restore();
+          }
+        }
+      }
+      g.beginPath(); g.arc(0, -0.86, 0.09, 0, TAU); g.fill(); break;
+    }
+    case 'sun': {
+      g.beginPath(); g.arc(0, 0, 0.36, 0, TAU); g.fill();
+      for (let i = 0; i < 16; i++) {
+        const a = (i * TAU) / 16, long = i % 2 === 0, r0 = 0.5, r1 = long ? 1 : 0.8, w = 0.075;
+        g.save(); g.rotate(a); g.beginPath(); g.moveTo(r0, -w); g.lineTo(r1, 0); g.lineTo(r0, w); g.closePath(); g.fill(); g.restore();
+      }
+      g.fillStyle = EMB_CARVED; g.beginPath(); g.arc(0, 0, 0.16, 0, TAU); g.fill(); break;
+    }
+    case 'moon': {
+      layer(g, (l) => { l.fillStyle = EMB_RAISED; l.beginPath(); l.arc(0, 0, 0.92, 0, TAU); l.fill(); l.globalCompositeOperation = 'destination-out'; l.beginPath(); l.arc(0.42, 0.14, 0.78, 0, TAU); l.fill(); });
+      g.beginPath(); g.moveTo(0.55, 0.52); g.lineTo(0.62, 0.34); g.lineTo(0.8, 0.28); g.lineTo(0.62, 0.2); g.lineTo(0.55, 0.02); g.lineTo(0.48, 0.2); g.lineTo(0.3, 0.28); g.lineTo(0.48, 0.34); g.closePath(); g.fill(); break;
+    }
+    case 'infinity': {
+      g.lineWidth = 0.15; g.beginPath();
+      for (let i = 0; i <= 160; i++) { const t = (i / 160) * TAU, d = 1 + Math.sin(t) * Math.sin(t); const x = (Math.cos(t) / d) * 1.05, y = (Math.sin(t) * Math.cos(t) / d) * 1.2; if (i === 0) g.moveTo(x, y); else g.lineTo(x, y); }
+      g.closePath(); g.stroke(); break;
+    }
+    case 'leaf': {
+      g.beginPath(); g.moveTo(0, -0.95); g.bezierCurveTo(0.85, -0.45, 0.85, 0.45, 0, 0.95); g.bezierCurveTo(-0.85, 0.45, -0.85, -0.45, 0, -0.95); g.fill();
+      g.strokeStyle = EMB_CARVED; g.lineWidth = 0.05; g.beginPath(); g.moveTo(0, -0.9); g.lineTo(0, 0.7); g.stroke();
+      g.lineWidth = 0.03; for (let i = 0; i < 4; i++) { const y = -0.5 + i * 0.3; g.beginPath(); g.moveTo(0, y); g.lineTo(0.32, y + 0.2); g.moveTo(0, y); g.lineTo(-0.32, y + 0.2); g.stroke(); } break;
+    }
+    case 'sparkle': {
+      const four = (cx : number , cy : number, s : number) => { g.beginPath(); g.moveTo(cx, cy + s); g.quadraticCurveTo(cx + s * 0.1, cy + s * 0.1, cx + s, cy); g.quadraticCurveTo(cx + s * 0.1, cy - s * 0.1, cx, cy - s); g.quadraticCurveTo(cx - s * 0.1, cy - s * 0.1, cx - s, cy); g.quadraticCurveTo(cx - s * 0.1, cy + s * 0.1, cx, cy + s); g.closePath(); g.fill(); };
+      four(-0.1, -0.05, 0.85); four(0.72, 0.62, 0.32); four(-0.72, 0.6, 0.22); break;
+    }
+    case 'lotus': {
+      const spec = [[-66, 0.72], [-33, 0.88], [0, 1], [33, 0.88], [66, 0.72]];
+      for (const [d, l] of spec) { g.save(); g.translate(0, -0.55); g.rotate((-d * Math.PI) / 180); petal(g, 1.5 * l, 0.36); g.fill(); g.restore(); }
+      g.fillStyle = EMB_CARVED; g.lineWidth = 0.03; g.strokeStyle = EMB_CARVED; g.beginPath(); g.moveTo(0, -0.45); g.lineTo(0, 0.55); g.stroke(); break;
+    }
+    case 'mandala': {
+      for (let i = 0; i < 12; i++) { g.save(); g.rotate((i * TAU) / 12); g.translate(0, 0.52); petal(g, 0.46, 0.16); g.fill(); g.restore(); }
+      for (let i = 0; i < 8; i++) { g.save(); g.rotate((i * TAU) / 8 + 0.39); g.translate(0, 0.22); petal(g, 0.30, 0.11); g.fill(); g.restore(); }
+      g.beginPath(); g.arc(0, 0, 0.14, 0, TAU); g.fill(); break;
+    }
+    default: break;
   }
-  g.beginPath();
-  g.ellipse(0, -S * 0.2, S * 0.035, S * 0.06, 0, 0, Math.PI * 2);
-  g.fill();
-  g.restore();
 }
 
-function emblemCanvas(emblem: string, size: number, fill: string, fontPx: number): HTMLCanvasElement {
-  const c = document.createElement("canvas");
-  c.width = c.height = size;
-  const g = c.getContext("2d")!;
-  if (emblem === "sprig") {
-    g.fillStyle = "#000";
-    g.strokeStyle = "#000";
-    drawSprig(g, size);
-  } else {
-    g.textAlign = "center";
-    g.textBaseline = "middle";
-    g.font = `${fontPx}px serif`;
-    g.fillText(emblem, size / 2, size / 2 + fontPx * 0.04);
-  }
-  g.globalCompositeOperation = "source-in";
-  g.fillStyle = fill;
-  g.fillRect(0, 0, size, size);
-  return c;
+function emblemCanvas(
+  emblem : string,
+  size : number,
+  fill : string,
+) {
+  const canvas = document.createElement("canvas");
+  canvas.width = canvas.height = size;
+  
+  const ctx = canvas.getContext("2d");
+  if(!ctx) return canvas;
+
+  ctx.translate(size / 2 , size / 2);
+  ctx.scale(size * 0.42 , -size * 0.42);
+  ctx.fillStyle = fill;
+  ctx.strokeStyle = fill;
+
+  drawEmblemUnit(ctx , emblem );
+
+  ctx.globalCompositeOperation = "source-in";
+  ctx.fillStyle = fill;
+  ctx.fillRect( -1 , -1 , 2 , 2);
+  ctx.globalCompositeOperation = "source-over"
+  
+  return canvas;
 }
 
-function makeSealTextures(emblem: string, color: string,  metal: boolean) {
+function traceSealOutline(
+  ctx : CanvasRenderingContext2D,
+  outline  : SealOutline,
+  size : number,
+  scale = 1
+) {
+  ctx.beginPath();
+
+  for(let i = 0 ; i < OUTLINE_SAMPLE ; i++){
+    const angle = (i / OUTLINE_SAMPLE) * TAU;
+    const radius = outline.r[i] *scale;
+    const x = (outline.ox + radius * Math.cos(angle) - outline.cx) * (SEAL_R / outline.half);
+    const y = (outline.oy + radius * Math.sin(angle) - outline.cy) * (SEAL_R / outline.half);
+
+    const px = size * (0.5 + x / (2 * UVR));
+    const py = size * (0.5 - y / (2 * UVR));
+
+    if(i === 0) ctx.moveTo(px , py);
+    else ctx.lineTo(px , py);
+  }
+  ctx.closePath();
+}
+
+
+
+function makeSealTextures(emblem: string, color: string,  metal: boolean , shape : SealShape) {
     const S = 1024;
-    const FONT = 420;
+    const outline = buildSealOutline(shape);
 
     const mc = document.createElement("canvas");
     mc.width = mc.height = S;
@@ -873,18 +1014,16 @@ function makeSealTextures(emblem: string, color: string,  metal: boolean) {
     g.fillRect(0, 0, S, S);
     g.strokeStyle = "rgba(0,0,0,0.3)";
     g.lineWidth = 10;
-    g.beginPath();
-    g.arc(S / 2, S / 2, 316, 0, Math.PI * 2);
+    traceSealOutline(g , outline , S , 0.72);
     g.stroke();
     if (metal) {
         g.fillStyle = shadeHex(color, -0.4); 
-        g.beginPath();
-        g.arc(S / 2, S / 2, 316, 0, Math.PI * 2);
+        traceSealOutline(g , outline , S , 0.72);
         g.fill();
-        g.drawImage(emblemCanvas(emblem, S, shadeHex(color, -0.75), FONT), 6, 6); 
-        g.drawImage(emblemCanvas(emblem, S, shadeHex(color, 0.18), FONT), 0, 0); 
+        g.drawImage(emblemCanvas(emblem, S, shadeHex(color, -0.75)), 6, 6); 
+        g.drawImage(emblemCanvas(emblem, S, shadeHex(color, 0.18)), 0, 0); 
     } else {
-        g.drawImage(emblemCanvas(emblem, S, shadeHex(color, -0.55), FONT), 0, 0);
+        g.drawImage(emblemCanvas(emblem, S, shadeHex(color, -0.55)), 0, 0);
     }
     const map = new THREE.CanvasTexture(mc);
     map.colorSpace = THREE.SRGBColorSpace;
@@ -896,14 +1035,14 @@ function makeSealTextures(emblem: string, color: string,  metal: boolean) {
     h.fillRect(0, 0, S, S);
     h.fillStyle = "#3a3a3a";
     h.beginPath();
-    h.arc(S / 2, S / 2, 316, 0, Math.PI * 2);
+    traceSealOutline(h, outline, S, 0.72);
     h.fill();
     h.strokeStyle = "#fff";
     h.lineWidth = 20;
     h.beginPath();
-    h.arc(S / 2, S / 2, 316, 0, Math.PI * 2);
+    traceSealOutline(h, outline, S, 0.72);
     h.stroke();
-    h.drawImage(emblemCanvas(emblem, S, "#fff", FONT), 0, 0);
+    h.drawImage(emblemCanvas(emblem, S, "#fff"), 0, 0);
     const height = new THREE.CanvasTexture(hc);
     map.anisotropy = 8;
     height.anisotropy = 8;
@@ -919,7 +1058,7 @@ const PIECES = [
 
 function Seal({ P, color, emblem, metal, shape , onOpen }: { P: React.RefObject<Progress>; color: string; emblem: string; metal: boolean; shape : "classic" | "heart" | "butterfly" | "lotus" ; onOpen: () => void; }) {
     const pieces = useMemo(() => buildSealPieces(shape), [shape]);
-    const tex = useMemo(() => makeSealTextures(emblem, color, metal), [emblem, color, metal]);  const refs = useRef<(THREE.Mesh | null)[]>([]);
+    const tex = useMemo(() => makeSealTextures(emblem, color, metal, shape), [emblem, color, metal,shape]);  const refs = useRef<(THREE.Mesh | null)[]>([]);
     const mats = useRef<(THREE.MeshPhysicalMaterial | null)[]>([]);
 
     useFrame(() => {

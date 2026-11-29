@@ -1,0 +1,1498 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Physical Ribbon Unwrapping — Luxury Invitation Envelope</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: #161616;
+      color: #f4efe6;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    #canvas-container {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      background: radial-gradient(circle at 50% 42%, #282321 0%, #141313 72%);
+      cursor: default;
+    }
+    #canvas-container.hover-ribbon { cursor: grab; }
+    #canvas-container.dragging-ribbon { cursor: grabbing; }
+    .glass-panel {
+      background: rgba(32, 29, 28, 0.78);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(212, 185, 138, 0.22);
+      box-shadow: 0 12px 32px -8px rgba(0, 0, 0, 0.45);
+    }
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 4px;
+      background: rgba(212, 185, 138, 0.25);
+      border-radius: 999px;
+      outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #e6bd64;
+      cursor: pointer;
+      border: 2px solid #1e1b1a;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.4);
+    }
+    @keyframes gentlePulse {
+      0%, 100% { transform: translateY(0px); opacity: 0.85; }
+      50% { transform: translateY(-3px); opacity: 1; }
+    }
+    .prompt-float { animation: gentlePulse 2.8s ease-in-out infinite; }
+    @media (prefers-reduced-motion: reduce) {
+      .prompt-float { animation: none; }
+    }
+  </style>
+</head>
+<body>
+  <div id="canvas-container" aria-label="Interactive 3D invitation envelope with physical ribbon"></div>
+
+  <!-- Top Header / Status -->
+  <header class="fixed top-4 left-4 right-4 z-20 flex items-center justify-between pointer-events-none">
+    <div class="glass-panel rounded-full px-4 py-2 flex items-center gap-3 pointer-events-auto">
+      <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 transition-colors" id="stage-dot"></span>
+      <span class="text-xs font-medium tracking-wide uppercase text-stone-200" id="stage-label">At Rest — Tied</span>
+    </div>
+
+    <div class="flex items-center gap-2 pointer-events-auto">
+      <button id="btn-replay" type="button"
+        class="glass-panel hover:bg-stone-800/90 active:scale-95 transition-all rounded-full px-4 py-2 text-xs font-medium text-stone-100 flex items-center gap-1.5">
+        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+          <path d="M3 3v5h5" />
+        </svg>
+        Replay
+      </button>
+      <button id="btn-toggle-studio" type="button"
+        class="glass-panel hover:bg-stone-800/90 active:scale-95 transition-all rounded-full px-3.5 py-2 text-xs font-medium text-stone-100 flex items-center gap-1.5">
+        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M12 20h9" />
+          <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z" />
+        </svg>
+        <span class="hidden sm:inline">Physics &amp; Material</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Bottom Interaction Prompt -->
+  <div id="interaction-prompt" class="fixed bottom-8 left-1/2 -translate-x-1/2 z-20 pointer-events-none transition-opacity duration-500">
+    <div class="prompt-float glass-panel rounded-full px-5 py-2.5 flex items-center gap-2.5 shadow-lg">
+      <span class="w-2 h-2 rounded-full bg-[#e6bd64]"></span>
+      <span class="text-xs sm:text-sm font-medium text-stone-200">Tap or pull the ribbon to untie &amp; open</span>
+    </div>
+  </div>
+
+  <!-- Collapsible Physics & Material Studio Drawer -->
+  <aside id="studio-panel"
+    class="fixed top-16 right-4 z-30 w-72 sm:w-80 glass-panel rounded-2xl p-4 transition-all duration-300 opacity-0 pointer-events-none translate-y-2 max-h-[calc(100vh-5.5rem)] overflow-y-auto text-stone-200">
+    <div class="flex items-center justify-between mb-3 pb-2 border-b border-stone-700/70">
+      <h2 class="text-xs font-semibold uppercase tracking-wider text-stone-300">Ribbon Physics &amp; Material</h2>
+      <button id="btn-close-studio" type="button" class="text-stone-400 hover:text-stone-100 text-xs px-1.5 py-0.5 rounded">Close</button>
+    </div>
+
+    <div class="mb-4">
+      <label class="block text-[11px] font-medium text-stone-400 mb-1.5">Silk / Satin Preset</label>
+      <div class="grid grid-cols-4 gap-1.5" id="preset-buttons">
+        <button type="button" data-preset="champagne" class="preset-btn rounded-lg p-1.5 border border-stone-600 bg-stone-800/70 hover:bg-stone-700/80 text-center transition-all ring-2 ring-[#e6bd64]">
+          <span class="block w-full h-4 rounded bg-[#e6bd64] mb-1"></span>
+          <span class="text-[10px] font-medium text-stone-200">Gold Silk</span>
+        </button>
+        <button type="button" data-preset="ivory" class="preset-btn rounded-lg p-1.5 border border-stone-600 bg-stone-800/70 hover:bg-stone-700/80 text-center transition-all">
+          <span class="block w-full h-4 rounded bg-[#f5efe2] mb-1"></span>
+          <span class="text-[10px] font-medium text-stone-200">Ivory</span>
+        </button>
+        <button type="button" data-preset="burgundy" class="preset-btn rounded-lg p-1.5 border border-stone-600 bg-stone-800/70 hover:bg-stone-700/80 text-center transition-all">
+          <span class="block w-full h-4 rounded bg-[#8f0f36] mb-1"></span>
+          <span class="text-[10px] font-medium text-stone-200">Burgundy</span>
+        </button>
+        <button type="button" data-preset="sage" class="preset-btn rounded-lg p-1.5 border border-stone-600 bg-stone-800/70 hover:bg-stone-700/80 text-center transition-all">
+          <span class="block w-full h-4 rounded bg-[#4d7d57] mb-1"></span>
+          <span class="text-[10px] font-medium text-stone-200">Sage</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="mb-4">
+      <label class="block text-[11px] font-medium text-stone-400 mb-1.5">Ribbon Weave</label>
+      <div class="grid grid-cols-2 gap-1.5 mb-3">
+        <button type="button" data-finish="0" class="finish-btn rounded-lg px-2 py-1.5 border border-stone-600 bg-stone-800/70 hover:bg-stone-700/80 text-[11px] font-medium text-stone-200 transition-all ring-2 ring-[#e6bd64]">Satin</button>
+        <button type="button" data-finish="1" class="finish-btn rounded-lg px-2 py-1.5 border border-stone-600 bg-stone-800/70 hover:bg-stone-700/80 text-[11px] font-medium text-stone-200 transition-all">Grosgrain</button>
+      </div>
+      <div class="text-xs">
+        <div class="flex justify-between text-stone-300 mb-1">
+          <span>Fabric Texture</span>
+          <span id="val-texture" class="font-mono text-[11px] text-stone-400">1.00</span>
+        </div>
+        <input id="slider-texture" type="range" min="0" max="1.6" step="0.05" value="1" class="w-full" />
+      </div>
+    </div>
+
+    <div class="space-y-3 text-xs">
+      <div>
+        <div class="flex justify-between text-stone-300 mb-1">
+          <span>Gravity</span>
+          <span id="val-gravity" class="font-mono text-[11px] text-stone-400">4.4 m/s²</span>
+        </div>
+        <input id="slider-gravity" type="range" min="1.5" max="9.0" step="0.2" value="4.4" class="w-full" />
+      </div>
+
+      <div>
+        <div class="flex justify-between text-stone-300 mb-1">
+          <span>Silk Suppleness</span>
+          <span id="val-bend" class="font-mono text-[11px] text-stone-400">0.34</span>
+        </div>
+        <input id="slider-bend" type="range" min="0.10" max="0.60" step="0.02" value="0.34" class="w-full" />
+      </div>
+
+      <div>
+        <div class="flex justify-between text-stone-300 mb-1">
+          <span>Air Damping</span>
+          <span id="val-damping" class="font-mono text-[11px] text-stone-400">0.94</span>
+        </div>
+        <input id="slider-damping" type="range" min="0.86" max="0.98" step="0.01" value="0.94" class="w-full" />
+      </div>
+
+      <div>
+        <div class="flex justify-between text-stone-300 mb-1">
+          <span>Surface Friction</span>
+          <span id="val-friction" class="font-mono text-[11px] text-stone-400">0.35</span>
+        </div>
+        <input id="slider-friction" type="range" min="0.10" max="0.85" step="0.05" value="0.35" class="w-full" />
+      </div>
+
+      <div>
+        <div class="flex justify-between text-stone-300 mb-1">
+          <span>Unwrap Speed</span>
+          <span id="val-pull" class="font-mono text-[11px] text-stone-400">1.00×</span>
+        </div>
+        <input id="slider-pull" type="range" min="0.60" max="1.60" step="0.05" value="1.00" class="w-full" />
+      </div>
+
+      <div class="pt-2 border-t border-stone-700/70 flex items-center justify-between">
+        <span class="text-stone-300">Reduced Motion</span>
+        <label class="inline-flex items-center cursor-pointer">
+          <input id="toggle-reduced" type="checkbox" class="sr-only peer" />
+          <div class="w-9 h-5 bg-stone-700 rounded-full peer peer-checked:bg-[#e6bd64] relative transition-colors after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:after:translate-x-4"></div>
+        </label>
+      </div>
+    </div>
+  </aside>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // =========================================================================
+      // 1. CONFIGURATION & VIBRANT SILK PRESETS
+      // =========================================================================
+      const ENVELOPE_DIM = {
+        width: 4.2,
+        height: 2.85,
+        thickness: 0.16,
+        centerY: 0.24
+      };
+
+      const RIBBON_PRESETS = {
+        champagne: { base: 0xe6bd64, shadow: 0x9c6e1e, sheen: 0xfff3c4 },
+        ivory:     { base: 0xf5efe2, shadow: 0xb5a894, sheen: 0xffffff },
+        burgundy:  { base: 0x8f0f36, shadow: 0x3c0714, sheen: 0xd0446c },
+        sage:      { base: 0x4d7d57, shadow: 0x26472e, sheen: 0xb8e6c1 }
+      };
+
+      const physicsConfig = {
+        gravity: 4.4,
+        bendStiffness: 0.34,
+        damping: 0.94,
+        friction: 0.35,
+        pullMultiplier: 1.0,
+        reducedMotion: window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      };
+
+      // =========================================================================
+      // 2. PROCEDURAL TEXTURES FOR ENVELOPE & CARD
+      // =========================================================================
+      function createDamaskEnvelopeTexture() {
+        const c = document.createElement('canvas');
+        c.width = 512; c.height = 512;
+        const ctx = c.getContext('2d');
+        ctx.fillStyle = '#5c1d24';
+        ctx.fillRect(0, 0, 512, 512);
+
+        ctx.strokeStyle = 'rgba(42, 10, 14, 0.38)';
+        ctx.fillStyle = 'rgba(42, 10, 14, 0.26)';
+        ctx.lineWidth = 1.5;
+        const step = 32;
+        for (let y = 0; y < 512; y += step) {
+          for (let x = 0; x < 512; x += step) {
+            const ox = (y / step) % 2 === 0 ? 0 : step / 2;
+            const cx = x + ox;
+            const cy = y;
+            ctx.beginPath();
+            ctx.moveTo(cx, cy - 10);
+            ctx.quadraticCurveTo(cx + 8, cy, cx, cy + 10);
+            ctx.quadraticCurveTo(cx - 8, cy, cx, cy - 10);
+            ctx.fill();
+            ctx.beginPath();
+            ctx.arc(cx, cy, 3, 0, Math.PI * 2);
+            ctx.stroke();
+          }
+        }
+        const tex = new THREE.CanvasTexture(c);
+        tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+        tex.repeat.set(2.5, 2.0);
+        return tex;
+      }
+
+      function createFlapTexture() {
+        const c = document.createElement('canvas');
+        c.width = 512; c.height = 360;
+        const ctx = c.getContext('2d');
+        ctx.fillStyle = '#68232b';
+        ctx.fillRect(0, 0, 512, 360);
+
+        ctx.save();
+        ctx.translate(256, 130);
+        ctx.strokeStyle = '#d7b377';
+        ctx.fillStyle = '#d7b377';
+        ctx.lineWidth = 2;
+
+        ctx.beginPath();
+        ctx.moveTo(0, -68);
+        ctx.lineTo(54, 0);
+        ctx.lineTo(0, 68);
+        ctx.lineTo(-54, 0);
+        ctx.closePath();
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(0, 42);
+        ctx.lineTo(0, -40);
+        ctx.stroke();
+        for (let i = -2; i <= 2; i++) {
+          const ly = i * 14;
+          const lw = 24 - Math.abs(i) * 5;
+          ctx.beginPath();
+          ctx.ellipse(-lw * 0.5, ly, lw * 0.45, 4, -0.45, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.beginPath();
+          ctx.ellipse(lw * 0.5, ly, lw * 0.45, 4, 0.45, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+
+        const tex = new THREE.CanvasTexture(c);
+        tex.anisotropy = 4;
+        return tex;
+      }
+
+      function createInvitationCardTexture() {
+        const c = document.createElement('canvas');
+        c.width = 1024; c.height = 700;
+        const ctx = c.getContext('2d');
+        ctx.fillStyle = '#fffdf8';
+        ctx.fillRect(0, 0, 1024, 700);
+        ctx.strokeStyle = '#c5a467';
+        ctx.lineWidth = 4;
+        ctx.strokeRect(36, 36, 952, 628);
+        ctx.lineWidth = 1.5;
+        ctx.strokeRect(50, 50, 924, 600);
+
+        ctx.save();
+        ctx.translate(512, 140);
+        ctx.strokeStyle = '#c5a467';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(0, 0, 38, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.fillStyle = '#68232b';
+        ctx.font = 'italic 500 34px "Cormorant Garamond", Georgia, serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('E & A', 0, 2);
+        ctx.restore();
+
+        ctx.fillStyle = '#6b5e53';
+        ctx.font = '500 20px "Inter", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('TOGETHER WITH THEIR FAMILIES', 512, 232);
+
+        ctx.fillStyle = '#2b231d';
+        ctx.font = '600 68px "Cormorant Garamond", Georgia, serif';
+        ctx.fillText('Elena & Julian', 512, 320);
+
+        ctx.fillStyle = '#68232b';
+        ctx.font = 'italic 400 32px "Cormorant Garamond", Georgia, serif';
+        ctx.fillText('cordially invite you to celebrate their wedding', 512, 388);
+
+        ctx.strokeStyle = '#d8c39a';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(350, 435);
+        ctx.lineTo(674, 435);
+        ctx.stroke();
+
+        ctx.fillStyle = '#3d342c';
+        ctx.font = '500 26px "Cormorant Garamond", Georgia, serif';
+        ctx.fillText('SATURDAY, OCTOBER 24  •  FIVE O’CLOCK', 512, 492);
+
+        ctx.fillStyle = '#6b5e53';
+        ctx.font = '400 22px "Inter", sans-serif';
+        ctx.fillText('Villa Aurelia, Lake Como', 512, 540);
+
+        const tex = new THREE.CanvasTexture(c);
+        tex.anisotropy = 8;
+        return tex;
+      }
+
+      function createSoftShadowTexture() {
+        const c = document.createElement('canvas');
+        c.width = 256; c.height = 64;
+        const ctx = c.getContext('2d');
+        const grad = ctx.createRadialGradient(128, 32, 10, 128, 32, 120);
+        grad.addColorStop(0, 'rgba(0,0,0,0.58)');
+        grad.addColorStop(0.55, 'rgba(0,0,0,0.22)');
+        grad.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, 256, 64);
+        return new THREE.CanvasTexture(c);
+      }
+
+      // Procedural satin / grosgrain weave map (tileable).
+      //   R = satin warp-thread relief   (threads run along the ribbon length)
+      //   G = grosgrain rib relief       (ribs run across the ribbon width)
+      //   B = fibre noise
+      function createSilkWeaveTexture(maxAniso) {
+        const S = 256;
+        const c = document.createElement('canvas');
+        c.width = S; c.height = S;
+        const ctx = c.getContext('2d');
+        const img = ctx.createImageData(S, S);
+        const d = img.data;
+
+        let seed = 1337;
+        const rnd = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
+
+        const THREADS = 64, rowH = S / THREADS;
+        const CELLS = 8;
+        const cellVal = [], threadTone = [];
+        for (let t = 0; t < THREADS; t++) {
+          const row = [];
+          for (let k = 0; k < CELLS; k++) row.push(rnd());
+          cellVal.push(row);
+          threadTone.push(rnd());
+        }
+        const RIBS = 8, ribW = S / RIBS;
+        const ribJit = [];
+        for (let k = 0; k < RIBS; k++) ribJit.push(rnd());
+
+        for (let y = 0; y < S; y++) {
+          const t = Math.floor(y / rowH);
+          const fy = (y % rowH) / rowH;
+          const round = Math.sin(Math.PI * fy);
+          for (let x = 0; x < S; x++) {
+            const fx = (x / S) * CELLS;
+            const k0 = Math.floor(fx) % CELLS, k1 = (k0 + 1) % CELLS;
+            let f = fx - Math.floor(fx); f = f * f * (3 - 2 * f);
+            const floatVal = cellVal[t][k0] * (1 - f) + cellVal[t][k1] * f;
+            const satin = Math.min(1, (0.55 + 0.45 * round) * (0.82 + 0.18 * threadTone[t]) * (0.90 + 0.10 * floatVal));
+
+            const rk = Math.floor(x / ribW);
+            const ph = (x % ribW) / ribW;
+            const rib = Math.pow(Math.sin(Math.PI * ph), 0.7) * (0.88 + 0.12 * ribJit[rk]) * (0.92 + 0.08 * round);
+
+            const fibre = 0.5 + (rnd() - 0.5) * 0.9;
+
+            const i = (y * S + x) * 4;
+            d[i]     = Math.round(Math.max(0, Math.min(1, satin)) * 255);
+            d[i + 1] = Math.round(Math.max(0, Math.min(1, rib)) * 255);
+            d[i + 2] = Math.round(Math.max(0, Math.min(1, fibre)) * 255);
+            d[i + 3] = 255;
+          }
+        }
+        ctx.putImageData(img, 0, 0);
+
+        const tex = new THREE.CanvasTexture(c);
+        tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+        tex.anisotropy = maxAniso || 4;
+        return tex;
+      }
+
+      // =========================================================================
+      // 3. THREE.JS SCENE
+      // =========================================================================
+      const container = document.getElementById('canvas-container');
+      const scene = new THREE.Scene();
+
+      const camera = new THREE.PerspectiveCamera(34, window.innerWidth / window.innerHeight, 0.1, 50);
+      function updateCameraForViewport() {
+        const aspect = window.innerWidth / window.innerHeight;
+        camera.aspect = aspect;
+        const distScale = aspect < 0.85 ? 1.50 : aspect < 1.15 ? 1.22 : 1.0;
+        camera.position.set(0, 0.20, 8.0 * distScale);
+        camera.lookAt(0, 0.08, 0);
+        camera.updateProjectionMatrix();
+      }
+      updateCameraForViewport();
+
+      const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      renderer.shadowMap.enabled = true;
+      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.0;
+      container.appendChild(renderer.domElement);
+
+      scene.add(new THREE.HemisphereLight(0xfff5e4, 0x2b1e1b, 0.45));
+
+      const keyLight = new THREE.DirectionalLight(0xfff4de, 1.05);
+      keyLight.position.set(-3.5, 5.2, 6.2);
+      keyLight.castShadow = true;
+      keyLight.shadow.mapSize.width = 1024;
+      keyLight.shadow.mapSize.height = 1024;
+      keyLight.shadow.bias = -0.0005;
+      scene.add(keyLight);
+
+      const rimLight = new THREE.DirectionalLight(0xffe5bd, 0.55);
+      rimLight.position.set(4.8, 2.5, 3.8);
+      scene.add(rimLight);
+
+      const { width: EW, height: EH, thickness: ET, centerY: ECY } = ENVELOPE_DIM;
+
+      const shadowPlane = new THREE.Mesh(
+        new THREE.PlaneGeometry(EW * 1.18, 0.85),
+        new THREE.MeshBasicMaterial({ map: createSoftShadowTexture(), transparent: true, depthWrite: false })
+      );
+      shadowPlane.rotation.x = -Math.PI / 2;
+      shadowPlane.position.set(0, ECY - EH * 0.5 - 0.55, 0);
+      scene.add(shadowPlane);
+
+      const envelopeGroup = new THREE.Group();
+      envelopeGroup.position.set(0, ECY, 0);
+      scene.add(envelopeGroup);
+
+      const bodyMat = new THREE.MeshStandardMaterial({
+        map: createDamaskEnvelopeTexture(),
+        roughness: 0.78,
+        metalness: 0.04
+      });
+      const bodyMesh = new THREE.Mesh(new THREE.BoxGeometry(EW, EH, ET), bodyMat);
+      bodyMesh.castShadow = true;
+      bodyMesh.receiveShadow = true;
+      envelopeGroup.add(bodyMesh);
+
+      const flapShape = new THREE.Shape();
+      flapShape.moveTo(-EW / 2 + 0.02, 0);
+      flapShape.lineTo(EW / 2 - 0.02, 0);
+      flapShape.quadraticCurveTo(EW * 0.38, -EH * 0.32, EW * 0.22, -EH * 0.34);
+      flapShape.quadraticCurveTo(EW * 0.14, -EH * 0.44, 0.16, -EH * 0.46);
+      flapShape.quadraticCurveTo(0, -EH * 0.54, -0.16, -EH * 0.46);
+      flapShape.quadraticCurveTo(-EW * 0.14, -EH * 0.44, -EW * 0.22, -EH * 0.34);
+      flapShape.quadraticCurveTo(-EW * 0.38, -EH * 0.32, -EW / 2 + 0.02, 0);
+      flapShape.closePath();
+
+      const flapGeo = new THREE.ExtrudeGeometry(flapShape, {
+        depth: 0.015,
+        bevelEnabled: true,
+        bevelThickness: 0.004,
+        bevelSize: 0.004,
+        bevelSegments: 2
+      });
+      const posAttr = flapGeo.attributes.position;
+      const uvAttr = flapGeo.attributes.uv;
+      for (let i = 0; i < posAttr.count; i++) {
+        uvAttr.setXY(i, (posAttr.getX(i) + EW / 2) / EW, 1.0 + posAttr.getY(i) / (EH * 0.56));
+      }
+
+      const flapMat = new THREE.MeshStandardMaterial({
+        map: createFlapTexture(),
+        roughness: 0.72,
+        metalness: 0.08
+      });
+
+      const flapPivot = new THREE.Group();
+      flapPivot.position.set(0, EH / 2, ET / 2 + 0.005);
+      const flapMesh = new THREE.Mesh(flapGeo, flapMat);
+      flapMesh.castShadow = true;
+      flapMesh.receiveShadow = true;
+      flapPivot.add(flapMesh);
+      envelopeGroup.add(flapPivot);
+
+      const cardMat = new THREE.MeshStandardMaterial({
+        map: createInvitationCardTexture(),
+        roughness: 0.58,
+        metalness: 0.04
+      });
+      const cardEdgeMat = new THREE.MeshStandardMaterial({ color: 0xe6dcc8, roughness: 0.8 });
+      const cardGeo = new THREE.BoxGeometry(EW * 0.88, EH * 0.86, 0.025);
+      const cardMesh = new THREE.Mesh(cardGeo, [
+        cardEdgeMat, cardEdgeMat, cardEdgeMat, cardEdgeMat,
+        cardMat, cardEdgeMat
+      ]);
+      cardMesh.position.set(0, 0, 0);
+      cardMesh.castShadow = true;
+      cardMesh.receiveShadow = true;
+      envelopeGroup.add(cardMesh);
+
+      // =========================================================================
+      // 4. ULTRA-SMOOTH SILK SHADER (Zero Topographical/Moire Contour Lines!)
+      // =========================================================================
+      const initPreset = RIBBON_PRESETS.champagne;
+      const silkMaterial = new THREE.ShaderMaterial({
+        side: THREE.DoubleSide,
+        uniforms: {
+          uBaseColor: { value: new THREE.Color(initPreset.base) },
+          uShadowColor: { value: new THREE.Color(initPreset.shadow) },
+          uSheenColor: { value: new THREE.Color(initPreset.sheen) },
+          uLightDir1: { value: new THREE.Vector3(-3.5, 5.2, 6.2).normalize() },
+          uLightDir2: { value: new THREE.Vector3(4.8, 2.5, 3.8).normalize() },
+          uWeave: { value: createSilkWeaveTexture(renderer.capabilities.getMaxAnisotropy()) },
+          uTexStrength: { value: 1.0 },   // fabric texture amount
+          uGrosgrain: { value: 0.0 },     // 0 = satin, 1 = grosgrain
+          uTie: { value: 1.0 },           // 1 = tied (more creasing at the knot), 0 = loose
+          uTiles: { value: new THREE.Vector2(37.0, 0.44) } // weave tiles along length / across width
+        },
+        vertexShader: `
+          attribute vec3 aTan;
+          attribute vec3 aBin;
+          varying vec2 vUv;
+          varying vec3 vNormalW;
+          varying vec3 vViewDir;
+          varying vec3 vTanW;
+          varying vec3 vBinW;
+
+          void main() {
+            vUv = uv;
+            vec4 worldPos = modelMatrix * vec4(position, 1.0);
+            vNormalW = normalize(mat3(modelMatrix) * normal);
+            vTanW = normalize(mat3(modelMatrix) * aTan);
+            vBinW = normalize(mat3(modelMatrix) * aBin);
+            vViewDir = normalize(cameraPosition - worldPos.xyz);
+            gl_Position = projectionMatrix * viewMatrix * worldPos;
+          }
+        `,
+        fragmentShader: `
+          uniform vec3 uBaseColor;
+          uniform vec3 uShadowColor;
+          uniform vec3 uSheenColor;
+          uniform vec3 uLightDir1;
+          uniform vec3 uLightDir2;
+          uniform sampler2D uWeave;
+          uniform float uTexStrength;
+          uniform float uGrosgrain;
+          uniform float uTie;
+          uniform vec2 uTiles;
+
+          varying vec2 vUv;
+          varying vec3 vNormalW;
+          varying vec3 vViewDir;
+          varying vec3 vTanW;
+          varying vec3 vBinW;
+
+          float hash(vec2 p) {
+            return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123);
+          }
+
+          float pow2(float d, float sigma) {
+            float q = d / sigma;
+            return q * q;
+          }
+
+          // height field used for bump: satin threads or grosgrain ribs
+          float reliefAt(vec2 uv) {
+            vec3 w = texture2D(uWeave, uv).rgb;
+            return mix(w.r * 0.55, w.g * 0.85 + w.r * 0.15, uGrosgrain);
+          }
+
+          // Ward anisotropic specular: tight along the threads (T), broad across them (B).
+          // On a bent ribbon this produces the classic satin light bands.
+          float wardAniso(vec3 N, vec3 T, vec3 B, vec3 L, vec3 V, float ax, float ay) {
+            vec3 H = normalize(L + V);
+            float nH = max(dot(N, H), 0.0);
+            float nL = max(dot(N, L), 0.0);
+            float hT = dot(H, T) / ax;
+            float hB = dot(H, B) / ay;
+            float e = exp(-2.0 * (hT * hT + hB * hB) / (1.0 + nH));
+            return e * smoothstep(0.0, 0.25, nL);
+          }
+
+          void main() {
+            vec3 N = normalize(vNormalW);
+            if (!gl_FrontFacing) N = -N;
+            vec3 V = normalize(vViewDir);
+            vec3 T = normalize(vTanW);
+            vec3 B = normalize(vBinW);
+
+            vec2 muv = vec2(vUv.x * uTiles.x, vUv.y * uTiles.y);
+            vec3 w = texture2D(uWeave, muv).rgb;
+            float thread = mix(w.r, 0.75 + 0.25 * w.g, uGrosgrain);
+
+            // ---- surface relief: weave bump + soft fabric puckers + woven edge ridge
+            float e = 1.5 / 256.0;
+            float hx = reliefAt(muv + vec2(e, 0.0)) - reliefAt(muv - vec2(e, 0.0));
+            float hy = reliefAt(muv + vec2(0.0, e)) - reliefAt(muv - vec2(0.0, e));
+            vec3 bump = (T * hx + B * hy) * 0.35 * uTexStrength;
+
+            float x = vUv.x;
+            float v = vUv.y;
+            float wr  = sin(x * 210.0 + sin(x * 47.0) * 1.8 + v * 1.7);
+            float wr2 = sin(x * 517.0 + v * 3.1 + 2.0);
+            float knotMask = min(1.0, exp(-pow2(x - 0.07, 0.05)) + exp(-pow2(x - 0.22, 0.05)) + exp(-pow2(x - 0.78, 0.05)) + exp(-pow2(x - 0.93, 0.05))) * 0.9 * uTie;
+            float loopMask = (exp(-pow2(x - 0.145, 0.06)) + exp(-pow2(x - 0.855, 0.06))) * 0.4 * uTie;
+            float pucker = (0.35 + knotMask + loopMask) * uTexStrength;
+#ifdef KNOT
+            pucker *= 0.2;
+#endif
+            float wave1 = sin(x * 58.0 + sin(x * 9.0) * 2.2 + v * 1.4);
+            float wave2 = sin(x * 23.0 + 1.7 + v * 2.6);
+            float waveMask = (0.55 + 0.45 * knotMask + 0.5 * loopMask) * uTexStrength;
+#ifdef KNOT
+            waveMask *= 0.12;
+#endif
+            bump += T * (wave1 * 0.17 + wave2 * 0.09) * waveMask;
+            bump += B * (wave2 * 0.10 + wave1 * 0.05) * waveMask;
+            bump += T * (wr * 0.07 + wr2 * 0.025) * pucker;
+            bump += B * (wr2 * 0.02) * pucker;
+
+            float edgeD = min(v, 1.0 - v);
+            float a = (edgeD - 0.045) / 0.022;
+            float lip = exp(-a * a);
+#ifdef KNOT
+            lip = 0.0;
+#endif
+            float dLip = -2.0 * a / 0.022 * lip * (v < 0.5 ? 1.0 : -1.0);
+            bump += B * dLip * 0.003 * uTexStrength;
+
+            float valley = 0.0;
+#ifdef KNOT
+            // soft gathered pleats: calm in the middle, converging toward the ends where the loops enter
+            float th = vUv.x / 0.0525;
+            float endW = abs(v - 0.5) * 2.0;
+            endW = endW * endW;
+            float pleat = sin(th * 6.2831853 * 9.0 + sin(th * 6.2831853 * 2.0) * 0.8);
+            bump += T * pleat * (0.04 + 0.30 * endW) * uTexStrength;
+            valley = smoothstep(0.1, 1.0, -pleat) * endW;
+#endif
+            N = normalize(N - bump);
+            vec3 Tt = normalize(T - N * dot(N, T));
+            vec3 Bt = cross(N, Tt);
+
+            // ---- base shading
+            float diff1 = max(dot(N, uLightDir1), 0.0);
+            float diff2 = max(dot(N, uLightDir2), 0.0);
+            float hemi = 0.5 + 0.5 * N.y;
+            float lightAmt = clamp(0.16 + 0.62 * diff1 + 0.22 * diff2 + 0.08 * hemi, 0.0, 1.0);
+            vec3 color = mix(uShadowColor, uBaseColor, lightAmt);
+
+            // ---- albedo detail
+            color *= mix(1.0, 0.72 + 0.38 * thread, uTexStrength * 0.55);
+            color *= 1.0 + (w.b - 0.5) * 0.06 * uTexStrength;
+            float mott = sin(x * 37.0 + 1.0) * sin(x * 91.0 + v * 3.0);
+            color *= 1.0 + mott * 0.03 * uTexStrength;
+
+            // edge: darker outer turn, subtle pin-stripe set in from the selvedge
+            float b2 = (edgeD - 0.115) / 0.010;
+            float pin = exp(-b2 * b2);
+#ifdef KNOT
+            pin = 0.0;
+            float rim = 1.0 - smoothstep(0.0, 0.26, edgeD);
+            color *= 1.0 - 0.34 * rim;
+            color *= 1.0 - 0.16 * valley;
+#else
+            float rim = 1.0 - smoothstep(0.0, 0.03, edgeD);
+            color *= 1.0 - 0.22 * rim;
+#endif
+            color *= 1.0 - 0.045 * pin * uTexStrength;
+            color += uSheenColor * lip * 0.025 * uTexStrength;
+
+            // contact shadow inside the knot
+            float knotAO = min(1.0, exp(-pow2(x - 0.07, 0.04)) + exp(-pow2(x - 0.22, 0.04)) + exp(-pow2(x - 0.78, 0.04)) + exp(-pow2(x - 0.93, 0.04)));
+            color *= 1.0 - 0.18 * knotAO * uTie;
+
+            // ---- anisotropic satin sheen
+            float weaveSpec = mix(1.0, 0.65 + 0.7 * thread, uTexStrength * 0.7);
+            float finish = mix(1.0, 0.45, uGrosgrain);
+#ifdef KNOT
+            finish *= 0.28;
+#endif
+            float s1 = wardAniso(N, Tt, Bt, uLightDir1, V, 0.24, 0.45);
+            float s2 = wardAniso(N, Tt, Bt, uLightDir2, V, 0.28, 0.50);
+            float glow = wardAniso(N, Tt, Bt, uLightDir1, V, 0.45, 0.90);
+            color += uSheenColor * (s1 * 0.80 + s2 * 0.40) * weaveSpec * finish;
+            color += uBaseColor * glow * 0.25 * finish;
+
+            // soft studio reflections sliding over the satin as it undulates
+            vec3 R = reflect(-V, N);
+            float box1 = smoothstep(0.62, 0.98, dot(R, normalize(vec3(-0.45, 0.55, 0.70))));
+            float box2 = smoothstep(0.70, 0.99, dot(R, normalize(vec3(0.75, 0.25, 0.60))));
+            float floorDark = smoothstep(0.15, -0.55, R.y);
+            color *= 1.0 - 0.18 * floorDark * finish;
+            color += uSheenColor * (box1 * 0.30 + box2 * 0.15) * finish;
+
+            float fresnel = pow(1.0 - max(dot(N, V), 0.0), 2.8);
+            color += uSheenColor * fresnel * 0.22;
+
+            float microGrain = (hash(gl_FragCoord.xy) - 0.5) * 0.018;
+            color *= (1.0 + microGrain);
+
+            gl_FragColor = vec4(clamp(color, 0.0, 1.0), 1.0);
+          }
+        `
+      });
+
+
+      // =========================================================================
+      // 4b. CLEAN WRAPPED KNOT BAND (hides the gathered centre of the bow)
+      // =========================================================================
+      const knotMaterial = new THREE.ShaderMaterial({
+        side: THREE.DoubleSide,
+        uniforms: silkMaterial.uniforms,      // shares colour / texture controls with the ribbon
+        vertexShader: silkMaterial.vertexShader,
+        fragmentShader: silkMaterial.fragmentShader,
+        defines: { KNOT: 1 }
+      });
+
+      function buildKnotGeometry() {
+        const HALF_W = 0.125, RY = 0.148, RZ = 0.078;
+        const NU = 36, NV = 72;
+        const EXP = 2.0 / 2.7;               // squircle cross-section (rounded rectangle)
+        const sp = (v) => Math.sign(v) * Math.pow(Math.abs(v), EXP);
+        function P(f, th) {
+          const fc = Math.max(-1, Math.min(1, f));
+          const prof = (0.72 + 0.28 * Math.cos(fc * Math.PI / 2)) * (1 - Math.pow(Math.abs(fc), 14));
+          return [fc * HALF_W, RY * prof * sp(Math.sin(th)), RZ * prof * sp(Math.cos(th))];
+        }
+        const cnt = (NU + 1) * (NV + 1);
+        const pos = new Float32Array(cnt * 3), nor = new Float32Array(cnt * 3);
+        const uv = new Float32Array(cnt * 2), tan = new Float32Array(cnt * 3), bin = new Float32Array(cnt * 3);
+        const idx = [];
+        const d = 1e-3;
+        const norm = (v) => { const l = Math.hypot(v[0], v[1], v[2]) || 1; return [v[0] / l, v[1] / l, v[2] / l]; };
+        for (let i = 0; i <= NU; i++) {
+          const f = Math.min(0.9985, Math.max(-0.9985, (i / NU) * 2 - 1));
+          const fTrue = (i / NU) * 2 - 1;
+          for (let j = 0; j <= NV; j++) {
+            const th = (j / NV) * Math.PI * 2;
+            const p = P(fTrue, th);
+            const pT1 = P(f, th + d), pT0 = P(f, th - d);
+            const pF1 = P(f + d, th), pF0 = P(f - d, th);
+            const dT = [pT1[0] - pT0[0], pT1[1] - pT0[1], pT1[2] - pT0[2]];
+            const dF = [pF1[0] - pF0[0], pF1[1] - pF0[1], pF1[2] - pF0[2]];
+            let n = [dF[1] * dT[2] - dF[2] * dT[1], dF[2] * dT[0] - dF[0] * dT[2], dF[0] * dT[1] - dF[1] * dT[0]];
+            const out = [0, p[1], p[2]];
+            if (n[0] * out[0] + n[1] * out[1] + n[2] * out[2] < 0) n = [-n[0], -n[1], -n[2]];
+            if (Math.hypot(n[0], n[1], n[2]) < 1e-9) n = [Math.sign(fTrue) || 1, 0, 0];
+            n = norm(n);
+            const t = norm(dT), b = norm(dF);
+            const k = i * (NV + 1) + j;
+            pos.set(p, k * 3); nor.set(n, k * 3); tan.set(t, k * 3); bin.set(b, k * 3);
+            uv[k * 2] = (j / NV) * 0.0525;       // along the threads (wraps around the band)
+            uv[k * 2 + 1] = i / NU;              // across the band, end to end
+            if (i < NU && j < NV) {
+              const a = k, b2 = k + 1, c = k + NV + 1, e = c + 1;
+              idx.push(a, c, b2, b2, c, e);
+            }
+          }
+        }
+        const g = new THREE.BufferGeometry();
+        g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+        g.setAttribute('normal', new THREE.BufferAttribute(nor, 3));
+        g.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
+        g.setAttribute('aTan', new THREE.BufferAttribute(tan, 3));
+        g.setAttribute('aBin', new THREE.BufferAttribute(bin, 3));
+        g.setIndex(idx);
+        return g;
+      }
+      const knotMesh = new THREE.Mesh(buildKnotGeometry(), knotMaterial);
+      knotMesh.position.set(0.004, ECY - 0.04, ET * 0.5 + 0.032 + 0.025 + 0.045);
+      knotMesh.rotation.z = 0.045;
+      knotMesh.castShadow = true;
+      knotMesh.frustumCulled = false;
+      scene.add(knotMesh);
+
+      // =========================================================================
+      // 5. SINGLE CONTINUOUS PHYSICAL RIBBON
+      // =========================================================================
+      const hwEnv = EW * 0.5;
+      const frontZ = ET * 0.5 + 0.032;
+      const backZ = -(ET * 0.5 + 0.022);
+      const knotY = ECY - 0.04;
+
+      // ---- Tied-bow layout helpers ------------------------------------------
+      // One continuous strip, in order:
+      //   tail A (free end) -> loop A -> band round the envelope -> loop B -> tail B (free end)
+      const BOW_Z = frontZ + 0.025;
+      const KNOT_Z = BOW_Z + 0.045;
+      const BOW_SEG = [0, 0.07, 0.22, 0.78, 0.93, 1.0];
+      const clamp01 = (x) => Math.max(0, Math.min(1, x));
+      const sstep = (a, b, x) => { const t = clamp01((x - a) / (b - a)); return t * t * (3 - 2 * t); };
+
+      // Free tail: s = 0 at the cut tip, 1 where it disappears under the knot.
+      function bowTail(s, side, pull = 0) {
+        const A = side < 0;
+        const rx = side * 0.035, ry = knotY - 0.12, rz = BOW_Z + 0.025;
+        const tx = A ? -0.52 : 0.40;
+        const ty = knotY - (A ? 1.04 : 1.12);
+        const tz = frontZ + 0.03;
+        const sway = 0.07 * Math.sin(Math.PI * 1.7 * s + (A ? 0.2 : 1.3)) * (1 - 0.5 * s);
+        // pulling the tails draws them outward, away from the knot
+        const ext = 1 + 1.1 * pull;
+        const x = rx + (tx + (rx - tx) * s + sway - rx) * ext;
+        const y = ry + (ty + (ry - ty) * s - ry) * ext;
+        const z = tz + (rz - tz) * sstep(0, 1, s) + 0.02 * Math.sin(Math.PI * s);
+        // lazy half-twist along the tail + gathered pinch where it enters the knot
+        const bump = Math.pow(Math.sin(Math.PI * clamp01((s - 0.10) / 0.56)), 2);
+        const tw = (A ? 0.62 : -0.50) * bump + (A ? -0.55 : 0.55) * sstep(0.72, 1, s);   // gentle twist: never goes edge-on, so no dark sliver / odd shadow
+        return { x, y, z, tw };
+      }
+
+      // Petal-shaped loop that leaves from, and returns to, the knot.
+      function bowLoop(sp, side, k = 1) {
+        const L = side < 0
+          ? { lx: 0.92, ly: 0.30, ph: 0.20, zb: 0.090 }
+          : { lx: 0.85, ly: 0.285, ph: 0.12, zb: 0.075 };
+        const th = sp * Math.PI * 2;
+        const w = (1 - Math.cos(th)) / 2;
+        const X = L.lx * w * k;
+        const Y = (L.ly / 0.385) * w * Math.cos(th / 2) * k;
+        const c = Math.cos(L.ph), s = Math.sin(L.ph);
+        const Xr = X * c - Y * s, Yr = X * s + Y * c;
+        const x = side * Xr;
+        const y = knotY + 0.01 + Yr;
+        const z = KNOT_Z - 0.01 + (L.zb * w + 0.03 * Math.sin(th)) * k;
+        const pw = 1 - sstep(0, 0.22, Math.min(sp, 1 - sp));
+        const tw = side * (sp < 0.5 ? 1 : -1) * 0.9 * pw + 0.28 * Math.sin(th);
+        return { x, y, z, tw };
+      }
+
+      // Band that hugs the envelope: front (left) -> round the edge -> back -> round the edge -> front (right).
+      const BAND = (() => {
+        const Wx = hwEnv + 0.04;
+        const r = (frontZ - backZ) / 2;
+        const zc = (frontZ + backZ) / 2;
+        const straight = Wx - r;
+        const arc = Math.PI * r;
+        return { r, zc, straight, arc, total: 4 * straight + 2 * arc };
+      })();
+      function bowBand(sb) {
+        const { r, zc, straight, arc, total } = BAND;
+        const a = sb * total;
+        let x, z;
+        if (a < straight) {
+          x = -a; z = frontZ + 0.02 * (1 - a / straight);
+        } else if (a < straight + arc) {
+          const ang = (a - straight) / r;
+          x = -straight - r * Math.sin(ang); z = zc + r * Math.cos(ang);
+        } else if (a < 3 * straight + arc) {
+          x = -straight + (a - straight - arc); z = backZ;
+        } else if (a < 3 * straight + 2 * arc) {
+          const ang = Math.PI - (a - 3 * straight - arc) / r;
+          x = straight + r * Math.sin(ang); z = zc + r * Math.cos(ang);
+        } else {
+          const a2 = a - (3 * straight + 2 * arc);
+          x = straight - a2; z = frontZ + 0.02 * (a2 / straight);
+        }
+        return { x, y: knotY, z, tw: 0 };
+      }
+
+      function tiedNode(u, pull = 0) {
+        const lk = 1 - sstep(0, 1, pull);   // loops get pulled smaller and smaller
+        if (u <= BOW_SEG[1]) return bowTail(u / BOW_SEG[1], -1, pull);
+        if (u < BOW_SEG[2]) return bowLoop((u - BOW_SEG[1]) / (BOW_SEG[2] - BOW_SEG[1]), -1, lk);
+        if (u <= BOW_SEG[3]) return bowBand((u - BOW_SEG[2]) / (BOW_SEG[3] - BOW_SEG[2]));
+        if (u < BOW_SEG[4]) return bowLoop(1 - (u - BOW_SEG[3]) / (BOW_SEG[4] - BOW_SEG[3]), 1, lk);
+        return bowTail(1 - (u - BOW_SEG[4]) / (BOW_SEG[5] - BOW_SEG[4]), 1, pull);
+      }
+
+      class SinglePhysicalRibbon {
+        constructor(sceneRef) {
+          this.N = 201;
+          this.S = 400;
+          this.cols = 7;
+
+          this.pos = new Float32Array(this.N * 3);
+          this.vel = new Float32Array(this.N * 3);
+          this.twist = new Float32Array(this.N);
+          this.restLen = new Float32Array(this.N - 1);
+
+          this.ctrlPoints = [];
+          for (let i = 0; i < this.N; i++) this.ctrlPoints.push(new THREE.Vector3());
+          this.curve = new THREE.CatmullRomCurve3(this.ctrlPoints, false, 'centripetal', 0.5);
+
+          this.vertCount = this.S * this.cols;
+          this.positions = new Float32Array(this.vertCount * 3);
+          this.normals = new Float32Array(this.vertCount * 3);
+          this.uvs = new Float32Array(this.vertCount * 2);
+          this.tangents = new Float32Array(this.vertCount * 3);
+          this.binormals = new Float32Array(this.vertCount * 3);
+
+          const indices = [];
+          for (let i = 0; i < this.S - 1; i++) {
+            for (let c = 0; c < this.cols - 1; c++) {
+              const a = i * this.cols + c;
+              const b = a + 1;
+              const d = (i + 1) * this.cols + c;
+              const e = d + 1;
+              indices.push(a, d, b, b, d, e);
+            }
+          }
+          for (let i = 0; i < this.S; i++) {
+            const u = i / (this.S - 1);
+            for (let c = 0; c < this.cols; c++) {
+              const idx = (i * this.cols + c) * 2;
+              this.uvs[idx] = u;
+              this.uvs[idx + 1] = c / (this.cols - 1);
+            }
+          }
+
+          this.geometry = new THREE.BufferGeometry();
+          this.geometry.setAttribute('position', new THREE.BufferAttribute(this.positions, 3));
+          this.geometry.setAttribute('normal', new THREE.BufferAttribute(this.normals, 3));
+          this.geometry.setAttribute('uv', new THREE.BufferAttribute(this.uvs, 2));
+          this.geometry.setAttribute('aTan', new THREE.BufferAttribute(this.tangents, 3));
+          this.geometry.setAttribute('aBin', new THREE.BufferAttribute(this.binormals, 3));
+          this.geometry.setIndex(indices);
+
+          this.mesh = new THREE.Mesh(this.geometry, silkMaterial);
+          this.mesh.castShadow = true;
+          this.mesh.receiveShadow = true;
+          this.mesh.frustumCulled = false;
+          sceneRef.add(this.mesh);
+
+          this.untieProgress = 0.0;
+          this.gravityScale = 0.0;
+          this.physicsActive = false;
+          this.reset();
+        }
+
+        smootherstep(t) {
+          t = Math.max(0, Math.min(1, t));
+          return t * t * t * (t * (t * 6 - 15) + 10);
+        }
+
+        evalNode(i, p) {
+          const u = i / (this.N - 1);
+          const pull = Math.max(0, Math.min(1, p / 0.5));
+          const tn = tiedNode(u, pull);
+          const ax = tn.x, ay = tn.y, az = tn.z, atw = tn.tw;
+
+          const sc = (u - 0.5) * 2.0;
+          const bx = sc * (hwEnv + 0.55);
+          const by = knotY - Math.pow(Math.abs(sc), 1.8) * 0.22;
+          const bz = frontZ + 0.05 + (1 - Math.abs(sc)) * 0.03;
+
+          // ends get pulled straight first; the straightening travels in toward the knot
+          const startAt = 0.12 + 0.30 * (1 - Math.abs(sc));
+          const e = this.smootherstep((p - startAt) / 0.58);
+          const midArc = Math.sin(e * Math.PI);
+          const x = ax + (bx - ax) * e;
+          const y = ay + (by - ay) * e - midArc * 0.08 * (1 - Math.abs(sc));
+          const z = az + (bz - az) * e + midArc * 0.06;
+          const tw = atw * (1 - e);
+
+          return { x, y, z, tw };
+        }
+
+        applyMorph(p) {
+          this.untieProgress = p;
+          silkMaterial.uniforms.uTie.value = 1.0 - Math.min(1, Math.max(0, p));
+          const kt = Math.min(1, Math.max(0, p / 0.38));
+          const kScale = 1.0 - kt * kt * (3 - 2 * kt);
+          knotMesh.visible = kScale > 0.01;
+          knotMesh.scale.setScalar(Math.max(kScale, 0.001));
+          for (let i = 0; i < this.N; i++) {
+            const pt = this.evalNode(i, p);
+            this.pos[i * 3] = pt.x;
+            this.pos[i * 3 + 1] = pt.y;
+            this.pos[i * 3 + 2] = pt.z;
+            this.vel[i * 3] = 0;
+            this.vel[i * 3 + 1] = 0;
+            this.vel[i * 3 + 2] = 0;
+            this.twist[i] = pt.tw;
+          }
+          this.updateGeometry();
+        }
+
+        handoffToPhysics() {
+          for (let i = 0; i < this.N - 1; i++) {
+            const dx = this.pos[(i + 1) * 3] - this.pos[i * 3];
+            const dy = this.pos[(i + 1) * 3 + 1] - this.pos[i * 3 + 1];
+            const dz = this.pos[(i + 1) * 3 + 2] - this.pos[i * 3 + 2];
+            this.restLen[i] = Math.max(0.03, Math.hypot(dx, dy, dz));
+          }
+          for (let i = 0; i < this.N; i++) {
+            const u = i / (this.N - 1);
+            const c = 1.0 - Math.abs(u - 0.5) * 2.0;          // 1 at the middle, 0 at the free ends
+            this.vel[i * 3 + 1] = -(0.25 + 2.0 * c * c);       // the heavy middle gets going first
+            this.vel[i * 3 + 2] = 0.20 * c;
+          }
+          this.gravityScale = 1.0;
+          this.physicsActive = true;
+        }
+
+        reset() {
+          this.physicsActive = false;
+          this.untieProgress = 0.0;
+          this.gravityScale = 0.0;
+          this.applyMorph(0.0);
+        }
+
+        step(dt) {
+          if (!this.physicsActive) return;
+
+          const substeps = 6;
+          const subDt = dt / substeps;
+          const grav = physicsConfig.gravity * 1.6 * this.gravityScale;
+          const damp = Math.pow(physicsConfig.damping, 1 / substeps);
+          const fric = Math.max(0.1, 1.0 - physicsConfig.friction * 0.25);
+
+          const hw = EW * 0.5 + 0.03;
+          const topY = ECY + EH * 0.5 + 0.02;
+          const botY = ECY - EH * 0.5 - 0.02;
+          const fZ = ET * 0.5 + 0.035;
+          const bZ = -(ET * 0.5 + 0.022);
+          const floorY = ECY - EH * 0.5 - 0.56;
+
+          for (let s = 0; s < substeps; s++) {
+            for (let i = 0; i < this.N; i++) {
+              const idx = i * 3;
+              let vx = this.vel[idx] * damp;
+              const cw = 1.0 - Math.abs(i / (this.N - 1) - 0.5) * 2.0;
+              const gw = 0.55 + 1.15 * Math.pow(Math.max(cw, 0), 1.3);
+              let vy = (this.vel[idx + 1] - grav * gw * subDt) * damp;
+              let vz = this.vel[idx + 2] * damp;
+
+              if (this.pos[idx + 1] > botY && this.pos[idx + 2] < fZ + 0.16) {
+                vz += 1.2 * this.gravityScale * subDt;
+              }
+
+              const maxV = 5.2 * physicsConfig.pullMultiplier;
+              const spd = Math.hypot(vx, vy, vz);
+              if (spd > maxV) {
+                const sc = maxV / spd;
+                vx *= sc; vy *= sc; vz *= sc;
+              }
+
+              this.vel[idx] = vx; this.vel[idx + 1] = vy; this.vel[idx + 2] = vz;
+              this.pos[idx] += vx * subDt;
+              this.pos[idx + 1] += vy * subDt;
+              this.pos[idx + 2] += vz * subDt;
+              this.twist[i] *= 0.985;
+            }
+
+            const prevX = new Float32Array(this.N);
+            const prevY = new Float32Array(this.N);
+            const prevZ = new Float32Array(this.N);
+            for (let i = 0; i < this.N; i++) {
+              prevX[i] = this.pos[i * 3]; prevY[i] = this.pos[i * 3 + 1]; prevZ[i] = this.pos[i * 3 + 2];
+            }
+
+            for (let iter = 0; iter < 5; iter++) {
+              for (let i = 0; i < this.N - 1; i++) {
+                const i1 = i * 3, i2 = (i + 1) * 3;
+                const dx = this.pos[i2] - this.pos[i1];
+                const dy = this.pos[i2 + 1] - this.pos[i1 + 1];
+                const dz = this.pos[i2 + 2] - this.pos[i1 + 2];
+                const dist = Math.hypot(dx, dy, dz) || 1e-6;
+                const corr = ((dist - this.restLen[i]) / dist) * 0.45;
+                this.pos[i1] += dx * corr; this.pos[i1 + 1] += dy * corr; this.pos[i1 + 2] += dz * corr;
+                this.pos[i2] -= dx * corr; this.pos[i2 + 1] -= dy * corr; this.pos[i2 + 2] -= dz * corr;
+              }
+
+              const bendK = physicsConfig.bendStiffness * 0.28;
+              for (let i = 0; i < this.N - 2; i++) {
+                const i1 = i * 3, i2 = (i + 2) * 3;
+                const dx = this.pos[i2] - this.pos[i1];
+                const dy = this.pos[i2 + 1] - this.pos[i1 + 1];
+                const dz = this.pos[i2 + 2] - this.pos[i1 + 2];
+                const dist = Math.hypot(dx, dy, dz) || 1e-6;
+                const minDist = (this.restLen[i] + this.restLen[i + 1]) * 0.90;
+                if (dist < minDist) {
+                  const corr = ((dist - minDist) / dist) * bendK;
+                  this.pos[i1] += dx * corr * 0.5; this.pos[i1 + 1] += dy * corr * 0.5; this.pos[i1 + 2] += dz * corr * 0.5;
+                  this.pos[i2] -= dx * corr * 0.5; this.pos[i2 + 1] -= dy * corr * 0.5; this.pos[i2 + 2] -= dz * corr * 0.5;
+                }
+              }
+            }
+
+            for (let i = 0; i < this.N; i++) {
+              const idx = i * 3;
+              let x = this.pos[idx], y = this.pos[idx + 1], z = this.pos[idx + 2];
+              let hit = false;
+              if (x > -hw && x < hw && y > botY && y < topY && z < fZ && z > bZ) {
+                z = fZ;
+                hit = true;
+              }
+              if (y < floorY) {
+                y = floorY;
+                hit = true;
+              }
+              this.pos[idx] = x; this.pos[idx + 1] = y; this.pos[idx + 2] = z;
+
+              let nvx = this.vel[idx] + (x - prevX[i]) / subDt * 0.45;
+              let nvy = this.vel[idx + 1] + (y - prevY[i]) / subDt * 0.45;
+              let nvz = this.vel[idx + 2] + (z - prevZ[i]) / subDt * 0.45;
+              if (hit) { nvx *= fric; nvy *= 0.3; nvz *= fric; }
+              this.vel[idx] = nvx; this.vel[idx + 1] = nvy; this.vel[idx + 2] = nvz;
+            }
+          }
+
+          this.updateGeometry();
+        }
+
+        updateGeometry() {
+          for (let i = 0; i < this.N; i++) {
+            this.ctrlPoints[i].set(this.pos[i * 3], this.pos[i * 3 + 1], this.pos[i * 3 + 2]);
+          }
+
+          const samplePt = new THREE.Vector3();
+          const sampleTan = new THREE.Vector3();
+          let prevBx = 0, prevBy = -1, prevBz = 0;
+
+          // arc length of every row, so the cut ends can be shaped in world units
+          if (!this._cum) { this._cum = new Float32Array(this.S); this._tmp = new THREE.Vector3(); }
+          const cum = this._cum, tmp = this._tmp;
+          this.curve.getPoint(0, tmp);
+          let lpx = tmp.x, lpy = tmp.y, lpz = tmp.z;
+          cum[0] = 0;
+          for (let s = 1; s < this.S; s++) {
+            this.curve.getPoint(s / (this.S - 1), tmp);
+            cum[s] = cum[s - 1] + Math.hypot(tmp.x - lpx, tmp.y - lpy, tmp.z - lpz);
+            lpx = tmp.x; lpy = tmp.y; lpz = tmp.z;
+          }
+          const totalLen = cum[this.S - 1];
+          const NOTCH = 0.13, TAPER = NOTCH * 1.7;
+
+          for (let s = 0; s < this.S; s++) {
+            const u = s / (this.S - 1);
+            this.curve.getPoint(u, samplePt);
+            this.curve.getTangent(u, sampleTan);
+            const dStart = cum[s], dEnd = totalLen - cum[s];
+
+            const tx = sampleTan.x, ty = sampleTan.y, tz = sampleTan.z;
+            let dNx = samplePt.x * 0.45;
+            let dNy = 0;
+            let dNz = samplePt.z + 0.75;
+            const dLen = Math.hypot(dNx, dNy, dNz) || 1;
+            dNx /= dLen; dNz /= dLen;
+
+            let bx = ty * dNz - tz * dNy;
+            let by = tz * dNx - tx * dNz;
+            let bz = tx * dNy - ty * dNx;
+            let bLen = Math.hypot(bx, by, bz);
+
+            if (bLen < 0.08) {
+              bx = prevBx; by = prevBy; bz = prevBz;
+              bLen = Math.hypot(bx, by, bz) || 1;
+            }
+            bx /= bLen; by /= bLen; bz /= bLen;
+            if (bx * prevBx + by * prevBy + bz * prevBz < 0) {
+              bx = -bx; by = -by; bz = -bz;
+            }
+            prevBx = bx; prevBy = by; prevBz = bz;
+
+            let nx = by * tz - bz * ty;
+            let ny = bz * tx - bx * tz;
+            let nz = bx * ty - by * tx;
+            const nLen = Math.hypot(nx, ny, nz) || 1;
+            nx /= nLen; ny /= nLen; nz /= nLen;
+
+            const fIdx = u * (this.N - 1);
+            const i0 = Math.floor(fIdx);
+            const i1 = Math.min(this.N - 1, i0 + 1);
+            const frac = fIdx - i0;
+            const tw = this.twist[i0] * (1 - frac) + this.twist[i1] * frac;
+            if (tw !== 0) {
+              const cA = Math.cos(tw), sA = Math.sin(tw);
+              const rBx = bx * cA + nx * sA, rBy = by * cA + ny * sA, rBz = bz * cA + nz * sA;
+              const rNx = nx * cA - bx * sA, rNy = ny * cA - by * sA, rNz = nz * cA - bz * sA;
+              bx = rBx; by = rBy; bz = rBz;
+              nx = rNx; ny = rNy; nz = rNz;
+            }
+
+            const halfW = 0.115;
+
+            const baseV = s * this.cols * 3;
+            for (let c = 0; c < this.cols; c++) {
+              const fracC = (c / (this.cols - 1)) * 2 - 1;
+              const camber = (1 - fracC * fracC) * 0.011;
+              const vi = baseV + c * 3;
+              // swallow-tail cut at both free ends (slightly different slant on each end)
+              const fa = 1 - Math.abs(fracC);
+              let shift = 0;
+              if (dStart < TAPER) shift = NOTCH * fa * (1 - dStart / TAPER) + 0.012 * fracC * (1 - dStart / TAPER);
+              else if (dEnd < TAPER) shift = -(NOTCH * fa * (1 - dEnd / TAPER)) + 0.010 * fracC * (1 - dEnd / TAPER);
+              this.positions[vi]     = samplePt.x + bx * (halfW * fracC) + nx * camber + tx * shift;
+              this.positions[vi + 1] = samplePt.y + by * (halfW * fracC) + ny * camber + ty * shift;
+              this.positions[vi + 2] = samplePt.z + bz * (halfW * fracC) + nz * camber + tz * shift;
+
+              const edgeTilt = fracC * 0.24;
+              const cNx = nx + bx * edgeTilt, cNy = ny + by * edgeTilt, cNz = nz + bz * edgeTilt;
+              const cLen = Math.hypot(cNx, cNy, cNz) || 1;
+              this.normals[vi] = cNx / cLen;
+              this.normals[vi + 1] = cNy / cLen;
+              this.normals[vi + 2] = cNz / cLen;
+
+              this.tangents[vi]     = tx;
+              this.tangents[vi + 1] = ty;
+              this.tangents[vi + 2] = tz;
+              this.binormals[vi]     = bx;
+              this.binormals[vi + 1] = by;
+              this.binormals[vi + 2] = bz;
+            }
+          }
+
+          this.geometry.attributes.position.needsUpdate = true;
+          this.geometry.attributes.normal.needsUpdate = true;
+          this.geometry.attributes.aTan.needsUpdate = true;
+          this.geometry.attributes.aBin.needsUpdate = true;
+          this.geometry.computeBoundingSphere();
+        }
+      }
+
+      const ribbonSys = new SinglePhysicalRibbon(scene);
+
+      // =========================================================================
+      // 6. GSAP ORCHESTRATION
+      // =========================================================================
+      const stageDot = document.getElementById('stage-dot');
+      const stageLabel = document.getElementById('stage-label');
+      const promptEl = document.getElementById('interaction-prompt');
+
+      let animState = 'rest';
+      let activeTimeline = null;
+
+      function setStageUI(text, dotColorClass) {
+        stageLabel.textContent = text;
+        stageDot.className = `w-2.5 h-2.5 rounded-full transition-colors ${dotColorClass}`;
+      }
+
+      function triggerUnwrap() {
+        if (animState !== 'rest') return;
+        animState = 'unwrapping';
+        promptEl.style.opacity = '0';
+
+        const durScale = (physicsConfig.reducedMotion ? 0.55 : 1.0) / physicsConfig.pullMultiplier;
+        const morphProxy = { t: 0 };
+
+        if (activeTimeline) activeTimeline.kill();
+        activeTimeline = gsap.timeline({
+          onComplete: () => {
+            animState = 'open';
+            setStageUI('Opened — Revealed', 'bg-amber-400');
+          }
+        });
+
+        setStageUI('Stage 1 — Untying Bow', 'bg-rose-400');
+        activeTimeline.to(morphProxy, {
+          t: 1.0,
+          duration: 1.15 * durScale,
+          ease: 'power1.in',   // keeps speeding up, so there is no slow-down before the drop
+          onUpdate: () => ribbonSys.applyMorph(morphProxy.t),
+          onComplete: () => {
+            // hand over to gravity on the very same frame the straightening ends
+            ribbonSys.applyMorph(1.0);
+            setStageUI('Stage 2 — Releasing & Falling', 'bg-amber-300');
+            ribbonSys.handoffToPhysics();
+          }
+        }, 0);
+
+        activeTimeline.call(() => setStageUI('Stage 3 — Opening Envelope', 'bg-emerald-400'), null, 1.45 * durScale);
+        activeTimeline.to(flapPivot.rotation, {
+          x: -Math.PI * 0.90,
+          duration: 0.90 * durScale,
+          ease: 'power3.inOut'
+        }, 1.45 * durScale);
+
+        activeTimeline.to(cardMesh.position, {
+          y: EH * 0.72,
+          z: ET * 0.35,
+          duration: 0.95 * durScale,
+          ease: 'power2.out'
+        }, 1.80 * durScale);
+      }
+
+      function replayAll() {
+        if (activeTimeline) {
+          activeTimeline.kill();
+          activeTimeline = null;
+        }
+        animState = 'rest';
+        flapPivot.rotation.set(0, 0, 0);
+        cardMesh.position.set(0, 0, 0);
+        ribbonSys.reset();
+        setStageUI('At Rest — Tied', 'bg-emerald-400');
+        promptEl.style.opacity = '1';
+      }
+
+      // =========================================================================
+      // 7. POINTER / TOUCH INTERACTION
+      // =========================================================================
+      const raycaster = new THREE.Raycaster();
+      const pointer = new THREE.Vector2();
+      let isPointerDown = false;
+      let startPointer = { x: 0, y: 0 };
+
+      function updatePointer(e) {
+        const rect = renderer.domElement.getBoundingClientRect();
+        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+        const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+        pointer.x = ((clientX - rect.left) / rect.width) * 2 - 1;
+        pointer.y = -((clientY - rect.top) / rect.height) * 2 + 1;
+      }
+
+      function hitTestRibbonOrEnvelope(e) {
+        updatePointer(e);
+        raycaster.setFromCamera(pointer, camera);
+        return raycaster.intersectObjects([ribbonSys.mesh, bodyMesh, flapMesh], false).length > 0;
+      }
+
+      renderer.domElement.addEventListener('pointermove', (e) => {
+        if (animState === 'rest') {
+          const hit = hitTestRibbonOrEnvelope(e);
+          container.classList.toggle('hover-ribbon', hit);
+          if (isPointerDown) {
+            const dist = Math.hypot(e.clientX - startPointer.x, e.clientY - startPointer.y);
+            if (dist > 12) {
+              isPointerDown = false;
+              container.classList.remove('dragging-ribbon');
+              triggerUnwrap();
+            }
+          }
+        } else {
+          container.classList.remove('hover-ribbon', 'dragging-ribbon');
+        }
+      });
+
+      renderer.domElement.addEventListener('pointerdown', (e) => {
+        if (animState !== 'rest') return;
+        if (hitTestRibbonOrEnvelope(e)) {
+          isPointerDown = true;
+          startPointer = { x: e.clientX, y: e.clientY };
+          container.classList.add('dragging-ribbon');
+        }
+      });
+
+      window.addEventListener('pointerup', () => {
+        if (isPointerDown) {
+          isPointerDown = false;
+          container.classList.remove('dragging-ribbon');
+          if (animState === 'rest') triggerUnwrap();
+        }
+      });
+
+      // =========================================================================
+      // 8. STUDIO UI BINDINGS
+      // =========================================================================
+      const studioPanel = document.getElementById('studio-panel');
+      let studioOpen = false;
+      function setStudioOpen(open) {
+        studioOpen = open;
+        studioPanel.classList.toggle('opacity-0', !open);
+        studioPanel.classList.toggle('pointer-events-none', !open);
+        studioPanel.classList.toggle('translate-y-2', !open);
+      }
+
+      document.getElementById('btn-toggle-studio').addEventListener('click', () => setStudioOpen(!studioOpen));
+      document.getElementById('btn-close-studio').addEventListener('click', () => setStudioOpen(false));
+      document.getElementById('btn-replay').addEventListener('click', replayAll);
+
+      document.querySelectorAll('.preset-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.preset-btn').forEach((b) => b.classList.remove('ring-2', 'ring-[#e6bd64]'));
+          btn.classList.add('ring-2', 'ring-[#e6bd64]');
+          const p = RIBBON_PRESETS[btn.dataset.preset];
+          if (p) {
+            silkMaterial.uniforms.uBaseColor.value.setHex(p.base);
+            silkMaterial.uniforms.uShadowColor.value.setHex(p.shadow);
+            silkMaterial.uniforms.uSheenColor.value.setHex(p.sheen);
+          }
+        });
+      });
+
+      const bindSlider = (id, valId, key, fmt) => {
+        const el = document.getElementById(id);
+        const valEl = document.getElementById(valId);
+        el.addEventListener('input', () => {
+          const v = parseFloat(el.value);
+          physicsConfig[key] = v;
+          valEl.textContent = fmt(v);
+        });
+      };
+
+      bindSlider('slider-gravity', 'val-gravity', 'gravity', (v) => `${v.toFixed(1)} m/s²`);
+      bindSlider('slider-bend', 'val-bend', 'bendStiffness', (v) => v.toFixed(2));
+      bindSlider('slider-damping', 'val-damping', 'damping', (v) => v.toFixed(2));
+      bindSlider('slider-friction', 'val-friction', 'friction', (v) => v.toFixed(2));
+      bindSlider('slider-pull', 'val-pull', 'pullMultiplier', (v) => `${v.toFixed(2)}×`);
+
+      const texSlider = document.getElementById('slider-texture');
+      const texVal = document.getElementById('val-texture');
+      texSlider.addEventListener('input', () => {
+        const v = parseFloat(texSlider.value);
+        silkMaterial.uniforms.uTexStrength.value = v;
+        texVal.textContent = v.toFixed(2);
+      });
+      document.querySelectorAll('.finish-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.finish-btn').forEach((b) => b.classList.remove('ring-2', 'ring-[#e6bd64]'));
+          btn.classList.add('ring-2', 'ring-[#e6bd64]');
+          silkMaterial.uniforms.uGrosgrain.value = parseFloat(btn.dataset.finish);
+        });
+      });
+
+      const reducedToggle = document.getElementById('toggle-reduced');
+      reducedToggle.checked = physicsConfig.reducedMotion;
+      reducedToggle.addEventListener('change', () => {
+        physicsConfig.reducedMotion = reducedToggle.checked;
+      });
+
+      // =========================================================================
+      // 9. RENDER LOOP
+      // =========================================================================
+      let lastTime = performance.now();
+      function animate(now) {
+        requestAnimationFrame(animate);
+        const dt = Math.min((now - lastTime) / 1000, 1 / 30);
+        lastTime = now;
+        ribbonSys.step(dt);
+        renderer.render(scene, camera);
+      }
+
+      window.addEventListener('resize', () => {
+        updateCameraForViewport();
+        renderer.setSize(window.innerWidth, window.innerHeight);
+      });
+
+      requestAnimationFrame(animate);
+      window.__RIBBON_DEMO__ = { triggerUnwrap, replayAll, getState: () => animState };
+    })();
+  </script>
+</body>
+</html>
