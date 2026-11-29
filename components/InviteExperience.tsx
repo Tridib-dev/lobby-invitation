@@ -11,7 +11,7 @@ import { useImagePreload } from "@/features/card/useImagePreload";
 import { specUrls } from "@/src/cards/spec";
 import { useAudioLoop } from "@/features/music/useLoopAudio";
 import NowPlaying from "@/features/music/NowPlaying";
-import { getWaxSealColor } from "@/src/envelopes/closures";
+import { getWaxSealColor , TAPE_COLORS } from "@/src/envelopes/closures";
 
 
 
@@ -77,6 +77,8 @@ export default function InviteExperience({ invite , fill } : { invite : Shown ; 
         color : getWaxSealColor(closure.shape , closure.color),
         emblem : closure.emblem,
     } : undefined;
+
+    const tapeColor = closure?.kind === "tape" ? TAPE_COLORS.find((item) => item.id === closure.color)?.hex ?? TAPE_COLORS[0].hex : undefined
     return (
         <div style={{ position: "relative", width: "100%", height: fill ? "100%" : undefined }}>
             <Envelope3D
@@ -88,6 +90,7 @@ export default function InviteExperience({ invite , fill } : { invite : Shown ; 
                 fill={fill}
                 onOpenStart={() => sound.play()}
                 waxSeal = {waxSeal}
+                tapeColor={tapeColor}
             />     
             {sound.playing && music && (
                 <NowPlaying music={music} muted={sound.muted} appleUrl={sound.appleUrl} onToggleMute={sound.toggleMute} getProgress={sound.getProgress} />

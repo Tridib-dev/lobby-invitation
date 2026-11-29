@@ -3,11 +3,10 @@
 import type { ClosureDesign } from "@/src/lib/projectsClient";
 import {
     WAX_SEALS,
-    RIBBON_COLORS,
     TAPE_COLORS,
 } from "@/src/envelopes/closures";
 import type { Draft } from "./types";
-import { color } from "motion";
+
 
 const SHAPES = [ "classic" , "heart" , "butterfly" , "lotus" ] as const;
 type WaxShape = (typeof SHAPES)[number];
@@ -46,7 +45,7 @@ export default function StepClosure({
             <section className="space-y-2">
             <h2 className="font-medium">Choose a closure</h2>
 
-            <div className="grid grid-cols-3 gap-2">
+            <div className="grid grid-cols-2 gap-2">
                 <button
                 type="button"
                 className={closure.kind === "wax" ? selectedClass : optionClass}
@@ -62,15 +61,6 @@ export default function StepClosure({
                 Wax seal
                 </button>
 
-                <button
-                type="button"
-                className={closure.kind === "ribbon" ? selectedClass : optionClass}
-                onClick={() =>
-                    setClosure({ kind: "ribbon", color: RIBBON_COLORS[0].id })
-                }
-                >
-                Ribbon
-                </button>
 
                 <button
                 type="button"
@@ -145,28 +135,6 @@ export default function StepClosure({
                 </div>
                 </section>
             </>
-            )}
-
-            {closure.kind === "ribbon" && (
-            <section className="space-y-2">
-                <h2 className="font-medium">Ribbon color</h2>
-                <div className="grid grid-cols-2 gap-2">
-                {RIBBON_COLORS.map((item) => (
-                    <button
-                    key={item.id}
-                    type="button"
-                    className={closure.color === item.id ? selectedClass : optionClass}
-                    onClick={() => setClosure({ ...closure, color: item.id })}
-                    >
-                    <span
-                        className="mb-2 block h-6 rounded"
-                        style={{ backgroundColor: item.hex }}
-                    />
-                    {item.name}
-                    </button>
-                ))}
-                </div>
-            </section>
             )}
 
             {closure.kind === "tape" && (
