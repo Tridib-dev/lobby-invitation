@@ -1351,7 +1351,7 @@ function Tape({
   color : string;
   onOpen : () => void;
 }) {
-  const length = 0.9;
+  const length = 0.75;
   const width = 0.27;
   const columns = 13;
   const rows = 72;
