@@ -51,6 +51,7 @@ export function makeMotifBump(m : flapMotif | undefined , w : number , h : numbe
         const mw = mh * (img.width / img.height);
         g.filter = "blur(2px)";
         g.drawImage(img , (w - mw) / 2 , h * m.y - mh / 2,mw , mh );
+        tex.needsUpdate = true;
     };
     img.src = m.src;
     return tex;
