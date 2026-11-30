@@ -1351,8 +1351,8 @@ function Tape({
   color : string;
   onOpen : () => void;
 }) {
-  const length = 1.15;
-  const width = 0.4;
+  const length = 0.9;
+  const width = 0.27;
   const columns = 13;
   const rows = 72;
   const geometry = useMemo(() => {
@@ -1455,10 +1455,10 @@ function Tape({
         const x = xBase - pullBack;
         const y = yBase + twist;
         const surfaceBlend = smooth(
-          clamp01((yBase - seamY + 0.025) / 0.05),
+          clamp01((yBase - seamY + 0.08) / 0.16),
         )
 
-        const zBase = Z_FRONT + (Z_FLAP_CLOSED - Z_FRONT) * surfaceBlend + 0.012;
+        const zBase = Z_FRONT + (Z_FLAP_CLOSED - Z_FRONT) * surfaceBlend + 0.02;
         
         positions.setXYZ(
           row * columns + col,
@@ -1472,7 +1472,7 @@ function Tape({
     geometry.computeVertexNormals();
 
     if(materialRef.current){
-      materialRef.current.opacity = 0.78 * ( 1 - smooth(clamp01((progress - 0.88) / 0.12)));
+      materialRef.current.opacity = 0.94 * ( 1 - smooth(clamp01((progress - 0.88) / 0.12)));
     }
   });
 
@@ -1495,7 +1495,7 @@ function Tape({
         ref={materialRef}
         color={color}
         transparent
-        opacity={0.78}
+        opacity={0.94}
         roughness={0.18}
         clearcoat={0.9}
         clearcoatRoughness={0.08}
