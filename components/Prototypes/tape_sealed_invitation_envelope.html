@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Tape-Sealed Invitation Envelope</title>
+<style>
+  :root { color-scheme: dark; --gold: #e6bd64; --ink: #f3eadb; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #161313; font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif; color: var(--ink); }
+  #stage { position: fixed; inset: 0; background: radial-gradient(circle at 50% 42%, #2a2422 0%, #141313 72%); touch-action: none; }
+  #hud { position: fixed; left: 0; right: 0; top: 0; padding: max(16px, env(safe-area-inset-top)) 20px 0; display: flex; justify-content: space-between; align-items: flex-start; pointer-events: none; }
+  .title { font-family: 'Playfair Display', Georgia, serif; font-size: 20px; letter-spacing: .02em; }
+  .title small { display: block; font-family: inherit; font-size: 11px; letter-spacing: .18em; text-transform: uppercase; opacity: .55; margin-top: 4px; }
+  .pill { pointer-events: none; font-size: 11px; letter-spacing: .14em; text-transform: uppercase; padding: 7px 12px; border-radius: 999px; background: rgba(32,29,28,.78); border: 1px solid rgba(212,185,138,.25); display: flex; gap: 8px; align-items: center; }
+  .dot { width: 7px; height: 7px; border-radius: 50%; background: #9aa; transition: background .3s; }
+  #hint { position: fixed; left: 0; right: 0; bottom: max(86px, calc(env(safe-area-inset-bottom) + 70px)); text-align: center; font-size: 12px; letter-spacing: .2em; text-transform: uppercase; opacity: .6; pointer-events: none; transition: opacity .4s; }
+  #bar { position: fixed; left: 0; right: 0; bottom: 0; padding: 14px 16px max(16px, env(safe-area-inset-bottom)); display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+  button { font: inherit; font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--ink); background: rgba(32,29,28,.82); border: 1px solid rgba(212,185,138,.3); border-radius: 999px; padding: 10px 16px; cursor: pointer; }
+  button:hover { border-color: var(--gold); }
+  button:disabled { opacity: .4; cursor: default; }
+  #panel { position: fixed; right: 14px; top: 64px; width: 230px; padding: 14px; border-radius: 14px; background: rgba(28,25,24,.86); border: 1px solid rgba(212,185,138,.22); backdrop-filter: blur(8px); display: none; }
+  #panel.open { display: block; }
+  #panel label { display: block; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; opacity: .75; margin: 10px 0 4px; }
+  #panel label:first-child { margin-top: 0; }
+  #panel input[type=range] { width: 100%; accent-color: var(--gold); }
+  #swatches { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .sw { width: 26px; height: 26px; padding: 0; border-radius: 50%; border: 2px solid rgba(255,255,255,.25); cursor: pointer; box-shadow: inset 0 -3px 5px rgba(0,0,0,.25), inset 0 2px 3px rgba(255,255,255,.35); }
+  .sw.on { border-color: var(--gold); transform: scale(1.12); }
+  #customColor { width: 30px; height: 30px; padding: 0; border: 2px dashed rgba(255,255,255,.35); border-radius: 50%; background: none; cursor: pointer; }
+  #panel .v { float: right; opacity: .6; }
+  @media (max-width: 520px) { #panel { right: 10px; left: 10px; width: auto; top: 58px; } }
+</style>
+</head>
+<body>
+<div id="stage" aria-label="Interactive 3D invitation envelope sealed with a piece of clear tape"></div>
+<div id="hud">
+  <div class="title">Save the Date<small>Sealed with tape</small></div>
+  <div class="pill"><span class="dot" id="dot"></span><span id="stageLabel">Sealed</span></div>
+</div>
+<div id="hint">Tap or drag the tape to peel it off</div>
+<div id="bar">
+  <button id="btnReplay">Replay</button>
+  <button id="btnStick">Re-stick tape</button>
+  <button id="btnStudio">Tape studio</button>
+</div>
+<div id="panel">
+  <label>Tape colour</label>
+  <div id="swatches"></div>
+  <label>Tape width <span class="v" id="vWidth"></span></label>
+  <input id="sWidth" type="range" min="0.35" max="0.8" step="0.01" value="0.52" />
+  <label>Tape length <span class="v" id="vLength"></span></label>
+  <input id="sLength" type="range" min="1.0" max="2.2" step="0.01" value="1.5" />
+  <label>Peel speed <span class="v" id="vSpeed"></span></label>
+  <input id="sSpeed" type="range" min="0.6" max="1.6" step="0.01" value="1" />
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+<script>
+(function () {
+  'use strict';
+
+        function createDamaskEnvelopeTexture() {
+        const c = document.createElement('canvas');
+        c.width = 512; c.height = 512;
+        const ctx = c.getContext('2d');
+        ctx.fillStyle = '#5c1d24';
+        ctx.fillRect(0, 0, 512, 512);
+
+        ctx.strokeStyle = 'rgba(42, 10, 14, 0.38)';
+        ctx.fillStyle = 'rgba(42, 10, 14, 0.26)';
+        ctx.lineWidth = 1.5;
+        const step = 32;
+        for (let y = 0; y < 512; y += step) {
+          for (let x = 0; x < 512; x += step) {
+            const ox = (y / step) % 2 === 0 ? 0 : step / 2;
+            const cx = x + ox;
+            const cy = y;
+            ctx.beginPath();
+            ctx.moveTo(cx, cy - 10);
+            ctx.quadraticCurveTo(cx + 8, cy, cx, cy + 10);
+            ctx.quadraticCurveTo(cx - 8, cy, cx, cy - 10);
+            ctx.fill();
+            ctx.beginPath();
+            ctx.arc(cx, cy, 3, 0, Math.PI * 2);
+            ctx.stroke();
+          }
+        }
+        const tex = new THREE.CanvasTexture(c);
+        tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+        tex.repeat.set(2.5, 2.0);
+        return tex;
+      }
+
+      function createFlapTexture() {
+        const c = document.createElement('canvas');
+        c.width = 512; c.height = 360;
+        const ctx = c.getContext('2d');
+        ctx.fillStyle = '#68232b';
+        ctx.fillRect(0, 0, 512, 360);
+
+        ctx.save();
+        ctx.translate(256, 130);
+        ctx.strokeStyle = '#d7b377';
+        ctx.fillStyle = '#d7b377';
+        ctx.lineWidth = 2;
+
+        ctx.beginPath();
+        ctx.moveTo(0, -68);
+        ctx.lineTo(54, 0);
+        ctx.lineTo(0, 68);
+        ctx.lineTo(-54, 0);
+        ctx.closePath();
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(0, 42);
+        ctx.lineTo(0, -40);
+        ctx.stroke();
+        for (let i = -2; i <= 2; i++) {
+          const ly = i * 14;
+          const lw = 24 - Math.abs(i) * 5;
+          ctx.beginPath();
+          ctx.ellipse(-lw * 0.5, ly, lw * 0.45, 4, -0.45, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.beginPath();
+          ctx.ellipse(lw * 0.5, ly, lw * 0.45, 4, 0.45, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+
+        const tex = new THREE.CanvasTexture(c);
+        tex.anisotropy = 4;
+        return tex;
+      }
+
+      function createInvitationCardTexture() {
+        const c = document.createElement('canvas');
+        c.width = 1024; c.height = 700;
+        const ctx = c.getContext('2d');
+        ctx.fillStyle = '#fffdf8';
+        ctx.fillRect(0, 0, 1024, 700);
+        ctx.strokeStyle = '#c5a467';
+        ctx.lineWidth = 4;
+        ctx.strokeRect(36, 36, 952, 628);
+        ctx.lineWidth = 1.5;
+        ctx.strokeRect(50, 50, 924, 600);
+
+        ctx.save();
+        ctx.translate(512, 140);
+        ctx.strokeStyle = '#c5a467';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(0, 0, 38, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.fillStyle = '#68232b';
+        ctx.font = 'italic 500 34px "Cormorant Garamond", Georgia, serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('E & A', 0, 2);
+        ctx.restore();
+
+        ctx.fillStyle = '#6b5e53';
+        ctx.font = '500 20px "Inter", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('TOGETHER WITH THEIR FAMILIES', 512, 232);
+
+        ctx.fillStyle = '#2b231d';
+        ctx.font = '600 68px "Cormorant Garamond", Georgia, serif';
+        ctx.fillText('Elena & Julian', 512, 320);
+
+        ctx.fillStyle = '#68232b';
+        ctx.font = 'italic 400 32px "Cormorant Garamond", Georgia, serif';
+        ctx.fillText('cordially invite you to celebrate their wedding', 512, 388);
+
+        ctx.strokeStyle = '#d8c39a';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(350, 435);
+        ctx.lineTo(674, 435);
+        ctx.stroke();
+
+        ctx.fillStyle = '#3d342c';
+        ctx.font = '500 26px "Cormorant Garamond", Georgia, serif';
+        ctx.fillText('SATURDAY, OCTOBER 24  •  FIVE O’CLOCK', 512, 492);
+
+        ctx.fillStyle = '#6b5e53';
+        ctx.font = '400 22px "Inter", sans-serif';
+        ctx.fillText('Villa Aurelia, Lake Como', 512, 540);
+
+        const tex = new THREE.CanvasTexture(c);
+        tex.anisotropy = 8;
+        return tex;
+      }
+
+      function createSoftShadowTexture() {
+        const c = document.createElement('canvas');
+        c.width = 256; c.height = 64;
+        const ctx = c.getContext('2d');
+        const grad = ctx.createRadialGradient(128, 32, 10, 128, 32, 120);
+        grad.addColorStop(0, 'rgba(0,0,0,0.58)');
+        grad.addColorStop(0.55, 'rgba(0,0,0,0.22)');
+        grad.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, 256, 64);
+        return new THREE.CanvasTexture(c);
+      }
+
+      // Procedural satin / grosgrain weave map (tileable).
+      //   R = satin warp-thread relief   (threads run along the ribbon length)
+      //   G = grosgrain rib relief       (ribs run across the ribbon width)
+      //   B = fibre noise
+
+
+  // ==========================================================================
+  //  TAPE PROCEDURAL TEXTURES  (colour+alpha map and a bump map)
+  // ==========================================================================
+  function mulberry(seed) { let a = seed >>> 0; return function () { a += 0x6D2B79F5; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+
+  function createTapeTextures(seed, color) {
+    const rnd = mulberry(seed);
+    const W = 256, H = 1024;
+    const c = document.createElement('canvas'); c.width = W; c.height = H;
+    const g = c.getContext('2d');
+
+    // frosted, slightly white cellophane: fairly solid, cool white, very smooth
+    const tc = new THREE.Color(color || '#f3f6f9');
+    const cr = Math.round(tc.r * 255), cg = Math.round(tc.g * 255), cb = Math.round(tc.b * 255);
+    g.fillStyle = 'rgb(' + cr + ',' + cg + ',' + cb + ')';
+    g.fillRect(0, 0, W, H);
+
+    // faint darker tone toward one edge, like light passing through a curved film
+    const side = g.createLinearGradient(0, 0, W, 0);
+    side.addColorStop(0.00, 'rgba(255,255,255,0.30)');
+    side.addColorStop(0.18, 'rgba(255,255,255,0.00)');
+    side.addColorStop(0.62, 'rgba(0,0,0,0.08)');
+    side.addColorStop(1.00, 'rgba(255,255,255,0.22)');
+    g.fillStyle = side; g.fillRect(0, 0, W, H);
+
+    // broad soft reflection that sweeps along the length (the "sellotape shine")
+    const sh = g.createLinearGradient(0, H * 0.05, W * 0.9, H * 0.60);
+    sh.addColorStop(0.00, 'rgba(255,255,255,0)');
+    sh.addColorStop(0.42, 'rgba(255,255,255,0.30)');
+    sh.addColorStop(0.58, 'rgba(255,255,255,0.12)');
+    sh.addColorStop(1.00, 'rgba(255,255,255,0)');
+    g.fillStyle = sh; g.fillRect(0, 0, W, H);
+    const sh2 = g.createLinearGradient(W * 0.1, H * 0.55, W, H * 1.0);
+    sh2.addColorStop(0.0, 'rgba(255,255,255,0)');
+    sh2.addColorStop(0.5, 'rgba(255,255,255,0.14)');
+    sh2.addColorStop(1.0, 'rgba(255,255,255,0)');
+    g.fillStyle = sh2; g.fillRect(0, 0, W, H);
+
+    // cut edges: bright rolled edge + hairline of adhesive
+    g.fillStyle = 'rgba(255,255,255,0.55)'; g.fillRect(0, 0, 3, H); g.fillRect(W - 3, 0, 3, H);
+    g.fillStyle = 'rgba(0,0,0,0.20)'; g.fillRect(3, 0, 1.2, H); g.fillRect(W - 4.2, 0, 1.2, H);
+
+    // dispenser teeth at both ends (different depth => slightly asymmetric)
+    g.globalCompositeOperation = 'destination-out';
+    g.fillStyle = '#000';
+    const toothW = 13;
+    for (let x = -4; x < W; x += toothW) {
+      const d = 5 + rnd() * 8;
+      g.beginPath(); g.moveTo(x, 0); g.lineTo(x + toothW / 2, d); g.lineTo(x + toothW, 0); g.closePath(); g.fill();
+    }
+    for (let x = -9; x < W; x += toothW) {
+      const d = 3 + rnd() * 4;
+      g.beginPath(); g.moveTo(x, H); g.lineTo(x + toothW / 2, H - d); g.lineTo(x + toothW, H); g.closePath(); g.fill();
+    }
+    g.globalCompositeOperation = 'source-over';
+
+    const map = new THREE.CanvasTexture(c);
+    map.anisotropy = 8;
+
+    // perfectly smooth film: a flat bump map, so no creases or scratches are ever drawn
+    const b = document.createElement('canvas'); b.width = 8; b.height = 8;
+    const bg = b.getContext('2d');
+    bg.fillStyle = '#808080'; bg.fillRect(0, 0, 8, 8);
+    const bump = new THREE.CanvasTexture(b);
+    return { map, bump };
+  }
+
+  // ==========================================================================
+  //  SCENE
+  // ==========================================================================
+  const EW = 4.2, EH = 2.85, ET = 0.16, ECY = 0.24;
+  const stage = document.getElementById('stage');
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(34, 1, 0.1, 80);
+  const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.0;
+  stage.appendChild(renderer.domElement);
+
+  function resize() {
+    const w = stage.clientWidth, h = stage.clientHeight;
+    renderer.setSize(w, h);
+    const aspect = w / h;
+    camera.aspect = aspect;
+    const ds = aspect < 0.85 ? 1.5 : aspect < 1.15 ? 1.22 : 1.0;
+    camera.position.set(0, 0.2, 8.0 * ds);
+    camera.lookAt(0, 0.08, 0);
+    camera.updateProjectionMatrix();
+  }
+  window.addEventListener('resize', resize);
+  resize();
+
+  scene.add(new THREE.HemisphereLight(0xfff5e4, 0x2b1e1b, 0.45));
+  const key = new THREE.DirectionalLight(0xfff4de, 1.05);
+  key.position.set(-3.5, 5.2, 6.2);
+  key.castShadow = true;
+  key.shadow.mapSize.set(1024, 1024);
+  key.shadow.bias = -0.0005;
+  scene.add(key);
+  const rim = new THREE.DirectionalLight(0xffe5bd, 0.55);
+  rim.position.set(4.8, 2.5, 3.8);
+  scene.add(rim);
+
+  const shadowPlane = new THREE.Mesh(
+    new THREE.PlaneGeometry(EW * 1.18, 0.85),
+    new THREE.MeshBasicMaterial({ map: createSoftShadowTexture(), transparent: true, depthWrite: false })
+  );
+  shadowPlane.rotation.x = -Math.PI / 2;
+  shadowPlane.position.set(0, ECY - EH * 0.5 - 0.55, 0);
+  scene.add(shadowPlane);
+
+  const envGroup = new THREE.Group();
+  envGroup.position.set(0, ECY, 0);
+  scene.add(envGroup);
+
+  const bodyTex = createDamaskEnvelopeTexture();
+  const bodyMesh = new THREE.Mesh(new THREE.BoxGeometry(EW, EH, ET), new THREE.MeshStandardMaterial({ map: bodyTex, roughness: 0.78, metalness: 0.04 }));
+  bodyMesh.castShadow = true; bodyMesh.receiveShadow = true;
+  envGroup.add(bodyMesh);
+
+  const flapShape = new THREE.Shape();
+  flapShape.moveTo(-EW / 2 + 0.02, 0);
+  flapShape.lineTo(EW / 2 - 0.02, 0);
+  flapShape.quadraticCurveTo(EW * 0.38, -EH * 0.32, EW * 0.22, -EH * 0.34);
+  flapShape.quadraticCurveTo(EW * 0.14, -EH * 0.44, 0.16, -EH * 0.46);
+  flapShape.quadraticCurveTo(0, -EH * 0.54, -0.16, -EH * 0.46);
+  flapShape.quadraticCurveTo(-EW * 0.14, -EH * 0.44, -EW * 0.22, -EH * 0.34);
+  flapShape.quadraticCurveTo(-EW * 0.38, -EH * 0.32, -EW / 2 + 0.02, 0);
+  flapShape.closePath();
+  const flapGeo = new THREE.ExtrudeGeometry(flapShape, { depth: 0.015, bevelEnabled: true, bevelThickness: 0.004, bevelSize: 0.004, bevelSegments: 2 });
+  {
+    const pa = flapGeo.attributes.position, ua = flapGeo.attributes.uv;
+    for (let i = 0; i < pa.count; i++) ua.setXY(i, (pa.getX(i) + EW / 2) / EW, 1.0 + pa.getY(i) / (EH * 0.56));
+  }
+  const flapPivot = new THREE.Group();
+  flapPivot.position.set(0, EH / 2, ET / 2 + 0.005);
+  const flapMesh = new THREE.Mesh(flapGeo, new THREE.MeshStandardMaterial({ map: createFlapTexture(), roughness: 0.72, metalness: 0.08 }));
+  flapMesh.castShadow = true; flapMesh.receiveShadow = true;
+  flapPivot.add(flapMesh);
+  envGroup.add(flapPivot);
+
+  const cardMat = new THREE.MeshStandardMaterial({ map: createInvitationCardTexture(), roughness: 0.58, metalness: 0.04 });
+  const edgeMat = new THREE.MeshStandardMaterial({ color: 0xe6dcc8, roughness: 0.8 });
+  const cardMesh = new THREE.Mesh(new THREE.BoxGeometry(EW * 0.88, EH * 0.86, 0.025), [edgeMat, edgeMat, edgeMat, edgeMat, cardMat, edgeMat]);
+  cardMesh.castShadow = true; cardMesh.receiveShadow = true;
+  envGroup.add(cardMesh);
+
+  // ==========================================================================
+  //  THE TAPE
+  //  A strip stuck across the flap tip: horizontal, tilted a few degrees, ends cut slightly unevenly.
+  //  It crosses the tip of the flap, so it has to climb the small step between
+  //  the flap and the envelope body.
+  // ==========================================================================
+  const tapeCfg = {
+    cx: 0.03, cy: 0.10,          // centre of the strip, relative to the envelope centre
+    rot: -Math.PI / 2 + 0.05,    // rad; -PI/2 = perfectly horizontal, +0.05 = tilted up ~3 degrees to the right
+    W: 0.52, L: 1.5,             // width (height on screen) and length (scene units)
+    slantB: -0.020, slantT: 0.042, // each end is cut at a slightly different angle
+    bowB: 0.006, bowT: -0.010,   // the cut ends bow a touch (not perfectly straight lines)
+    taper: 0.035,                // one end is ~3.5% wider than the other
+    corner: 0.22,                // how diagonal the peel front is (peeling starts at a corner)
+    seed: 7,
+    color: '#f3f6f9',            // tape colour (any CSS colour)
+  };
+  const BODY_Z = ET / 2;                    // envelope front face
+  const FLAP_Z = ET / 2 + 0.005 + 0.015 + 0.004;   // front face of the closed flap
+  const GAP = 0.0045;                       // tape sits just above whatever is under it
+
+  const sstep = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+
+  // y (relative to the envelope centre) of the flap's lower edge at a given x
+  function flapEdgeY(x) {
+    const ax = Math.abs(x);
+    if (ax < 0.16) { const u = x / 0.16; return EH * 0.04 * u * u; }
+    // same quadratic curve the flap shape is built from: (0.22EW,-0.34EH) -> control (0.14EW,-0.44EH) -> (0.16,-0.46EH)
+    const x0 = EW * 0.22, xc = EW * 0.14, x1 = 0.16;
+    const y0 = -0.34 * EH, yc = -0.44 * EH, y1 = -0.46 * EH;
+    const xx = Math.min(ax, x0);
+    let lo = 0, hi = 1;
+    for (let k = 0; k < 24; k++) {
+      const t = (lo + hi) / 2;
+      const px = (1 - t) * (1 - t) * x0 + 2 * t * (1 - t) * xc + t * t * x1;
+      if (px > xx) lo = t; else hi = t;
+    }
+    const t = (lo + hi) / 2;
+    return EH / 2 + (1 - t) * (1 - t) * y0 + 2 * t * (1 - t) * yc + t * t * y1;
+  }
+  // height of whatever the tape rests on at (x, y): flap on top, body below, smooth bridge between
+  function surfaceZ(x, y) {
+    const m = sstep(-0.04, 0.04, y - flapEdgeY(x));
+    return BODY_Z + (FLAP_Z - BODY_Z) * m + GAP;
+  }
+
+  const NX = 15, NY = 150;
+  const tapeGeo = new THREE.BufferGeometry();
+  const tPos = new Float32Array(NX * NY * 3);
+  const tUv = new Float32Array(NX * NY * 2);
+  const tIdx = [];
+  for (let j = 0; j < NY; j++) for (let i = 0; i < NX; i++) {
+    const k = j * NX + i;
+    tUv[k * 2] = i / (NX - 1); tUv[k * 2 + 1] = j / (NY - 1);
+  }
+  for (let j = 0; j < NY - 1; j++) for (let i = 0; i < NX - 1; i++) {
+    const a = j * NX + i, b = a + 1, c = a + NX, d = c + 1;
+    tIdx.push(a, c, b, b, c, d);
+  }
+  tapeGeo.setAttribute('position', new THREE.BufferAttribute(tPos, 3));
+  tapeGeo.setAttribute('uv', new THREE.BufferAttribute(tUv, 2));
+  tapeGeo.setIndex(tIdx);
+
+  let tapeTex = createTapeTextures(tapeCfg.seed, tapeCfg.color);
+  const tapeBodyMat = new THREE.MeshStandardMaterial({
+    map: tapeTex.map,
+    color: 0xffffff, roughness: 0.10, metalness: 0.0,
+    transparent: false, alphaTest: 0.5, side: THREE.DoubleSide, depthWrite: true,
+    polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2,
+  });
+  // additive "gloss" layer so highlights stay bright even though the film is see-through
+  const tapeGlossMat = new THREE.MeshPhongMaterial({
+    color: 0x000000, specular: 0xffffff, shininess: 70,
+    map: tapeTex.map, transparent: true, opacity: 0.7, blending: THREE.AdditiveBlending,
+    side: THREE.DoubleSide, depthWrite: false, alphaTest: 0.5,
+    polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4,
+  });
+  const tapeGroup = new THREE.Group();
+  const tapeBody = new THREE.Mesh(tapeGeo, tapeBodyMat);
+  const tapeGloss = new THREE.Mesh(tapeGeo, tapeGlossMat);
+  tapeBody.renderOrder = 5; tapeGloss.renderOrder = 6;
+  tapeBody.frustumCulled = false; tapeGloss.frustumCulled = false;
+  tapeGroup.add(tapeBody, tapeGloss);
+  envGroup.add(tapeGroup);
+
+
+  function columnLength(uc) {
+    return tapeCfg.L + (tapeCfg.slantT - tapeCfg.slantB) * uc + (tapeCfg.bowT - tapeCfg.bowB) * (1 - uc * uc);
+  }
+  function basePoint(uc, d) {
+    const lx = uc * tapeCfg.W / 2 * (1 + tapeCfg.taper * (d / columnLength(uc) - 0.5));
+    const ly = -tapeCfg.L / 2 + tapeCfg.slantB * uc + tapeCfg.bowB * (1 - uc * uc) + d;
+    const c = Math.cos(tapeCfg.rot), s = Math.sin(tapeCfg.rot);
+    return [tapeCfg.cx + lx * c - ly * s, tapeCfg.cy + lx * s + ly * c];
+  }
+
+  // pe = peel progress 0..1.  The front starts at one corner and sweeps up the strip;
+  // the freed part curls up and back, like tape pulled off with a fingernail.
+  function updateTape(pe) {
+    const T = tapeCfg;
+    const c = Math.cos(T.rot), s = Math.sin(T.rot);
+    const pivotXY = basePoint(0, columnLength(0));
+    const pivotZ = surfaceZ(pivotXY[0], pivotXY[1]);
+    tapeGroup.position.set(pivotXY[0], pivotXY[1], pivotZ);
+
+    const R = (0.085 + 0.05 * pe) * (1 + 0.10 * Math.sin(pe * 26));   // tightness of the curl
+    const TH = 2.3;                                                  // how far the tape folds back (rad)
+    const wc = R * TH;
+    const sinTH = Math.sin(TH), cosTH = Math.cos(TH);
+
+    for (let j = 0; j < NY; j++) {
+      const vt = j / (NY - 1);
+      for (let i = 0; i < NX; i++) {
+        const uc = (i / (NX - 1)) * 2 - 1;
+        const Lc = columnLength(uc);
+        const d = vt * Lc;
+        const lx = uc * T.W / 2;
+        const sFront = (pe * (T.L + 0.6) - 0.35) + T.corner * uc;
+        const w = sFront - d;
+        let x, y, z;
+        if (w <= 0) {
+          const b = basePoint(uc, d);
+          x = b[0]; y = b[1];
+          // the film rises a hair where it climbs the flap edge
+          const climb = Math.exp(-Math.pow((y - flapEdgeY(x) - 0.02) / 0.06, 2));
+          z = surfaceZ(x, y) + climb * 0.0025;
+        } else {
+          const dF = Math.max(0, Math.min(sFront, Lc));
+          const F = basePoint(uc, dF);
+          const zF = surfaceZ(F[0], F[1]);
+          let A, N;
+          if (w <= wc) { const a = w / R; A = R * Math.sin(a); N = R * (1 - Math.cos(a)); }
+          else { A = R * sinTH + (w - wc) * cosTH; N = R * (1 - cosTH) + (w - wc) * sinTH; }
+          // the freed part twists a little across its width, so it never lies perfectly flat
+          const psi = 0.55 * sstep(0.05, 0.9, w) * (1 + 0.45 * Math.sin(1.9 * w + 1.3));
+          const lat = lx * (Math.cos(psi) - 1);
+          x = F[0] + s * A + lat * c;
+          y = F[1] - c * A + lat * s;
+          z = zF + N + lx * Math.sin(psi);
+        }
+        const k = (j * NX + i) * 3;
+        tPos[k] = x - pivotXY[0]; tPos[k + 1] = y - pivotXY[1]; tPos[k + 2] = z - pivotZ;
+      }
+    }
+    tapeGeo.attributes.position.needsUpdate = true;
+    tapeGeo.computeVertexNormals();
+    tapeGeo.computeBoundingSphere();
+  }
+  function resetTapeTransform() {
+    tapeGroup.rotation.set(0, 0, 0);
+    tapeGroup.visible = true;
+    tapeBodyMat.transparent = false; tapeBodyMat.depthWrite = true; tapeBodyMat.opacity = 1;
+    tapeBodyMat.needsUpdate = true;
+    tapeGlossMat.opacity = 0.7;
+    updateTape(0);
+  }
+  updateTape(0);
+
+  function restick(randomize) {
+    if (randomize) {
+      // stays horizontal; a slightly different tilt, nudge and film details each time
+      tapeCfg.rot = -Math.PI / 2 + (Math.random() < 0.5 ? -1 : 1) * (0.03 + Math.random() * 0.04);
+      tapeCfg.cx = (Math.random() - 0.5) * 0.12;
+      tapeCfg.cy = 0.08 + Math.random() * 0.06;
+      tapeCfg.slantB = (Math.random() - 0.5) * 0.045;
+      tapeCfg.slantT = 0.01 + Math.random() * 0.045;
+      tapeCfg.bowB = (Math.random() - 0.3) * 0.012;
+      tapeCfg.bowT = (Math.random() - 0.7) * 0.012;
+      tapeCfg.taper = (Math.random() - 0.5) * 0.07;
+      tapeCfg.seed = Math.floor(Math.random() * 100000);
+    }
+    const old = tapeTex;
+    tapeTex = createTapeTextures(tapeCfg.seed, tapeCfg.color);
+    tapeBodyMat.map = tapeTex.map;
+    tapeGlossMat.map = tapeTex.map;
+    tapeBodyMat.needsUpdate = true; tapeGlossMat.needsUpdate = true;
+    old.map.dispose(); old.bump.dispose();
+    resetTapeTransform();
+  }
+
+  function setTapeColor(hex) {
+    tapeCfg.color = hex;
+    const old = tapeTex;
+    tapeTex = createTapeTextures(tapeCfg.seed, tapeCfg.color);
+    tapeBodyMat.map = tapeTex.map; tapeGlossMat.map = tapeTex.map;
+    tapeBodyMat.needsUpdate = true; tapeGlossMat.needsUpdate = true;
+    old.map.dispose(); old.bump.dispose();
+  }
+
+  // ==========================================================================
+  //  ANIMATION
+  // ==========================================================================
+  const dot = document.getElementById('dot'), label = document.getElementById('stageLabel'), hint = document.getElementById('hint');
+  function setStage(name, color, hintOn) { label.textContent = name; dot.style.background = color; hint.style.opacity = hintOn ? 0.6 : 0; }
+
+  let state = 'rest';      // rest | dragging | peeling | opening | open
+  let tl = null;
+  const peel = { p: 0 };
+  let speed = 1;
+  const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const dur = () => (reduced ? 0.55 : 1) / speed;
+
+  function flyOffAndOpen(timeline, t0) {
+    const p0 = tapeGroup.position.clone();
+    const o = { fade: 1 };
+    // pulled up and toward you for a beat, then it drops away as it tumbles
+    timeline.to(tapeGroup.position, { y: p0.y + 0.30, z: p0.z + 0.55, x: p0.x + 0.18, duration: 0.28 * dur(), ease: 'power1.out' }, t0);
+    timeline.to(tapeGroup.position, { y: p0.y - 3.4, z: p0.z + 0.9, x: p0.x + 0.65, duration: 0.85 * dur(), ease: 'power2.in' }, t0 + 0.28 * dur());
+    timeline.to(tapeGroup.rotation, { z: 1.5, x: 1.15, y: -0.9, duration: 1.1 * dur(), ease: 'power1.in' }, t0);
+    timeline.to(o, {
+      fade: 0, duration: 0.45 * dur(), ease: 'none',
+      onStart: () => { tapeBodyMat.transparent = true; tapeBodyMat.needsUpdate = true; },   // only now, as it falls away
+      onUpdate: () => { tapeBodyMat.opacity = o.fade; tapeGlossMat.opacity = 0.7 * o.fade; },
+    }, t0 + 0.55 * dur());
+    timeline.call(() => { tapeGroup.visible = false; }, null, t0 + 1.12 * dur());
+
+    timeline.call(() => setStage('Opening', '#e6bd64', false), null, t0 + 0.35 * dur());
+    timeline.to(flapPivot.rotation, { x: -Math.PI * 0.90, duration: 0.9 * dur(), ease: 'power3.inOut' }, t0 + 0.35 * dur());
+    timeline.to(cardMesh.position, { y: EH * 0.72, z: ET * 0.35, duration: 0.95 * dur(), ease: 'power2.out' }, t0 + 0.75 * dur());
+  }
+
+  function run(fromP) {
+    state = 'peeling';
+    setStage('Peeling', '#d9a8a0', false);
+    if (tl) tl.kill();
+    tl = gsap.timeline({ onComplete: () => { state = 'open'; setStage('Open', '#8fd19e', false); document.getElementById('btnReplay').disabled = false; document.getElementById('btnStick').disabled = false; } });
+    const remaining = 1 - fromP;
+    tl.to(peel, {
+      p: 1, duration: (fromP > 0 ? 0.7 : 1.35) * remaining * dur() + 0.01, ease: fromP > 0 ? 'power1.in' : 'power2.in',
+      onUpdate: () => updateTape(peel.p),
+    }, 0);
+    const t0 = (fromP > 0 ? 0.7 : 1.35) * remaining * dur();
+    flyOffAndOpen(tl, t0);
+  }
+
+  function replay() {
+    if (tl) { tl.kill(); tl = null; }
+    state = 'rest';
+    peel.p = 0;
+    flapPivot.rotation.set(0, 0, 0);
+    cardMesh.position.set(0, 0, 0);
+    resetTapeTransform();
+    setStage('Sealed', '#9aa', true);
+  }
+
+  // ==========================================================================
+  //  POINTER: tap = peel it for you; drag = peel it yourself (let go early and it sticks back)
+  // ==========================================================================
+  const ray = new THREE.Raycaster(), ptr = new THREE.Vector2();
+  let down = null;
+  const dom = renderer.domElement;
+  function hit(e) {
+    const r = dom.getBoundingClientRect();
+    ptr.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
+    ray.setFromCamera(ptr, camera);
+    return ray.intersectObjects([tapeBody, bodyMesh, flapMesh], false).length > 0;
+  }
+  dom.addEventListener('pointermove', (e) => {
+    if (state === 'rest' && !down) { dom.style.cursor = hit(e) ? 'grab' : 'default'; return; }
+    if (!down) return;
+    const dx = e.clientX - down.x, dy = e.clientY - down.y;
+    const dist = Math.hypot(dx, dy);
+    if (!down.drag && dist > 8) { down.drag = true; state = 'dragging'; setStage('Peeling', '#d9a8a0', false); dom.style.cursor = 'grabbing'; }
+    if (down.drag) {
+      const h = dom.clientHeight;
+      const raw = Math.min(1, dist / (h * 0.42));
+      peel.p = Math.pow(raw, 1.15) * 0.92;      // a little resistance
+      updateTape(peel.p);
+    }
+  });
+  dom.addEventListener('pointerdown', (e) => { if (state === 'rest' && hit(e)) { down = { x: e.clientX, y: e.clientY, drag: false }; dom.setPointerCapture && dom.setPointerCapture(e.pointerId); } });
+  window.addEventListener('pointerup', () => {
+    if (!down) return;
+    const d = down; down = null; dom.style.cursor = 'default';
+    if (!d.drag) { if (state === 'rest') run(0); return; }
+    if (peel.p > 0.3) run(peel.p);
+    else {
+      // let go too early: the tape presses back down
+      state = 'peeling';
+      gsap.to(peel, { p: 0, duration: 0.4, ease: 'power2.out', onUpdate: () => updateTape(peel.p), onComplete: () => { state = 'rest'; setStage('Sealed', '#9aa', true); } });
+    }
+  });
+
+  // ==========================================================================
+  //  UI
+  // ==========================================================================
+  document.getElementById('btnReplay').addEventListener('click', replay);
+  document.getElementById('btnStick').addEventListener('click', () => { replay(); restick(true); });
+  document.getElementById('btnStudio').addEventListener('click', () => document.getElementById('panel').classList.toggle('open'));
+  function bind(id, vid, fn, fmt) {
+    const el = document.getElementById(id), v = document.getElementById(vid);
+    const f = () => { const val = parseFloat(el.value); v.textContent = fmt(val); fn(val); };
+    el.addEventListener('input', f); f();
+  }
+  bind('sWidth', 'vWidth', (v) => { tapeCfg.W = v; if (state === 'rest') updateTape(0); }, (v) => v.toFixed(2));
+  bind('sLength', 'vLength', (v) => { tapeCfg.L = v; if (state === 'rest') updateTape(0); }, (v) => v.toFixed(2));
+  bind('sSpeed', 'vSpeed', (v) => { speed = v; }, (v) => v.toFixed(2) + '×');
+
+  const SWATCHES = [
+    ['Sellotape white', '#f3f6f9'], ['Gold', '#d8b04f'], ['Kraft', '#b88a58'], ['Red', '#c0393b'],
+    ['Pink', '#eaa0b6'], ['Sage', '#8fb59b'], ['Sky', '#8db7dc'], ['Lilac', '#b9a2d6'], ['Black', '#262626'],
+  ];
+  const swWrap = document.getElementById('swatches');
+  const swEls = [];
+  function markActive(hex) { swEls.forEach((el) => el.classList.toggle('on', el.dataset.hex.toLowerCase() === hex.toLowerCase())); }
+  SWATCHES.forEach(([name, hex]) => {
+    const b = document.createElement('button');
+    b.className = 'sw'; b.title = name; b.dataset.hex = hex; b.style.background = hex;
+    b.setAttribute('aria-label', 'Tape colour: ' + name);
+    b.addEventListener('click', () => { setTapeColor(hex); markActive(hex); });
+    swWrap.appendChild(b); swEls.push(b);
+  });
+  const custom = document.createElement('input');
+  custom.type = 'color'; custom.id = 'customColor'; custom.value = '#f3f6f9'; custom.title = 'Custom colour';
+  custom.addEventListener('input', () => { setTapeColor(custom.value); markActive(custom.value); });
+  swWrap.appendChild(custom);
+  markActive(tapeCfg.color);
+  document.getElementById('panel').classList.add('open');   // colour chooser is visible straight away
+
+  setStage('Sealed', '#9aa', true);
+
+  let last = performance.now();
+  function frame(now) {
+    requestAnimationFrame(frame);
+    last = now;
+    renderer.render(scene, camera);
+  }
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

@@ -10,15 +10,20 @@ import StepAccess from "@/features/wizard/StepAccess";
 import ResultScreen from "@/features/wizard/ResultScreen";
 import { createProject } from "@/src/lib/projectsClient";
 import { saveMine } from "@/src/lib/myProjects";
-import StepDesign from "@/features/wizard/StepDesign";
-import DesignWorkspace from "@/features/design/DesignWorkspace";
-import DesignPreview from "@/features/design/DesignPreview";
+import StepClosure from "@/features/wizard/StepClosure";
+import StepEnvelope from "@/features/wizard/StepEnvelope";
+import StepCard from "@/features/wizard/StepCard";
+import StepMusic from "@/features/wizard/StepMusic";
+
 
 
 const STEPS : StepDef[] = [
     {id : "event" , label : "Event"},
     {id : "host" , label : "Host"},
-    { id: "design", label: "Design" },
+    { id: "envelope", label: "Envelope" },
+    { id: "closure", label: "Closure" },
+    { id: "card", label: "Invitation card" },
+    { id: "music", label: "Song" },
     {id : "access" , label : "Access"},
 ];
 
@@ -104,14 +109,21 @@ export default function CreatePage(){
             nextLabel = {last ? (busy ? "Creating..." : "Create invitation") : "Next"}
             nextDisabled = { !!error || busy }
             hint = {error ?? submitError}
-            wide = {step.id === "design"}
+            wide = {step.id === "envelope" || step.id === "closure" || step.id === "card" }
         >
             {step.id === "event" && <StepEvent draft={draft} update={update} /> }
             {step.id === "host" && <StepHost draft={draft} update={update} /> }
-            {step.id === "design" && (
-                <DesignWorkspace preview={<DesignPreview draft={draft} />}>
-                    <StepDesign draft={draft} update={update} />
-                </DesignWorkspace>
+            {step.id === "envelope" && (
+                <StepEnvelope draft={draft} update={update} />
+            )}
+            {step.id === "card" && (
+                <StepCard draft={draft} update={update} />
+            )}
+            {step.id === "music" && (
+                <StepMusic draft={draft} update={update} />
+            )}
+            {step.id === "closure" && (
+                <StepClosure draft={draft} update={update} />
             )}
             {step.id === "access" &&  <StepAccess draft={draft} update={update} />}
         </WizardShell>
