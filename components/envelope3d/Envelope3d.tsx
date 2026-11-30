@@ -1345,12 +1345,10 @@ function Seal({ P, color, emblem, metal, shape , onOpen }: { P: React.RefObject<
 function Tape({
   P,
   color,
-  shape,
   onOpen,
 } : {
   P : React.RefObject<Progress>;
   color : string;
-  shape : flapShapeId;
   onOpen : () => void;
 }) {
   const length = 1.15;
@@ -1402,11 +1400,11 @@ function Tape({
     ctx.fillRect(0,0,canvas.width , canvas.height);
 
     const shine = ctx.createLinearGradient(0,0,canvas.width,0);
-    shine.addColorStop(0, "rgba(255,255,255,0.55)");
-    shine.addColorStop(0.12, "rgba(255,255,255,0.05)");
-    shine.addColorStop(0.55, "rgba(0,0,0,0.12)");
-    shine.addColorStop(0.9, "rgba(255,255,255,0.08)");
-    shine.addColorStop(1, "rgba(255,255,255,0.5)");
+    shine.addColorStop(0, "rgba(255,255,255,0.28)");
+    shine.addColorStop(0.14, "rgba(255,255,255,0.02)");
+    shine.addColorStop(0.5, "rgba(255,255,255,0.10)");
+    shine.addColorStop(0.86, "rgba(255,255,255,0.02)");
+    shine.addColorStop(1, "rgba(255,255,255,0.26)");
     ctx.fillStyle = shine;
     ctx.fillRect(0,0,canvas.width,canvas.height);
 
@@ -1432,22 +1430,8 @@ function Tape({
     lastProgress.current = progress;
 
     const positions = geometry.getAttribute("position") as THREE.BufferAttribute;
-    const flapProfile = FLAP_SHAPES[shape];
-
-    function flapEdgeY(x : number){
-      const target = Math.min( 1,Math.abs(x) / (W / 2));
-      let low = 0;
-      let high = 1;
-      
-      for(let i = 0  ; i < 20 ; i++) {
-        const mid = (low + high) / 2;
-        if(flapProfile(mid) > target) low = mid;
-        else high = mid;
-      }
-
-      return H/2 - (( low + high ) / 2) * FLAP_H;                                                                   
-    }
-
+    
+    const seamY = H/2 - FLAP_H;
     const peelFront = -length/2 + progress * (length + 0.24);
     const curlRadius = 0.085;
     const maxCurl = 2.25;
@@ -1455,11 +1439,10 @@ function Tape({
 
     for(let row = 0 ; row < rows ; row++){
       const xBase = (row / (rows - 1) - 0.5) * length;
-      const edgeY = flapEdgeY(xBase);
-
+      
       for(let col = 0; col < columns ; col++){
         const across = (col / (columns - 1) - 0.5) * width;
-        const yBase = edgeY + across;
+        const yBase = seamY + xBase * 0.05 + across;
         const distance = Math.max(0 , peelFront - xBase);
         const curled =  Math.min(distance , curlLength);
         const angle = curled / curlRadius;
@@ -1471,7 +1454,11 @@ function Tape({
         const twist = (across / (width / 2)) * Math.sin(progress * Math.PI) * 0.025;
         const x = xBase - pullBack;
         const y = yBase + twist;
-        const zBase = Z_FRONT + (Z_FLAP_CLOSED - Z_FRONT) * smooth(clamp01((yBase - edgeY + 0.025) / 0.05)) + 0.008;
+        const surfaceBlend = smooth(
+          clamp01((yBase - seamY + 0.025) / 0.05),
+        )
+
+        const zBase = Z_FRONT + (Z_FLAP_CLOSED - Z_FRONT) * surfaceBlend + 0.012;
         
         positions.setXYZ(
           row * columns + col,
@@ -1979,7 +1966,7 @@ function Scene({
                 <FlapShadow P={P} shape={theme.flap}/>
                 <Flap P={P} outside={flapOutside} inside={flapInside} shape={theme.flap} bump={bump} outsideBump={flapBump} />
                 {tapeColor ? (
-                  <Tape P={P} color={tapeColor} shape={theme.flap} onOpen={onOpen} />
+                  <Tape P={P} color={tapeColor} onOpen={onOpen} />
                 ) : (
                   <Seal P={P} color={sealColor} emblem={sealEmblem} metal={!waxSeal && theme.seal.finish === "metal"} shape={waxSeal?.shape ?? "classic"} onOpen={onOpen} />
                 )}
