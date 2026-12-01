@@ -46,7 +46,6 @@ export default function StepClosure({
   };
 
   const shape: WaxShape = closure.kind === "wax" ? closure.shape : "classic";
-  const waxOptions = WAX_SEALS[shape];
 
   function setClosure(next: ClosureDesign) {
     update({
@@ -260,7 +259,7 @@ export default function StepClosure({
             <h1 className="mb-4 text-xl font-semibold">Choose your closure</h1>
 
             <div className="grid grid-cols-1 items-center gap-3 lg:grid-cols-[minmax(0,1fr)_64px]">
-                <div className="relative aspect-[1.15] min-h-[320px] min-w-0 overflow-hidden rounded-2xl bg-neutral-950 sm:min-h-[420px] lg:aspect-[1.3] lg:min-h-[560px]">
+                <div className="relative aspect-[1.15] min-h-80 min-w-0 overflow-hidden rounded-2xl bg-neutral-950 sm:min-h-[420px] lg:aspect-[1.3] lg:min-h-[560px]">
                     <Envelope3D
                         theme={theme}
                         letter={previewLetter}

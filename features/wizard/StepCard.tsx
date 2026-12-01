@@ -40,7 +40,7 @@ export default function StepCard({
             <section className="flex min-h-0 flex-col lg:sticky lg:top-6 lg:block lg:self-start">
                 <h1 className="mb-4 text-xl font-semibold">Invitation Card</h1>
 
-                <div className="sticky top-0 z-10 mx-auto h-[104dvh] min-h-[280px] max-h-[440px] w-full overflow-hidden rounded-2xl bg-neutral-950 py-1 lg:static lg:h-[min(70dvh,620px)] lg:min-h-0 lg:max-h-none">
+                <div className="sticky top-0 z-10 mx-auto h-[104dvh] min-h-70 max-h-110 w-full overflow-hidden rounded-2xl bg-neutral-950 py-1 lg:static lg:h-[min(70dvh,620px)] lg:min-h-0 lg:max-h-none">
                     <CardPanel
                         id={draft.design.cardLayout}
                         texts={cardTexts}
