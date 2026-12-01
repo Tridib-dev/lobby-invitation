@@ -1,163 +1,390 @@
 "use client";
 
-import type { ClosureDesign } from "@/src/lib/projectsClient";
+import dynamic from "next/dynamic";
+import { useState } from "react";
+import { buildTheme } from "@/src/envelopes/design";
 import {
-    WAX_SEALS,
-    TAPE_COLORS,
+  getWaxSealColor,
+  TAPE_COLORS,
+  WAX_SEALS,
+  type WaxShape,
 } from "@/src/envelopes/closures";
+import type { ClosureDesign } from "@/src/lib/projectsClient";
 import type { Draft } from "./types";
 
+const Envelope3D = dynamic(
+  () => import("@/components/envelope3d/Envelope3d"),
+  {
+    ssr: false,
+    loading: () => (
+      <div className="aspect-[1.5] w-full animate-pulse rounded-2xl bg-white/10" />
+    ),
+  },
+);
 
-const SHAPES = [ "classic" , "heart" , "butterfly" , "lotus" ] as const;
-type WaxShape = (typeof SHAPES)[number];
+const SHAPES: WaxShape[] = ["classic", "heart", "butterfly", "lotus"];
+type MobileTab = "shape" | "emblem" | "color";
 
-const selectedClass = "rounded-xl border border-white bg-white/10 p-3 text-left";
-const optionClass = "rounded-lg border border-white/20 p-2 text-left hover:border-white/60"
+function shapeLabel(shape: WaxShape) {
+  return WAX_SEALS[shape].label;
+}
 
 export default function StepClosure({
-    draft,
-    update,
-} : {
-    draft : Draft,
-    update : (patch : Partial<Draft>) => void
+  draft,
+  update,
+}: {
+  draft: Draft;
+  update: (patch: Partial<Draft>) => void;
 }) {
-    const closure : ClosureDesign = draft.design.closure ?? {
-        kind : "wax",
-        shape : "classic",
-        color : WAX_SEALS.classic.colors[0].id,
-        emblem : WAX_SEALS.classic.emblems[0],
-    }
+  const [mobileTab, setMobileTab] = useState<MobileTab>("shape");
 
-    function setClosure(next : ClosureDesign) {
-        update({
-            design : {
-                ...draft.design,
-                closure : next,
-            },
-        });
-    }
+  const closure: ClosureDesign = draft.design.closure ?? {
+    kind: "wax",
+    shape: "classic",
+    color: WAX_SEALS.classic.colors[0].id,
+    emblem: WAX_SEALS.classic.emblems[0],
+  };
 
-    const shape: WaxShape = closure.kind === "wax" ? closure.shape : "classic" ;
-    const waxOptions = WAX_SEALS[shape];
+  const shape: WaxShape = closure.kind === "wax" ? closure.shape : "classic";
+  const waxOptions = WAX_SEALS[shape];
+
+  function setClosure(next: ClosureDesign) {
+    update({
+      design: {
+        ...draft.design,
+        closure: next,
+      },
+    });
+  }
+
+  function chooseShape(nextShape: WaxShape) {
+    const nextOptions = WAX_SEALS[nextShape];
+
+    setClosure({
+      kind: "wax",
+      shape: nextShape,
+      color: nextOptions.colors[0].id,
+      emblem: nextOptions.emblems[0],
+    });
+  }
+
+  const waxSeal =
+    closure.kind === "wax"
+      ? {
+          kind: "wax" as const,
+          shape: closure.shape,
+          color: getWaxSealColor(closure.shape, closure.color),
+          emblem: closure.emblem,
+        }
+      : undefined;
+
+  const tapeColor =
+    closure.kind === "tape"
+      ? TAPE_COLORS.find((item) => item.id === closure.color)?.hex ??
+        TAPE_COLORS[0].hex
+      : undefined;
+
+  const theme = buildTheme(draft.design);
+
+  const previewLetter = {
+    guest: "Dear Guest",
+    title: "Your invitation",
+    date: "",
+    location: "",
+    note: "",
+    blank: true,
+  };
+
+  const previewCardTexts = {
+    guest: "Dear Guest",
+    title: "Your invitation",
+    date: "",
+    location: "",
+    note: "",
+    host: "",
+  };
+
+  function renderShapeChoices() {
+    return (
+      <div className="grid grid-cols-2 gap-3">
+        {SHAPES.map((item) => {
+          const selected = closure.kind === "wax" && closure.shape === item;
+
+          return (
+            <button
+              key={item}
+              type="button"
+              aria-pressed={selected}
+              onClick={() => chooseShape(item)}
+              className={`rounded-xl p-3 text-center transition ${
+                selected ? "bg-white/15" : "bg-white/5 hover:bg-white/10"
+              }`}
+            >
+              <span className="mx-auto flex aspect-square max-w-28 items-center justify-center rounded-full bg-white/10 text-xs">
+                {shapeLabel(item)}
+              </span>
+              <span className="mt-2 block text-sm">{shapeLabel(item)}</span>
+            </button>
+          );
+        })}
+      </div>
+    );
+  }
+
+  function renderEmblemChoices(forShape: WaxShape) {
+    const options = WAX_SEALS[forShape].emblems;
+    const selectedEmblem =
+      closure.kind === "wax" && closure.shape === forShape
+        ? closure.emblem
+        : options[0];
 
     return (
-        <div className="space-y-6">
-            <section className="space-y-2">
-            <h2 className="font-medium">Choose a closure</h2>
+      <div className="grid grid-cols-3 gap-2">
+        {options.map((emblem) => (
+          <button
+            key={`${forShape}-${emblem}`}
+            type="button"
+            aria-pressed={selectedEmblem === emblem}
+            onClick={() => {
+              const color =
+                closure.kind === "wax" && closure.shape === forShape
+                  ? closure.color
+                  : WAX_SEALS[forShape].colors[0].id;
 
-            <div className="grid grid-cols-2 gap-2">
-                <button
-                type="button"
-                className={closure.kind === "wax" ? selectedClass : optionClass}
-                onClick={() =>
-                    setClosure({
-                    kind: "wax",
-                    shape: "classic",
-                    color: WAX_SEALS.classic.colors[0].id,
-                    emblem: WAX_SEALS.classic.emblems[0],
-                    })
-                }
-                >
-                Wax seal
-                </button>
-
-
-                <button
-                type="button"
-                className={closure.kind === "tape" ? selectedClass : optionClass}
-                onClick={() =>
-                    setClosure({ kind: "tape", color: TAPE_COLORS[0].id })
-                }
-                >
-                Tape
-                </button>
-            </div>
-            </section>
-
-            {closure.kind === "wax" && (
-            <>
-                <section className="space-y-2">
-                <h2 className="font-medium">Seal shape</h2>
-                <div className="grid grid-cols-2 gap-2">
-                    {SHAPES.map((id) => (
-                    <button
-                        key={id}
-                        type="button"
-                        className={shape === id ? selectedClass : optionClass}
-                        onClick={() =>
-                        setClosure({
-                            kind: "wax",
-                            shape: id,
-                            color: WAX_SEALS[id].colors[0].id,
-                            emblem: WAX_SEALS[id].emblems[0],
-                        })
-                        }
-                    >
-                        {WAX_SEALS[id].label}
-                    </button>
-                    ))}
-                </div>
-                </section>
-
-                <section className="space-y-2">
-                <h2 className="font-medium">Seal color</h2>
-                <div className="grid grid-cols-3 gap-2">
-                    {waxOptions.colors.map((item) => (
-                    <button
-                        key={item.id}
-                        type="button"
-                        className={closure.color === item.id ? selectedClass : optionClass}
-                        onClick={() => setClosure({ ...closure, color: item.id })}
-                    >
-                        <span
-                        className="mb-2 block h-6 rounded"
-                        style={{ backgroundColor: item.hex }}
-                        />
-                        <span className="text-sm">{item.name}</span>
-                    </button>
-                    ))}
-                </div>
-                </section>
-
-                <section className="space-y-2">
-                <h2 className="font-medium">Seal emblem</h2>
-                <div className="grid grid-cols-3 gap-2">
-                    {waxOptions.emblems.map((emblem) => (
-                    <button
-                        key={emblem}
-                        type="button"
-                        className={closure.emblem === emblem ? selectedClass : optionClass}
-                        onClick={() => setClosure({ ...closure, emblem })}
-                    >
-                        {emblem}
-                    </button>
-                    ))}
-                </div>
-                </section>
-            </>
-            )}
-
-            {closure.kind === "tape" && (
-            <section className="space-y-2">
-                <h2 className="font-medium">Tape color</h2>
-                <div className="grid grid-cols-2 gap-2">
-                {TAPE_COLORS.map((item) => (
-                    <button
-                    key={item.id}
-                    type="button"
-                    className={closure.color === item.id ? selectedClass : optionClass}
-                    onClick={() => setClosure({ ...closure, color: item.id })}
-                    >
-                    <span
-                        className="mb-2 block h-6 rounded"
-                        style={{ backgroundColor: item.hex }}
-                    />
-                    {item.name}
-                    </button>
-                ))}
-                </div>
-            </section>
-            )}
-        </div>
+              setClosure({
+                kind: "wax",
+                shape: forShape,
+                color,
+                emblem,
+              });
+            }}
+            className={`rounded-xl p-3 text-center transition ${
+              selectedEmblem === emblem
+                ? "bg-white/15"
+                : "bg-white/5 hover:bg-white/10"
+            }`}
+          >
+            <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-white/10 text-lg">
+              {emblem}
+            </span>
+            <span className="mt-2 block text-xs capitalize">{emblem}</span>
+          </button>
+        ))}
+      </div>
     );
+  }
+
+  function renderWaxColors(forShape: WaxShape) {
+    const colors = WAX_SEALS[forShape].colors;
+
+    return (
+      <div className="flex flex-wrap gap-4">
+        {colors.map((item) => {
+          const selected =
+            closure.kind === "wax" &&
+            closure.shape === forShape &&
+            closure.color === item.id;
+
+          return (
+            <button
+              key={`${forShape}-${item.id}`}
+              type="button"
+              aria-label={item.name}
+              aria-pressed={selected}
+              onClick={() => {
+                const emblem =
+                  closure.kind === "wax" && closure.shape === forShape
+                    ? closure.emblem
+                    : WAX_SEALS[forShape].emblems[0];
+
+                setClosure({
+                  kind: "wax",
+                  shape: forShape,
+                  color: item.id,
+                  emblem,
+                });
+              }}
+              className="flex w-16 flex-col items-center gap-2 text-center"
+            >
+              <span
+                className={`h-11 w-11 rounded-full ${
+                  selected ? "ring-2 ring-white ring-offset-2 ring-offset-neutral-900" : ""
+                }`}
+                style={{ backgroundColor: item.hex }}
+              />
+              <span className="text-xs">{item.name}</span>
+            </button>
+          );
+        })}
+      </div>
+    );
+  }
+
+  function renderMobileOptions() {
+    if (closure.kind === "tape") {
+      return (
+        <div className="flex gap-4 overflow-x-auto pb-2">
+          {TAPE_COLORS.map((item) => {
+            const selected = closure.color === item.id;
+
+            return (
+              <button
+                key={item.id}
+                type="button"
+                aria-pressed={selected}
+                onClick={() => setClosure({ kind: "tape", color: item.id })}
+                className="flex w-16 shrink-0 flex-col items-center gap-2 text-center"
+              >
+                <span
+                  className={`h-11 w-11 rounded-full ${
+                    selected ? "ring-2 ring-white ring-offset-2 ring-offset-neutral-900" : ""
+                  }`}
+                  style={{ backgroundColor: item.hex }}
+                />
+                <span className="text-xs">{item.name}</span>
+              </button>
+            );
+          })}
+        </div>
+      );
+    }
+
+    if (mobileTab === "shape") return renderShapeChoices();
+    if (mobileTab === "emblem") return renderEmblemChoices(shape);
+    return renderWaxColors(shape);
+  }
+
+  return (
+    <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_380px]">
+      <section className="min-w-0">
+        <h1 className="mb-4 text-xl font-semibold">Choose your closure</h1>
+
+        <div className="grid grid-cols-1 items-center gap-3 lg:grid-cols-[minmax(0,1fr)_64px]">
+          <div className="relative aspect-[1.15] min-h-[320px] min-w-0 overflow-hidden rounded-2xl bg-neutral-950 sm:min-h-[420px] lg:aspect-[1.3] lg:min-h-[560px]">
+            <Envelope3D
+              theme={theme}
+              letter={previewLetter}
+              cardTexts={previewCardTexts}
+              waxSeal={waxSeal}
+              tapeColor={tapeColor}
+              fill
+            />
+          </div>
+
+        </div>
+
+        {/* Prominent closure type choices */}
+        <div className="mt-4 grid grid-cols-2 gap-3">
+          <button
+            type="button"
+            aria-pressed={closure.kind === "wax"}
+            onClick={() =>
+              setClosure({
+                kind: "wax",
+                shape: "classic",
+                color: WAX_SEALS.classic.colors[0].id,
+                emblem: WAX_SEALS.classic.emblems[0],
+              })
+            }
+            className={`rounded-2xl p-4 text-center font-semibold transition ${
+              closure.kind === "wax"
+                ? "bg-white text-neutral-900"
+                : "bg-white/10 hover:bg-white/15"
+            }`}
+          >
+            Wax seal
+          </button>
+
+          <button
+            type="button"
+            aria-pressed={closure.kind === "tape"}
+            onClick={() =>
+              setClosure({ kind: "tape", color: TAPE_COLORS[0].id })
+            }
+            className={`rounded-2xl p-4 text-center font-semibold transition ${
+              closure.kind === "tape"
+                ? "bg-white text-neutral-900"
+                : "bg-white/10 hover:bg-white/15"
+            }`}
+          >
+            Tape
+          </button>
+        </div>
+
+        {/* Mobile CapCut-style tabs and horizontal option rail */}
+        <section className="mt-5 rounded-2xl bg-neutral-950/70 p-4 lg:hidden">
+          <div className="mb-4 flex gap-2 overflow-x-auto">
+            {(["shape", "emblem", "color"] as const).map((tab) => (
+              <button
+                key={tab}
+                type="button"
+                aria-pressed={mobileTab === tab}
+                onClick={() => setMobileTab(tab)}
+                className={`shrink-0 rounded-full px-4 py-2 text-sm capitalize ${
+                  mobileTab === tab ? "bg-white text-neutral-900" : "bg-white/10"
+                }`}
+              >
+                {tab}
+              </button>
+            ))}
+          </div>
+          {renderMobileOptions()}
+        </section>
+      </section>
+
+      {/* Desktop shows every seal shape and its emblems directly. */}
+      <aside className="hidden space-y-6 lg:block">
+        {closure.kind === "wax" ? (
+          <>
+            {SHAPES.map((item) => (
+              <section key={item} className="space-y-3">
+                <div className="flex items-center justify-between">
+                  <h2 className="font-medium">{shapeLabel(item)}</h2>
+                  <button
+                    type="button"
+                    aria-pressed={closure.shape === item}
+                    onClick={() => chooseShape(item)}
+                    className={`rounded-full px-3 py-1 text-xs ${
+                      closure.shape === item ? "bg-white text-neutral-900" : "bg-white/10"
+                    }`}
+                  >
+                    Select shape
+                  </button>
+                </div>
+
+                {renderEmblemChoices(item)}
+
+                {closure.shape === item && renderWaxColors(item)}
+              </section>
+            ))}
+          </>
+        ) : (
+          <section className="space-y-3">
+            <h2 className="font-medium">Tape color</h2>
+            <div className="flex flex-wrap gap-4">
+              {TAPE_COLORS.map((item) => (
+                <button
+                  key={item.id}
+                  type="button"
+                  aria-pressed={closure.color === item.id}
+                  onClick={() => setClosure({ kind: "tape", color: item.id })}
+                  className="flex w-16 flex-col items-center gap-2 text-center"
+                >
+                  <span
+                    className={`h-11 w-11 rounded-full ${
+                      closure.color === item.id
+                        ? "ring-2 ring-white ring-offset-2 ring-offset-neutral-900"
+                        : ""
+                    }`}
+                    style={{ backgroundColor: item.hex }}
+                  />
+                  <span className="text-xs">{item.name}</span>
+                </button>
+              ))}
+            </div>
+          </section>
+        )}
+      </aside>
+    </div>
+  );
 }
