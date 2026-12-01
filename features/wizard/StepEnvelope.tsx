@@ -8,8 +8,8 @@ import dynamic from "next/dynamic";
 import { BODY_PATTERNS , FLAP_PATTERNS , ENVELOPE_COLORS } from "@/src/envelopes/patterns";
 import Sheet from "./Sheet";
 import { useState } from "react";
-
-
+import type { EnvelopeTheme } from "@/src/envelopes/theme";
+import { FLAP_SHAPES , type flapShapeId } from "@/src/envelopes/flapShapes";
 
 
 const Envelope3D = dynamic(
@@ -22,14 +22,47 @@ const Envelope3D = dynamic(
     },
 );
 
+function FlapShapePreview({ shape }: { shape: flapShapeId }) {
+  const steps = 24;
+  const points: string[] = ["0% 0%", "100% 0%"];
 
-const FLAP_SHAPES = [
-    { id : "Pointed" , name : "Pointed"},
-    { id : "Scalloped" , name : "Scalloped"},
-    { id : "Arch" , name : "Arch"},
-] as const;
+  // Trace the right edge from the hinge to the flap tip.
+  for (let i = 1; i <= steps; i++) {
+    const t = Math.sin(((i / steps) * Math.PI) / 2);
+    const halfWidth = FLAP_SHAPES[shape](t);
+    points.push(`${50 + halfWidth * 50}% ${t * 100}%`);
+  }
+
+  // Trace the left edge back to the hinge.
+  for (let i = steps - 1; i >= 1; i--) {
+    const t = Math.sin(((i / steps) * Math.PI) / 2);
+    const halfWidth = FLAP_SHAPES[shape](t);
+    points.push(`${50 - halfWidth * 50}% ${t * 100}%`);
+  }
+
+  points.push("0% 0%");
+
+  return (
+    <div className="relative mx-auto aspect-[1.35] w-full max-w-36 overflow-hidden rounded-lg bg-[#45121f]">
+      {/* Envelope body */}
+      <div className="absolute inset-0 bg-[#6b2636]" />
+
+      {/* Flap silhouette uses the same profile function as Envelope3D */}
+      <div
+        className="absolute inset-x-0 top-0 h-[72%] bg-[#9a5260]"
+        style={{ clipPath: `polygon(${points.join(", ")})` }}
+      />
+    </div>
+  );
+}
 
 type Tool = "flap" | "bodyPattern" | "flapPattern" | "bodyColor" | "flapColor" ; 
+
+const FLAP_SHAPE_OPTIONS = [
+  { id: "Pointed", name: "Pointed" },
+  { id: "Arch", name: "Arch" },
+  { id: "Scalloped", name: "Scalloped" },
+] as const satisfies { id: flapShapeId; name: string }[];
 
 const toolLabels: Record<Tool, string> = {
     flap: "Flap",
@@ -68,6 +101,103 @@ function Optionbutton({
 }
 
 
+
+function toCssBlendMode(
+  blend: GlobalCompositeOperation | undefined,
+): React.CSSProperties["mixBlendMode"] {
+  const supported: Record<string, React.CSSProperties["mixBlendMode"]> = {
+    normal: "normal",
+    multiply: "multiply",
+    screen: "screen",
+    overlay: "overlay",
+    darken: "darken",
+    lighten: "lighten",
+    color: "color",
+    "color-dodge": "color-dodge",
+    "color-burn": "color-burn",
+    "hard-light": "hard-light",
+    "soft-light": "soft-light",
+    difference: "difference",
+    exclusion: "exclusion",
+    hue: "hue",
+    saturation: "saturation",
+    luminosity: "luminosity",
+  };
+
+  return blend ? supported[blend] ?? "normal" : "normal";
+}
+
+
+
+function TemplateThumbnail({ theme }: { theme: EnvelopeTheme }) {
+  const flapColor = theme.flapPaper ?? theme.paper;
+
+  const shapeStyle: Record<string, React.CSSProperties> = {
+    Pointed: {
+      clipPath: "polygon(0 0, 100% 0, 100% 12%, 50% 100%, 0 12%)",
+    },
+    Arch: {
+      clipPath: "polygon(0 0, 100% 0, 100% 45%, 85% 75%, 50% 100%, 15% 75%, 0 45%)",
+    },
+    Scalloped: {
+      clipPath:
+        "polygon(0 0, 100% 0, 100% 25%, 90% 42%, 80% 35%, 70% 53%, 60% 45%, 50% 64%, 40% 45%, 30% 53%, 20% 35%, 10% 42%, 0 25%)",
+    },
+  };
+
+  const bodyImage =
+    theme.paperPattern.kind === "image" && theme.paperPattern.src
+        ? `url("${theme.paperPattern.src}")`
+        : "none";
+
+  const flapPattern = theme.flapPattern;
+  const flapImage =
+    flapPattern?.kind === "image" && flapPattern.src
+        ? `url("${flapPattern.src}")`
+        : theme.flapMotif?.src
+            ? `url("${theme.flapMotif.src}")`
+            : "none";
+
+  return (
+    <div
+      aria-hidden="true"
+      className="relative aspect-[1.45] w-full overflow-hidden rounded-lg"
+      style={{ backgroundColor: theme.paper }}
+    >
+      <div
+        className="absolute inset-0"
+        style={{
+            backgroundImage: bodyImage,
+            backgroundRepeat: "repeat",
+            backgroundSize: "35% auto",
+            opacity: theme.paperPattern.opacity,
+            mixBlendMode: toCssBlendMode(theme.paperPattern.blend),
+        }}
+      />
+
+      <div
+        className="absolute inset-x-0 top-0 h-[58%]"
+        style={{
+            ...shapeStyle[theme.flap],
+            backgroundColor: flapColor,
+            backgroundImage: flapImage,
+            backgroundRepeat: "repeat",
+            backgroundSize: theme.flapMotif ? "48% auto" : "35% auto",
+            backgroundPosition: "center",
+            opacity:
+                theme.flapMotif?.opacity ??
+                flapPattern?.opacity ??
+                1,
+            mixBlendMode: toCssBlendMode(
+                theme.flapMotif?.blend ?? flapPattern?.blend,
+            ),
+        }}
+      />
+    </div>
+  );
+}
+
+
 export default function StepEnvelope({
     draft,
     update,
@@ -82,11 +212,8 @@ export default function StepEnvelope({
     }
 
     const theme = buildTheme(draft.design);
-    const selectedTemplate =ENVELOPE_THEMES.find((item) => item.id === draft.design.theme) ?? ENVELOPE_THEMES[0];
     const selectedBody = BODY_PATTERNS.find((item) => item.id === draft.design.bodyPattern,);
     const selectedFlap = FLAP_PATTERNS.find((item) => item.id === draft.design.flapPattern,);
-    const selectedFlapColor = ENVELOPE_COLORS.find((item) => item.hex === draft.design.flapColor) ?? ENVELOPE_COLORS.find((item) => item.hex === (selectedTemplate.flapPaper ??  selectedTemplate.paper) );
-    const slectedBodycolor = ENVELOPE_COLORS.find((item) => item.hex === draft.design.bodyColor) ?? ENVELOPE_COLORS.find((item) => item.hex === selectedTemplate.paper);
 
 
     const Tools : {
@@ -129,16 +256,14 @@ export default function StepEnvelope({
         if(activeTool === "flap") {
             return (
                 <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
-                    {FLAP_SHAPES.map((shape) => (
+                    {FLAP_SHAPE_OPTIONS.map((shape) => (
                         <Optionbutton 
                             key={shape.id}
                             name={shape.name}
                             selected = {(draft.design.flapShape ?? theme.flap) === shape.id}
                             onClick={() => setDesign({ flapShape : shape.id })}
                         > 
-                            <span className="flex aspect-square flex-col items-center justify-center rounded-xl bg-white/5 p-1 text-center hover:bg-white/10">
-                                {shape.name}
-                            </span>
+                            <FlapShapePreview shape={shape.id} />
                         </Optionbutton>
                     ))}
                 </div>
@@ -259,7 +384,9 @@ export default function StepEnvelope({
                                     draft.design.theme === template.id ? "border-white" : "border-white/20"
                                 }`}
                             >
-                                <span className="mb-2 block aspect-square rounded-lg" style={{ background : template.paperPattern.src  ? `url(${template.paperPattern.src}) center/cover, ${template.paper}` : template.paper  }} />
+                                <TemplateThumbnail
+                                    theme={buildTheme({ v: 1, theme: template.id })}
+                                />
                                 <span className="block truncate text-xs">{template.name}</span>
                             </button>
                         ))}
@@ -286,9 +413,15 @@ export default function StepEnvelope({
                             className={`aspect-square rounded-xl border ${
                                 draft.design.theme === template.id ? "border-white" : "border-white/20"
                             }`}
-                            style={{ backgroundColor : template.paper }}
                         >
-                            <span className="sr-only">{template.name}</span>
+                            <div className="p-1">
+                                <TemplateThumbnail
+                                    theme={buildTheme({ v: 1, theme: template.id })}
+                                />
+                                <span className="mt-2 block truncate text-center text-xs">
+                                    {template.name}
+                                </span>
+                            </div>
                         </button>
                     ))}
                 </div>
