@@ -28,16 +28,19 @@ export const ClosureSchema = z.discriminatedUnion("kind" , [
     })
 ])
 
+const PatternId = z.string().regex(/^[a-z0-9-]{1,60}$/);
+const HexColor = z.string().regex(/^#[0-9a-fA-F]{6}$/);
 
 export const DesignSchema = z.object({
     v : z.literal(1),
     theme : z.string().max(40),
     motif : z.string().max(40).optional(),
     accent : z.string().max(40).optional(),
-    bodyPattern: z.string().max(80).optional(),
-    bodyColor : z.string().max(40).optional(),
-    flapPattern : z.string().max(80).optional(),
-    flapColor : z.string().max(40).optional(),
+    bodyPattern: PatternId.optional(),
+    bodyColor : HexColor.optional(),
+    flapPattern : PatternId.optional(),
+    flapColor : HexColor.optional(),
+    flapShape : z.enum(["Pointed" , "Scalloped" , "Arch"]).optional(),
     seal : z.string().max(40).optional(),
     closure: ClosureSchema.optional(), 
     cardLayout : z.string().max(40).optional(),

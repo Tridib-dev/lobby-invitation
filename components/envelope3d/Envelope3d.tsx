@@ -1809,6 +1809,7 @@ function Scene({
   cardTexts,
   waxSeal,
   tapeColor,
+  showClosure,
   onOpen,
   onOpened,
 }: {
@@ -1820,6 +1821,7 @@ function Scene({
   cardTexts: CardTexts;
   waxSeal?: WaxSealView;
   tapeColor?: string
+  showClosure : boolean
   onOpen: () => void;
   onOpened?: () => void;
 }) {
@@ -1965,10 +1967,11 @@ function Scene({
 
                 <FlapShadow P={P} shape={theme.flap}/>
                 <Flap P={P} outside={flapOutside} inside={flapInside} shape={theme.flap} bump={bump} outsideBump={flapBump} />
-                {tapeColor ? (
+                {showClosure && (tapeColor ? (
                   <Tape P={P} color={tapeColor} onOpen={onOpen} />
                 ) : (
-                  <Seal P={P} color={sealColor} emblem={sealEmblem} metal={!waxSeal && theme.seal.finish === "metal"} shape={waxSeal?.shape ?? "classic"} onOpen={onOpen} />
+                  <Seal P={P} color={sealColor} emblem={sealEmblem} metal={!waxSeal && theme.seal.finish === "metal"} shape={waxSeal?.shape ?? "classic" } onOpen={onOpen} />
+                )
                 )}
             </group>
 
@@ -2012,6 +2015,7 @@ export default function Envelope3D({
   cardTexts,
   waxSeal,
   tapeColor,
+  showClosure,
   onOpened,
   fill,
   onOpenStart,
@@ -2023,6 +2027,7 @@ export default function Envelope3D({
   cardTexts: CardTexts;
   waxSeal?: WaxSealView;
   tapeColor?: string;
+  showClosure?:boolean;
   onOpened?: () => void;
   fill?: boolean;
   onOpenStart?: () => void; 
@@ -2046,6 +2051,7 @@ export default function Envelope3D({
           cardTexts={cardTexts}
           waxSeal={waxSeal}
           tapeColor={tapeColor}
+          showClosure={showClosure ?? true}
           onOpen={() => {
             if (openStartedRef.current) return;
             openStartedRef.current = true;

@@ -2,6 +2,7 @@
 
 
 import { type ReactNode } from "react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 
 export type StepDef = { id : string ; label : string};
 
@@ -60,25 +61,27 @@ export default function WizardShell({
 
                 {/* {hint && <p className="text-sm text-amber-300">{hint}</p>} */}
 
-                <footer className="sticky bottom-0 z-20 -mx-4 mt-6 bg-neutral-900/95 px-4 py-3 backdrop-blur">
-                    <div className="mx-auto max-w-md space-y-2">
+                <footer className="sticky bottom-3 z-20 mx-auto mt-6 rounded-2xl  bg-neutral-900/95 px-4 py-3 backdrop-blur shadow-lg">
+                    <div className={`mx-auto space-y-2 ${wide ? "max-w-xl" : "max-w-md"}`}>
                         {hint && <p className="text-sm text-amber-300">{hint}</p>}
                         <div className="flex gap-3">
                             <button
                                 type="button"
                                 onClick={onBack}
                                 disabled={index === 0}
-                                className="flex-1 rounded-lg bg-white/10 py-2.5 font-medium disabled:opacity-30"
+                                className="flex items-center justify-center gap-1.5 flex-1 rounded-lg bg-white/10 py-2.5 font-medium disabled:opacity-30  hover:bg-red-700 hover:text-white"
                             >
+                                <ChevronLeft className="h-8 w-8 shrink-0" />
                                 Back
                             </button>
                             <button
                                 type="button"
                                 onClick={onNext}
                                 disabled={nextDisabled}
-                                className="flex-1 rounded-lg bg-white py-2.5 font-medium text-black disabled:opacity-40"
+                                className="flex items-center justify-center gap-1.5 flex-1 rounded-lg bg-white py-2.5 font-medium text-black disabled:opacity-40  hover:bg-blue-700 hover:text-white"
                             >
                                 {nextLabel}
+                                <ChevronRight className="h-8 w-8 shrink-0" />
                             </button>
                         </div>
                     </div>

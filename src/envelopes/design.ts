@@ -1,4 +1,5 @@
 import { Design } from "../lib/projectsClient";
+import { findBodyPattern, findFlapPattern } from "./patterns";
 import { getEnvelopeTheme , type EnvelopeTheme } from "./theme";
 
 export const ACCENTS = [
@@ -25,7 +26,32 @@ export function accentHex(id?: string) : string | undefined {
 
 export function buildTheme(design?: Partial<Design> | null) : EnvelopeTheme {
     const base = getEnvelopeTheme(design?.theme ?? "wedding");
+    let theme : EnvelopeTheme = base;
+
+    if(design?.bodyColor) theme = { ...theme , paper : design.bodyColor };
+    const body = findBodyPattern(design?.bodyPattern);
+
+    if(body) {
+        theme = {
+            ...theme , 
+            paperPattern : { kind : "image" , src : body.src , tiles : body.tiles  , opacity : body.opacity , blend : body.blend , color : "#000" }
+        };
+    }
+
+    if(design?.flapColor) theme = { ...theme , flapPaper : design.flapColor };
+
+    const art = findFlapPattern(design?.flapPattern);
+
+    if(art) {
+        theme = art.as === "motif" 
+            ? { ...theme , flapMotif : {src : art.src , height : 0.85 , y : 0.42 , opacity : 1 , tint : art.tint , blend : art.blend, raised : true }} 
+            : { ...theme , flapMotif : undefined , flapPattern : { kind : "image" , src : art.src , tiles : art.tiles , opacity : art.opacity , blend : art.blend , color : "#000" } };
+
+    }
+
+    if(design?.flapShape) theme = {...theme , flap : design.flapShape };
+
     const seal = SEALS.find((s) => s.id === design?.seal);
-    if(!seal) return base;
-    return { ...base , seal : {...base.seal , emblem : seal.emblem } };
+    if(seal) theme = { ...theme  , seal  : { ...theme.seal , emblem : seal.emblem }};
+    return theme;
 }

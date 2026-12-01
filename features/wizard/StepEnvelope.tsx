@@ -1,80 +1,307 @@
 "use client";
 
-import { ACCENTS } from "@/src/envelopes/design";
+import { buildTheme } from "@/src/envelopes/design";
 import { ENVELOPE_THEMES } from "@/src/envelopes/theme";
 import type { Design } from "@/src/lib/projectsClient";
 import type { Draft } from "./types"; 
+import dynamic from "next/dynamic";
+import { BODY_PATTERNS , FLAP_PATTERNS , ENVELOPE_COLORS } from "@/src/envelopes/patterns";
+import Sheet from "./Sheet";
+import { useState } from "react";
 
-const pick = (slected : boolean) => 
-    `rounded-xl border p-2 text-left transition ${slected ? "border-white bg-white/10" : "border-white/15 hover:border-white/40"}`;
+
+
+
+const Envelope3D = dynamic(
+    () => import("@/components/envelope3d/Envelope3d"), 
+    { 
+        ssr : false ,
+        loading : () => (
+            <div className="aspect-[1.5] w-full animate-pulse rounded-2xl bg-white/10 " />
+        ),
+    },
+);
+
+
+const FLAP_SHAPES = [
+    { id : "Pointed" , name : "Pointed"},
+    { id : "Scalloped" , name : "Scalloped"},
+    { id : "Arch" , name : "Arch"},
+] as const;
+
+type Tool = "flap" | "bodyPattern" | "flapPattern" | "bodyColor" | "flapColor" ; 
+
+const toolLabels: Record<Tool, string> = {
+    flap: "Flap",
+    bodyPattern: "Body pattern",
+    flapPattern: "Flap pattern",
+    bodyColor: "Body color",
+    flapColor: "Flap color",
+};
+
+
+function Optionbutton({
+    selected,
+    name,
+    children,
+    onClick,
+} : {
+    selected : boolean;
+    name : string;
+    children : React.ReactNode;
+    onClick: () => void;
+}) {
+    return (
+        <button
+            type="button"
+            aria-label={name}
+            aria-pressed={selected}
+            onClick={onClick}
+            className={`rounded-xl border p-2 text-left ${selected
+                ? "border-white bg-white/10"
+                : "border-white/15 hover:border-white/40"
+            }`}
+        >
+            {children}
+            <span className="mt-2 block text-xs text-white">{name}</span>
+        </button>
+    ); 
+}
+
 
 export default function StepEnvelope({
     draft,
     update,
 } : {
     draft : Draft;
-    update : (patch : Partial<Draft>) => void;
+    update : (patch : Partial<Draft> ) => void;
 }) {
+    const [ activeTool , setActiveTool ] = useState<Tool | null>(null);
+     
     function setDesign(patch : Partial<Design>) {
-        update({
-            design : {
-                ...draft.design,
-                ...patch,
-            },
-        });
+        update({design : { ...draft.design , ...patch }});
     }
 
-    return(
-        <div className="space-y-6">
-            <section className="space-y-2">
-                <h2 className="font-medium text-white">Envelope style</h2>
+    const theme = buildTheme(draft.design);
+    const selectedTemplate =ENVELOPE_THEMES.find((item) => item.id === draft.design.theme) ?? ENVELOPE_THEMES[0];
+    const selectedBody = BODY_PATTERNS.find((item) => item.id === draft.design.bodyPattern,);
+    const selectedFlap = FLAP_PATTERNS.find((item) => item.id === draft.design.flapPattern,);
+    const selectedFlapColor = ENVELOPE_COLORS.find((item) => item.hex === draft.design.flapColor) ?? ENVELOPE_COLORS.find((item) => item.hex === (selectedTemplate.flapPaper ??  selectedTemplate.paper) );
+    const slectedBodycolor = ENVELOPE_COLORS.find((item) => item.hex === draft.design.bodyColor) ?? ENVELOPE_COLORS.find((item) => item.hex === selectedTemplate.paper);
 
-                <div className="grid grid-cols-2 gap-2">
-                    {ENVELOPE_THEMES.map((theme) => (
-                        <button
-                            type="button"
-                            key={theme.id}
-                            onClick={() => setDesign({ theme : theme.id })}
-                            className={pick(draft.design.theme === theme.id)}
-                        >
-                            <span className="flex gap-1">
-                                {[theme.paper , theme.flapPaper ?? theme.paper , theme.liner].map((color , index) => (
-                                    <span key={index} className="h-5 w-5 rounded-full border border-white/20" style={{ backgroundColor : color }} />
-                                ),
-                            )}
+
+    const Tools : {
+        id : Tool,
+        name : string;
+        preview : React.ReactNode;
+    }[] = [
+        {
+            id : "flap" , 
+            name : "Flap",
+            preview : <span className="text-xs">{draft.design.flapShape ?? theme.flap}</span>,
+        },
+        {
+            id : "bodyPattern" , 
+            name : "Body pattern",
+            preview : selectedBody ? (
+                <img src={selectedBody.src} alt="" className="h-10 w-10 rounded-lg object-cover"/>
+            ) : <span className="text-xs">Default</span>,
+        },
+        {
+            id : "flapPattern" , 
+            name : "Flap pattern",
+            preview : selectedFlap ? (
+                <img src={selectedFlap.src} alt="" className="h-10 w-10 rounded-lg object-cover"/>
+            ) : <span className="text-xs">Default</span>,
+        },
+        {
+            id : "bodyColor" , 
+            name : "Body color",
+            preview : <span className="h-10 w-10 rounded-lg border border-white/20 "  style ={{ backgroundColor : theme.paper }} />
+        },
+        {
+            id : "flapColor" , 
+            name : "Flap color",
+            preview : <span className="h-10 w-10 rounded-lg border border-white/20 "  style ={{ backgroundColor : theme.flapPaper ?? theme.paper }} />
+        },
+    ];
+
+    function renderChoice() {
+        if(activeTool === "flap") {
+            return (
+                <div className="grid grid-cols-2 gap-3">
+                    {FLAP_SHAPES.map((shape) => (
+                        <Optionbutton 
+                            key={shape.id}
+                            name={shape.name}
+                            selected = {(draft.design.flapShape ?? theme.flap) === shape.id}
+                            onClick={() => setDesign({ flapShape : shape.id })}
+                        > 
+                            <span className="flex h-20 items-center justify-center rounded-full  bg-white/5 hover:bg-white/15">
+                                {shape.name}
                             </span>
-
-                            <span className="mt-0.5 block text-sm text-white">{theme.name}</span>
-                        </button>
+                        </Optionbutton>
                     ))}
                 </div>
-            </section>
+            );
+        }
+        if(activeTool === "bodyPattern" || activeTool === "flapPattern") {
+            const isBody = activeTool === "bodyPattern";
+            const patterns = isBody ? BODY_PATTERNS : FLAP_PATTERNS;
+            const selectedId = isBody ? draft.design.bodyPattern : draft.design.flapPattern;
 
-            <section className="space-y-2">
-                <h2 className="font-medium text-white">Accent color</h2>
-
-                <div className="grid grid-cols-3 gap-2">
-                    <button
-                        type="button"
-                        className={pick(!draft.design.accent)}
-                        onClick={() => setDesign({ accent : undefined })}
+            return (
+                <div className="grid gird-cols-2 gap-3 ">
+                    <Optionbutton
+                        name="Template Default"
+                        selected={!selectedId}
+                        onClick={() => setDesign(isBody ? { bodyPattern : undefined } : {flapPattern : undefined })}
                     >
-                        Default
-                    </button>
-
-                    {ACCENTS.map((accent) => (
-                        <button
-                            key={accent.id}
-                            type="button"
-                            onClick={() => setDesign({ accent : accent.id })}
-                            className={pick(draft.design.accent === accent.id )}
+                        <span className="flex h-24 items-center justify-center rounded-full border border-white/20 bg-white/5">
+                            Default
+                        </span>
+                    </Optionbutton>
+                    {patterns.map((pattern) => (
+                        <Optionbutton
+                            key={pattern.id}
+                            name={pattern.name}
+                            selected={selectedId === pattern.id}
+                            onClick={() => setDesign(isBody ? { bodyPattern : pattern.id } : { flapPattern : pattern.id })}
                         >
-                            <span className="block h-5 w-full rounded-md" style={{ backgroundColor : accent.hex }} />
-                            <span className="mt-1 block text-sm text-white">{accent.name}</span>
+                            <img src={pattern.src} alt="" className="h-24 w-full rounded-full border border-white/20 object-cover" />
+                        </Optionbutton>
+                    ))}    
+                </div>
+            );
+        }
+
+        const isBody = activeTool === "bodyColor";
+        const selectedColor = isBody ? draft.design.bodyColor : draft.design.flapColor;
+
+        return (
+            <div className="grid grid-cols-3 gap-3">
+                {ENVELOPE_COLORS.map((color) => (
+                    <Optionbutton 
+                        key={color.id}
+                        name={color.name}
+                        selected={selectedColor === color.hex}
+                        onClick={() => setDesign(isBody ? { bodyColor : color.hex } : { flapColor : color.hex })}
+                    >
+                        <span className="mx-auto block h-16 w-16 rounded-full border border-white/20" style={{ backgroundColor : color.hex }} />    
+                    </Optionbutton>
+                ))}
+            </div>
+        );
+    }
+
+    return (
+        <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_300px]">
+            <section className="min-w-0">
+                <h1 className="mb-4 text-xl font-semibold">Envelope</h1>
+
+                <div className="grid grid-cols-[minmax(0,1fr)_76px] gap-3">
+                    <div className="min-w-0 overflow-hidden rounded-2xl bg-neutral-950">
+                        <Envelope3D
+                            key="wizard-envelope-preview"
+                            theme={theme}
+                            letter ={{
+                                guest : "Dear guest",
+                                title : " Your Invitation",
+                                date : "",
+                                location : "",
+                                note : "",
+                                blank : true, 
+                            }}
+                            cardTexts={{
+                                guest : "Dear guest",
+                                title : "Your invitation",
+                                date : "",
+                                location : "",
+                                note : "",
+                                host : "",
+                            }}
+                            fill
+                            showClosure={false}
+                        />
+                    </div>
+
+                    <div className="flex flex-col gap-2">
+                        {Tools.map((tool) => (
+                            <button
+                                key={tool.id}
+                                type="button"
+                                onClick={() => setActiveTool(tool.id)}
+                                className="flex aspect-square flex-col items-center justify-center rounded-xl border border-white/15 bg-white/15 p-1 text-center hover:border-white/50 "
+                                aria-label={tool.name}
+                            >
+                                {tool.preview}
+                                <span className="mt-1 text-[10px] leading-tight">{tool.name}</span>
+                            </button>
+                        ))}
+                    </div>
+                </div>
+
+                <div className="sticky bottom-5 z-10 -mx-4 mt-5 rounded-2xl bg-neutral-900/95 px-4 py-3 backdrop-blur-lg lg:hidden">
+                    <h2 className="mb-2 font-medium">Template</h2>
+                    <div className="flex snap-x gap-3 overflow-x-auto pb-2">
+                        {ENVELOPE_THEMES.map((template) => (
+                            <button
+                                key={template.id}
+                                type="button"
+                                onClick={() => setDesign({
+                                    theme : template.id,
+                                    bodyColor : undefined,
+                                    bodyPattern : undefined,
+                                    flapColor : undefined,
+                                    flapPattern : undefined,
+                                    flapShape : undefined,
+                                })}
+                                className={`w-24 shrink-0 snap-start rounded-xl border p-2 ${
+                                    draft.design.theme === template.id ? "border-white" : "border-white/20"
+                                }`}
+                            >
+                                <span className="mb-2 block aspect-square rounded-lg" style={{ background : template.paperPattern.src  ? `url(${template.paperPattern.src}) center/cover, ${template.paper}` : template.paper  }} />
+                                <span className="block truncate text-xs">{template.name}</span>
+                            </button>
+                        ))}
+                    </div>
+                </div>
+            </section>
+
+            <aside className="hidden self-end rounded-2xl bg-neutral-900/90 p-3 lg:sticky lg:bottom-24 lg:block">
+                <h2 className="mb-3 font-medium">Choose a template</h2>
+                <div className="grid grid-cols-3 gap-2">
+                    {ENVELOPE_THEMES.map((template) => (
+                        <button
+                            key={template.id}
+                            type="button"
+                            title={template.name}
+                            onClick={() => setDesign({
+                                theme: template.id,
+                                bodyColor: undefined,
+                                bodyPattern: undefined,
+                                flapColor: undefined,
+                                flapPattern: undefined,
+                                flapShape: undefined,
+                            })}
+                            className={`aspect-square rounded-xl border ${
+                                draft.design.theme === template.id ? "border-white" : "border-white/20"
+                            }`}
+                            style={{ backgroundColor : template.paper }}
+                        >
+                            <span className="sr-only">{template.name}</span>
                         </button>
                     ))}
                 </div>
-            </section>
-        </div>
+            </aside>
+
+            <Sheet
+                open={activeTool !== null}
+                title={activeTool ? toolLabels[activeTool] : "Envelope options"}
+                onClose={() => setActiveTool(null)}
+            >
+                {renderChoice()}
+            </Sheet>
+        </div> 
     );
 }
