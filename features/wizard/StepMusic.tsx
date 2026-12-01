@@ -3,6 +3,7 @@
 import MusicPicker from "../music/MusicPicker";
 import type {  Draft } from "./types";
 
+
 export default function StepMusic({
     draft,
     update,
@@ -14,7 +15,7 @@ export default function StepMusic({
         <MusicPicker
             value={draft.design.music}
             onChange={(music) => update({
-                design : { ...draft.design, music }
+                design : { ...draft.design, music,},
             })}
         />
     );
