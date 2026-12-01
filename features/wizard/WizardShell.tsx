@@ -41,7 +41,7 @@ export default function WizardShell({
 }) {
     return(
         <main className="min-h-screen bg-neutral-900 p-4 text-white">
-            <div className={`mx-auto w-full ${wide ? "max-6xl" : "max-w-md"}`}>
+            <div className={`mx-auto w-full ${wide ? "max-w-6xl" : "max-w-md"}`}>
                 <header className="mx-auto max-w-md py-6 space-y-3">
                     <p className="text-sm text-white/60">
                         Step {index + 1} of {steps.length} · {steps[index].label}

@@ -19,6 +19,11 @@ export type ClosureDesign =
 export type Design = {
     v : 1;
     theme : string;
+    flapShape?:"pointed" | "curved" | "scallop" | "rounded";
+    flapColor?: string;
+    flapPattern?: string;
+    bodyColor?: string;
+    bodyPattern ?: string;
     motif?: string;
     accent?: string;
     seal?: string;
