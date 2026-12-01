@@ -255,25 +255,112 @@ export default function StepClosure({
   }
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_380px]">
-      <section className="min-w-0">
-        <h1 className="mb-4 text-xl font-semibold">Choose your closure</h1>
+    <div className="grid gap-6 lg:grid-cols-[minmax(0,1.5fr)_340px] lg:items-start">
+        <section className="min-w-0 lg:sticky lg:top-6 lg:self-start">
+            <h1 className="mb-4 text-xl font-semibold">Choose your closure</h1>
 
-        <div className="grid grid-cols-1 items-center gap-3 lg:grid-cols-[minmax(0,1fr)_64px]">
-          <div className="relative aspect-[1.15] min-h-[320px] min-w-0 overflow-hidden rounded-2xl bg-neutral-950 sm:min-h-[420px] lg:aspect-[1.3] lg:min-h-[560px]">
-            <Envelope3D
-              theme={theme}
-              letter={previewLetter}
-              cardTexts={previewCardTexts}
-              waxSeal={waxSeal}
-              tapeColor={tapeColor}
-              fill
-            />
-          </div>
+            <div className="grid grid-cols-1 items-center gap-3 lg:grid-cols-[minmax(0,1fr)_64px]">
+                <div className="relative aspect-[1.15] min-h-[320px] min-w-0 overflow-hidden rounded-2xl bg-neutral-950 sm:min-h-[420px] lg:aspect-[1.3] lg:min-h-[560px]">
+                    <Envelope3D
+                        theme={theme}
+                        letter={previewLetter}
+                        cardTexts={previewCardTexts}
+                        waxSeal={waxSeal}
+                        tapeColor={tapeColor}
+                        fill
+                    />
+                </div>
+            </div>
+       </section>
+        
 
-        </div>
+  
+        <section className="mt-5 rounded-2xl bg-neutral-950/70 p-4 lg:hidden">
+            {/* Closure type tabs */}
+            <div
+                className="mb-4 grid grid-cols-2 rounded-xl bg-white/5 p-1"
+                role="tablist"
+                aria-label="Closure type"
+            >
+                <button
+                    type="button"
+                    role="tab"
+                    aria-selected={closure.kind === "wax"}
+                    onClick={() =>
+                        setClosure(
+                        closure.kind === "wax"
+                            ? closure
+                            : {
+                                kind: "wax",
+                                shape: "classic",
+                                color: WAX_SEALS.classic.colors[0].id,
+                                emblem: WAX_SEALS.classic.emblems[0],
+                            },
+                        )
+                    }
+                    className={`rounded-lg px-4 py-2.5 text-sm font-medium ${
+                        closure.kind === "wax"
+                        ? "bg-white text-neutral-900"
+                        : "text-white/70"
+                    }`}
+                >
+                    Wax seal
+                </button>
 
-        {/* Prominent closure type choices */}
+                <button
+                    type="button"
+                    role="tab"
+                    aria-selected={closure.kind === "tape"}
+                    onClick={() =>
+                        setClosure(
+                        closure.kind === "tape"
+                            ? closure
+                            : { kind: "tape", color: TAPE_COLORS[0].id },
+                        )
+                    }
+                    className={`rounded-lg px-4 py-2.5 text-sm font-medium ${
+                        closure.kind === "tape"
+                        ? "bg-white text-neutral-900"
+                        : "text-white/70"
+                    }`}
+                >
+                    Tape
+                </button>
+            </div>
+
+            {closure.kind === "wax" ? (
+                <>
+                {/* Wax-specific category tabs */}
+                <div className="mb-4 flex gap-2 overflow-x-auto">
+                    {(["shape", "emblem", "color"] as const).map((tab) => (
+                    <button
+                        key={tab}
+                        type="button"
+                        aria-pressed={mobileTab === tab}
+                        onClick={() => setMobileTab(tab)}
+                        className={`shrink-0 rounded-full px-4 py-2 text-sm capitalize ${
+                        mobileTab === tab
+                            ? "bg-white text-neutral-900"
+                            : "bg-white/10"
+                        }`}
+                    >
+                        {tab}
+                    </button>
+                    ))}
+                </div>
+                {renderMobileOptions()}
+                </>
+            ) : (
+                <>
+                <h2 className="mb-3 text-sm font-medium">Tape color</h2>
+                {renderMobileOptions()}
+                </>
+            )}
+            </section>
+
+
+      <aside className="hidden space-y-6 lg:block">
+
         <div className="mt-4 grid grid-cols-2 gap-3">
           <button
             type="button"
@@ -310,30 +397,6 @@ export default function StepClosure({
             Tape
           </button>
         </div>
-
-        {/* Mobile CapCut-style tabs and horizontal option rail */}
-        <section className="mt-5 rounded-2xl bg-neutral-950/70 p-4 lg:hidden">
-          <div className="mb-4 flex gap-2 overflow-x-auto">
-            {(["shape", "emblem", "color"] as const).map((tab) => (
-              <button
-                key={tab}
-                type="button"
-                aria-pressed={mobileTab === tab}
-                onClick={() => setMobileTab(tab)}
-                className={`shrink-0 rounded-full px-4 py-2 text-sm capitalize ${
-                  mobileTab === tab ? "bg-white text-neutral-900" : "bg-white/10"
-                }`}
-              >
-                {tab}
-              </button>
-            ))}
-          </div>
-          {renderMobileOptions()}
-        </section>
-      </section>
-
-      {/* Desktop shows every seal shape and its emblems directly. */}
-      <aside className="hidden space-y-6 lg:block">
         {closure.kind === "wax" ? (
           <>
             {SHAPES.map((item) => (
