@@ -61,7 +61,7 @@ export default function WizardShell({
 
                 {/* {hint && <p className="text-sm text-amber-300">{hint}</p>} */}
 
-                <footer className="sticky bottom-3 z-20 mx-auto mt-6 rounded-2xl  bg-neutral-900/95 px-4 py-3 backdrop-blur shadow-lg">
+                <footer className="sticky bottom-3 z-20 mx-auto mt-6 w-full rounded-2xl bg-neutral-900/95 px-4 py-3 shadow-lg backdrop-blur">
                     <div className={`mx-auto space-y-2 ${wide ? "max-w-xl" : "max-w-md"}`}>
                         {hint && <p className="text-sm text-amber-300">{hint}</p>}
                         <div className="flex gap-3">

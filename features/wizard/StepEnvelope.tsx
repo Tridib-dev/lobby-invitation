@@ -41,31 +41,30 @@ const toolLabels: Record<Tool, string> = {
 
 
 function Optionbutton({
-    selected,
-    name,
-    children,
-    onClick,
-} : {
-    selected : boolean;
-    name : string;
-    children : React.ReactNode;
-    onClick: () => void;
+  selected,
+  name,
+  children,
+  onClick,
+}: {
+  selected: boolean;
+  name: string;
+  children: React.ReactNode;
+  onClick: () => void;
 }) {
-    return (
-        <button
-            type="button"
-            aria-label={name}
-            aria-pressed={selected}
-            onClick={onClick}
-            className={`rounded-xl border p-2 text-left ${selected
-                ? "border-white bg-white/10"
-                : "border-white/15 hover:border-white/40"
-            }`}
-        >
-            {children}
-            <span className="mt-2 block text-xs text-white">{name}</span>
-        </button>
-    ); 
+  return (
+    <button
+      type="button"
+      aria-label={name}
+      aria-pressed={selected}
+      onClick={onClick}
+      className={`rounded-xl p-3 text-center transition ${
+        selected ? "bg-white/10" : "bg-white/5 hover:bg-white/10"
+      }`}
+    >
+      {children}
+      <span className="mt-2 block text-center text-xs text-white">{name}</span>
+    </button>
+  );
 }
 
 
@@ -129,7 +128,7 @@ export default function StepEnvelope({
     function renderChoice() {
         if(activeTool === "flap") {
             return (
-                <div className="grid grid-cols-2 gap-3">
+                <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
                     {FLAP_SHAPES.map((shape) => (
                         <Optionbutton 
                             key={shape.id}
@@ -137,7 +136,7 @@ export default function StepEnvelope({
                             selected = {(draft.design.flapShape ?? theme.flap) === shape.id}
                             onClick={() => setDesign({ flapShape : shape.id })}
                         > 
-                            <span className="flex h-20 items-center justify-center rounded-full  bg-white/5 hover:bg-white/15">
+                            <span className="flex aspect-square flex-col items-center justify-center rounded-xl bg-white/5 p-1 text-center hover:bg-white/10">
                                 {shape.name}
                             </span>
                         </Optionbutton>
@@ -157,7 +156,7 @@ export default function StepEnvelope({
                         selected={!selectedId}
                         onClick={() => setDesign(isBody ? { bodyPattern : undefined } : {flapPattern : undefined })}
                     >
-                        <span className="flex h-24 items-center justify-center rounded-full border border-white/20 bg-white/5">
+                        <span className="flex aspect-square flex-col items-center justify-center rounded-xl bg-white/5 p-1 text-center hover:bg-white/10">
                             Default
                         </span>
                     </Optionbutton>
@@ -168,7 +167,7 @@ export default function StepEnvelope({
                             selected={selectedId === pattern.id}
                             onClick={() => setDesign(isBody ? { bodyPattern : pattern.id } : { flapPattern : pattern.id })}
                         >
-                            <img src={pattern.src} alt="" className="h-24 w-full rounded-full border border-white/20 object-cover" />
+                            <img src={pattern.src} alt="" className="h-24 w-full rounded-full object-cover" />
                         </Optionbutton>
                     ))}    
                 </div>
@@ -187,7 +186,7 @@ export default function StepEnvelope({
                         selected={selectedColor === color.hex}
                         onClick={() => setDesign(isBody ? { bodyColor : color.hex } : { flapColor : color.hex })}
                     >
-                        <span className="mx-auto block h-16 w-16 rounded-full border border-white/20" style={{ backgroundColor : color.hex }} />    
+                        <span className="flex aspect-square flex-col items-center justify-center rounded-xl bg-white/5 p-1 text-center hover:bg-white/10" style={{ backgroundColor : color.hex }} />    
                     </Optionbutton>
                 ))}
             </div>
@@ -241,7 +240,7 @@ export default function StepEnvelope({
                     </div>
                 </div>
 
-                <div className="sticky bottom-5 z-10 -mx-4 mt-5 rounded-2xl bg-neutral-900/95 px-4 py-3 backdrop-blur-lg lg:hidden">
+                <div className="mt-5 lg:hidden">
                     <h2 className="mb-2 font-medium">Template</h2>
                     <div className="flex snap-x gap-3 overflow-x-auto pb-2">
                         {ENVELOPE_THEMES.map((template) => (
@@ -268,7 +267,7 @@ export default function StepEnvelope({
                 </div>
             </section>
 
-            <aside className="hidden self-end rounded-2xl bg-neutral-900/90 p-3 lg:sticky lg:bottom-24 lg:block">
+            <aside className="hidden self-start lg:sticky lg:top-6 lg:block">
                 <h2 className="mb-3 font-medium">Choose a template</h2>
                 <div className="grid grid-cols-3 gap-2">
                     {ENVELOPE_THEMES.map((template) => (
