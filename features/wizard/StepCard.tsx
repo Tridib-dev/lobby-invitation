@@ -36,7 +36,7 @@ export default function StepCard({
     }
 
     return (
-        <div className="grid min-h-[calc(100dvh-16rem)] grid-cols-1 gap-4 lg:min-h-0 lg:grid-cols-[minmax(0,1.5fr)_380px] lg:items-start lg:gap-6">
+        <div className="grid grid-cols-1 gap-4 lg:min-h-0 lg:grid-cols-[minmax(0,1.5fr)_380px] lg:items-start lg:gap-6">
             <section className="flex min-h-0 flex-col lg:sticky lg:top-6 lg:block lg:self-start">
                 <h1 className="mb-4 text-xl font-semibold">Invitation Card</h1>
 
@@ -49,7 +49,7 @@ export default function StepCard({
                 </div>
 
                 {/* /mobile thiingy */}
-                <div className="sticky bottom-24 z-10 mt-auto rounded-xl bg-neutral-900/95 py-3 backdrop-blur lg:static lg:mt-5 lg:bg-transparent lg:py-0 lg:backdrop-blur-none">
+                <div className="relative z-10 mt-4 py-3 lg:hidden">
                     <CardPicker
                         value={draft.design.cardLayout}
                         onChange={selectCard}
@@ -59,7 +59,7 @@ export default function StepCard({
 
 
             {/* Desktop thingyy */}
-            <aside className="hidden max-h-[calc(100dvh-3rem)] overflow-y-auto overscroll-contain pr-2 lg:sticky lg:top-6 lg:block">
+            <aside className="hidden pr-2 lg:block">
                 <h2 className="mb-3 font-medium">Choose a template</h2>
                 <CardPicker 
                     value={draft.design.cardLayout}

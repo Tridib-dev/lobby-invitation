@@ -17,7 +17,13 @@ const Envelope3D = dynamic(
     { 
         ssr : false ,
         loading : () => (
-            <div className="aspect-[1.5] w-full animate-pulse rounded-2xl bg-white/10 " />
+            <div
+                role="status"
+                aria-label="Loading envelope preview"
+                className="preview-skeleton relative aspect-[1.5] w-full overflow-hidden rounded-2xl bg-neutral-950"
+            >
+                <span className="absolute left-[15%] right-[15%] top-[24%] h-[52%] rounded-lg bg-white/5" />
+            </div>
         ),
     },
 );
