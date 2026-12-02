@@ -277,7 +277,6 @@ export default function StepClosure({
                 </div>
             </div>
        </section>
-        
 
   
         <section className="mt-5 rounded-2xl bg-neutral-950/70 p-4 lg:hidden">

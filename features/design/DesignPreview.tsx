@@ -49,7 +49,6 @@ export default function DesignPreview({ draft } : { draft : Draft }) {
             ) : (
                 <CardPanel id={draft.design.cardLayout} texts={texts} showStatus />
             )}
-
             <div className="absolute left-3 top-3 z-20 flex gap-1 rounded-full bg-black/60 p-1 text-xs">
                 <button type="button" onClick={() => steTab("envelope")} className={tabClass(tab === "envelope")}>
                     Envelope

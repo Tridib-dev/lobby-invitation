@@ -7,10 +7,10 @@ import StepAccess from "@/features/wizard/StepAccess";
 import StepDesign from "@/features/wizard/StepDesign";
 import DesignWorkspace from "@/features/design/DesignWorkspace";
 import DesignPreview from "@/features/design/DesignPreview";
-import { inputclass } from "@/features/wizard/WizardShell";
 import { EMPTY_DRAFT, managePassword, validateStep, type Draft } from "@/features/wizard/types";
 import { removeMine } from "@/src/lib/myProjects";
 import type { Design } from "@/src/lib/projectsClient";
+import PasswordField from "@/components/PasswordField";
 
 type Details = {
   id: string;
@@ -211,13 +211,11 @@ export default function ControlCenter({ id }: { id: string }) {
       <form onSubmit={unlock} className="space-y-4 rounded-2xl bg-white/5 p-6">
         <h1 className="text-xl font-semibold">Control center</h1>
         <p className="text-sm text-white/70">Enter the control-center password to manage this project.</p>
-        <input
-          type="password"
-          value={gatePw}
-          onChange={(e) => setGatePw(e.target.value)}
-          autoFocus
-          className={inputclass}
-          placeholder="Password"
+        <PasswordField
+            value={gatePw}
+            onChange={setGatePw}
+            placeholder="Password"
+            autoComplete="current-password"
         />
         {gateErr && <p className="text-sm text-red-300">{gateErr}</p>}
         <button

@@ -1,7 +1,7 @@
 "use client";
 
 
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import dynamic from "next/dynamic";
 import type { Design } from "@/src/lib/projectsClient";
 import { accentHex, buildTheme } from "@/src/envelopes/design";
@@ -33,8 +33,6 @@ type Shown = {
 export default function InviteExperience({ invite , fill } : { invite : Shown ; fill?: boolean}) {
     const { title , location , message , hostName , startsAt , design } = invite;
 
-    
-
     const theme = useMemo(() => buildTheme(design) , [design]);
     const accent = accentHex(design?.accent);
     const cardId = design?.cardLayout;
@@ -45,7 +43,7 @@ export default function InviteExperience({ invite , fill } : { invite : Shown ; 
 
     const music= design?.music;
     const sound = useAudioLoop(music?.trackId , music?.start , music?.end);
-
+    
     const letter = useMemo(
         () => ({
             guest : "Dear Guest",
@@ -71,6 +69,10 @@ export default function InviteExperience({ invite , fill } : { invite : Shown ; 
     )
 
     const closure = design?.closure;
+
+    const [opening , setOpening] = useState(false);
+    const instruction = closure?.kind === "tape" ? "Tap the tape to open your invitation" : "Tap the seal to open your invitation";
+
     const waxSeal = closure?.kind === "wax" ? { 
         kind : "wax" as const,
         shape : closure.shape,
@@ -88,10 +90,20 @@ export default function InviteExperience({ invite , fill } : { invite : Shown ; 
                 cardTexts={texts}
                 accent={accent}
                 fill={fill}
-                onOpenStart={() => sound.play()}
+                onOpenStart={() => {
+                    setOpening(true);
+                    sound.play();
+                }}
                 waxSeal = {waxSeal}
                 tapeColor={tapeColor}
-            />     
+            />  
+               
+            {!opening && (
+                <p className="pointer-events-none absolute inset-x-0 bottom-6 z-20 px-4 text-center text-sm text-white/80 drop-shadow-[0_1px_3px_rgba(0,0,0,1)]">
+                    {instruction}
+                </p>
+            )}
+
             {sound.playing && music && (
                 <NowPlaying music={music} muted={sound.muted} appleUrl={sound.appleUrl} onToggleMute={sound.toggleMute} getProgress={sound.getProgress} />
             )}       

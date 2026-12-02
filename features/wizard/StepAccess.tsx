@@ -5,7 +5,7 @@ import { Field , inputclass } from "./WizardShell";
 import type { Draft } from "./types";
 import { Eye, EyeOff, Globe2, LockKeyhole, ShieldCheck , UsersRound } from "lucide-react";
 import type { LucideIcon  } from "lucide-react";
-
+import PasswordField from "@/components/PasswordField";
 
 
 
@@ -32,44 +32,6 @@ function Choice({ selected , disabled , title , desc , icon : Icon , onClick  } 
             <span className="font-medium text-white">{title}</span>
             <span className="text-sm text-white/60">{desc}</span>
         </button>
-    );
-}
-
-
-function PasswordInput({
-    value,
-    onChange,
-} : {
-    value : string,
-    onChange : (value : string) => void,
-}) {
-    const [ visible , setVisible ] = useState(false);
-
-    return (
-        <div className="relative">
-            <input 
-                type={visible ? "text" : "password"}
-                className={`${inputclass} pr-12`}
-                value={value}
-                maxLength={72}
-                onChange={(event) => onChange(event.target.value)}
-                autoComplete="new-password" 
-            />
-            <button 
-                type="button"
-                onClick={() => setVisible((current) => !current)}
-                aria-label={visible ? "Hide password" : "Show password"}
-                aria-pressed={visible}
-                className="absolute right-2 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-lg text-white/65 hover:bg-white/10 hover:text-white"
-            >
-                {visible ? (
-                        <EyeOff aria-hidden="true" className="h-5 w-5" />
-                    ) : (
-                        <Eye aria-hidden="true" className="h-5 w-5" />
-                    )
-                }
-            </button>
-        </div>
     );
 }
 
@@ -157,7 +119,11 @@ export default function StepAccess({ draft , update } : {draft : Draft ; update 
                     label={oneField ? "Password (invitation and control center)" : "Invitation password"}
                     hint="4 to 72 characters. We cant recover it for you"
                 >
-                    <PasswordInput value={draft.password} onChange={( password ) => update({ password })} /> 
+                    <PasswordField
+                        value={draft.password}
+                        onChange={(password) => update({ password })}
+                        autoComplete="new-password"
+                    /> 
                 </Field>
             )}
 
@@ -166,7 +132,11 @@ export default function StepAccess({ draft , update } : {draft : Draft ; update 
                     label="control-center password"
                     hint="4 to 72 characters. We cant recover it for you."
                 >
-                    <PasswordInput value={draft.managePassword} onChange={( managePassword ) => update({ managePassword })} /> 
+                    <PasswordField
+                        value={draft.managePassword}
+                        onChange={(managePassword) => update({ managePassword })}
+                        autoComplete="new-password"
+                    />
                 </Field>
             )}
         </div>
