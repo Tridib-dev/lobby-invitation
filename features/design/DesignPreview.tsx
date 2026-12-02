@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo , useState } from "react";
+import { useMemo  } from "react";
 import InviteExperience from "@/components/InviteExperience";
 import type { Draft } from "../wizard/types";
 import CardPanel from "../card/CardPanel";
@@ -9,8 +9,13 @@ import { formatWhen } from "@/src/cards/format";
 
 const SAMPLE_DATE = "2026-12-05T13:00:00.000Z";
 
-export default function DesignPreview({ draft } : { draft : Draft }) {
-    const[ tab , steTab ] = useState<"envelope" | "card">("envelope")
+export default function DesignPreview({
+  draft,
+  view = "envelope",
+}: {
+  draft: Draft;
+  view?: "envelope" | "closure" | "card";
+}) {
     const startsAt = useMemo(() => {
         const t = Date.parse(draft.startsAtLocal);
         return Number.isNaN(t) ? SAMPLE_DATE : new Date(t).toISOString();
@@ -44,19 +49,15 @@ export default function DesignPreview({ draft } : { draft : Draft }) {
 
     return (
         <div style={{ position : "relative" , width : "100%" , height : "100%" }}>
-            {tab === "envelope" ? (
-                <InviteExperience invite={project} fill />    
-            ) : (
+            {view === "card" ? (
                 <CardPanel id={draft.design.cardLayout} texts={texts} showStatus />
+            ) : (
+                <InviteExperience
+                    invite={project}
+                    fill
+                    showClosure={view === "closure"}
+                />
             )}
-            <div className="absolute left-3 top-3 z-20 flex gap-1 rounded-full bg-black/60 p-1 text-xs">
-                <button type="button" onClick={() => steTab("envelope")} className={tabClass(tab === "envelope")}>
-                    Envelope
-                </button>
-                <button type="button" onClick={() => steTab("card")} className={tabClass(tab === "card")} >
-                    Card
-                </button>
-            </div>
         </div>
     );
 }

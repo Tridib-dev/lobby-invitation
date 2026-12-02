@@ -1,19 +1,41 @@
 import type { ReactNode } from "react";
 
-
 export default function DesignWorkSpace({
-    preview,
-    children,
-} : {
-    preview : ReactNode;
-    children : ReactNode;
+  preview,
+  previewTools,
+  children,
+}: {
+  preview: ReactNode;
+  previewTools?: ReactNode;
+  children: ReactNode;
 }) {
-    return (
-        <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(360px,440px)] lg:gap-8">
-            <div className="sticky top-0 z-10 -mx-4 h-[38vh] min-h-60 bg-neutral-900 px-4 py-2 md:h-[46vh] lg:top-4 lg:mx-0 lg:h-[calc(100vh-2rem)] lg:bg-transparent lg:p-0">
-                <div className="h-full w-full overflow-hidden rounded-2xl bg-black/30">{preview}</div>
+  return (
+    <div className="grid min-h-0 flex-1 grid-rows-[minmax(260px,36dvh)_minmax(0,1fr)] gap-3 lg:grid-cols-[minmax(0,1.15fr)_minmax(360px,0.85fr)] lg:grid-rows-1 lg:gap-6">
+      {/* Fixed preview area: top on mobile, left on desktop */}
+      <div className="min-h-0 min-w-0">
+        <div
+            className={
+                previewTools
+                    ? "grid h-full min-h-0 grid-cols-[minmax(0,1fr)_56px] gap-1 lg:grid-cols-[minmax(0,1fr)_88px] lg:gap-2"
+                    : "h-full min-h-0"
+            }
+            >
+            <div className="min-h-0 min-w-0 overflow-hidden rounded-2xl bg-black/30">
+                {preview}
             </div>
-            <div className="min-w-0 space-y-6 pb-8">{children}</div>
+
+            {previewTools && (
+                <div className="h-full min-h-0 min-w-0">
+                {previewTools}
+                </div>
+            )}
         </div>
-    );
+      </div>
+
+      {/* Only this editor panel scrolls */}
+      <div className="flex h-full min-h-0 min-w-0 flex-col overflow-y-auto overscroll-contain pb-4">
+        {children}
+      </div>
+    </div>
+  );
 }

@@ -30,7 +30,15 @@ type Shown = {
 };
 
 
-export default function InviteExperience({ invite , fill } : { invite : Shown ; fill?: boolean}) {
+export default function InviteExperience({
+  invite,
+  fill,
+  showClosure = true,
+}: {
+  invite: Shown;
+  fill?: boolean;
+  showClosure?: boolean;
+}) {
     const { title , location , message , hostName , startsAt , design } = invite;
 
     const theme = useMemo(() => buildTheme(design) , [design]);
@@ -94,11 +102,11 @@ export default function InviteExperience({ invite , fill } : { invite : Shown ; 
                     setOpening(true);
                     sound.play();
                 }}
-                waxSeal = {waxSeal}
-                tapeColor={tapeColor}
+                waxSeal={showClosure ? waxSeal : undefined}
+                tapeColor={showClosure ? tapeColor : undefined}
             />  
                
-            {!opening && (
+            {showClosure && !opening && (
                 <p className="pointer-events-none absolute inset-x-0 bottom-6 z-20 px-4 text-center text-sm text-white/80 drop-shadow-[0_1px_3px_rgba(0,0,0,1)]">
                     {instruction}
                 </p>

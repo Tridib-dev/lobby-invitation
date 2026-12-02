@@ -214,11 +214,17 @@ function TemplateThumbnail({ theme }: { theme: EnvelopeTheme }) {
 
 
 export default function StepEnvelope({
-    draft,
-    update,
-} : {
-    draft : Draft;
-    update : (patch : Partial<Draft> ) => void;
+  draft,
+  update,
+  controlsOnly,
+  toolsOnly = false,
+  templatesOnly = false,
+}: {
+  draft: Draft;
+  update: (patch: Partial<Draft>) => void;
+  controlsOnly?: boolean;
+  toolsOnly?: boolean;
+  templatesOnly?: boolean;
 }) {
     const [ activeTool , setActiveTool ] = useState<Tool | null>(null);
      
@@ -245,25 +251,25 @@ export default function StepEnvelope({
             id : "bodyPattern" , 
             name : "Body pattern",
             preview : selectedBody ? (
-                <img src={selectedBody.src} alt="" className="h-10 w-10 rounded-lg object-cover"/>
+                <img src={selectedBody.src} alt="" className="h-7 w-7 rounded-lg object-cover"/>
             ) : <span className="text-xs">Default</span>,
         },
         {
             id : "flapPattern" , 
             name : "Flap pattern",
             preview : selectedFlap ? (
-                <img src={selectedFlap.src} alt="" className="h-10 w-10 rounded-lg object-cover"/>
+                <img src={selectedFlap.src} alt="" className="h-7 w-7 rounded-lg object-cover"/>
             ) : <span className="text-xs">Default</span>,
         },
         {
             id : "bodyColor" , 
             name : "Body color",
-            preview : <span className="h-10 w-10 rounded-lg border border-white/20 "  style ={{ backgroundColor : theme.paper }} />
+            preview : <span className="h-7 w-7 rounded-lg border border-white/20 "  style ={{ backgroundColor : theme.paper }} />
         },
         {
             id : "flapColor" , 
             name : "Flap color",
-            preview : <span className="h-10 w-10 rounded-lg border border-white/20 "  style ={{ backgroundColor : theme.flapPaper ?? theme.paper }} />
+            preview : <span className="h-7 w-7 rounded-lg border border-white/20 "  style ={{ backgroundColor : theme.flapPaper ?? theme.paper }} />
         },
     ];
 
@@ -333,13 +339,120 @@ export default function StepEnvelope({
         );
     }
 
+    if (toolsOnly) {
+        return (
+            <>
+            <div className="flex h-full min-h-0 flex-col items-center gap-1 overflow-y-auto lg:gap-2">
+                {Tools.map((tool) => (
+                <button
+                    key={tool.id}
+                    type="button"
+                    onClick={() => setActiveTool(tool.id)}
+                    aria-label={tool.name}
+                    className="flex aspect-square w-12 shrink-0 flex-col items-center justify-center overflow-hidden rounded-lg bg-white/10 px-0.5 text-center hover:bg-white/20 lg:w-20"
+                >
+                    <span className="[&_img]:h-6 [&_img]:w-6">
+                    {tool.preview}
+                    </span>
+                    <span className="text-[9px] leading-tight lg:text-[10px]">{tool.name}</span>
+                </button>
+                ))}
+            </div>
+
+            <Sheet
+                open={activeTool !== null}
+                title={activeTool ? toolLabels[activeTool] : "Envelope options"}
+                onClose={() => setActiveTool(null)}
+            >
+                {renderChoice()}
+            </Sheet>
+            </>
+        );
+    }
+
+    if (templatesOnly) {
+        return (
+            <section className="space-y-3">
+            <h2 className="font-medium">Choose a template</h2>
+
+            <div className="flex snap-x gap-3 overflow-x-auto pb-2 lg:hidden">
+                {ENVELOPE_THEMES.map((template) => (
+                <button
+                    key={template.id}
+                    type="button"
+                    aria-pressed={draft.design.theme === template.id}
+                    onClick={() =>
+                    setDesign({
+                        theme: template.id,
+                        bodyColor: undefined,
+                        bodyPattern: undefined,
+                        flapColor: undefined,
+                        flapPattern: undefined,
+                        flapShape: undefined,
+                    })
+                    }
+                    className={`w-24 shrink-0 snap-start rounded-xl p-2 ${
+                    draft.design.theme === template.id
+                        ? "bg-white/10"
+                        : "bg-white/5 hover:bg-white/10"
+                    }`}
+                >
+                    <TemplateThumbnail theme={buildTheme({ v: 1, theme: template.id })} />
+                    <span className="mt-2 block truncate text-center text-xs">
+                    {template.name}
+                    </span>
+                </button>
+                ))}
+            </div>
+
+            <div className="hidden grid-cols-2 gap-3 lg:grid xl:grid-cols-3">
+                {ENVELOPE_THEMES.map((template) => (
+                <button
+                    key={template.id}
+                    type="button"
+                    aria-pressed={draft.design.theme === template.id}
+                    onClick={() =>
+                    setDesign({
+                        theme: template.id,
+                        bodyColor: undefined,
+                        bodyPattern: undefined,
+                        flapColor: undefined,
+                        flapPattern: undefined,
+                        flapShape: undefined,
+                    })
+                    }
+                    className={`rounded-xl p-2 ${
+                    draft.design.theme === template.id
+                        ? "bg-white/10"
+                        : "bg-white/5 hover:bg-white/10"
+                    }`}
+                >
+                    <TemplateThumbnail theme={buildTheme({ v: 1, theme: template.id })} />
+                    <span className="mt-2 block truncate text-center text-xs">
+                    {template.name}
+                    </span>
+                </button>
+                ))}
+            </div>
+            </section>
+        );
+    }
+
     return (
-        <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_300px]">
+        <div
+            className={`grid gap-5 ${
+                controlsOnly
+                ? "grid-cols-1"
+                : "lg:grid-cols-[minmax(0,1fr)_300px]"
+            }`}
+        >
             <section className="min-w-0">
                 <h1 className="mb-4 text-xl font-semibold">Envelope</h1>
 
-                <div className="grid grid-cols-[minmax(0,1fr)_76px] gap-3">
-                    <div className="min-w-0 overflow-hidden rounded-2xl bg-neutral-950">
+                <div className={controlsOnly ? "flex flex-col gap-4" : "grid grid-cols-[minmax(0,1fr)_76px] gap-3"}>
+                    {!controlsOnly && (
+                        <div className="min-w-0 overflow-hidden rounded-2xl bg-neutral-950">
+
                         <Envelope3D
                             key="wizard-envelope-preview"
                             theme={theme}
@@ -363,8 +476,10 @@ export default function StepEnvelope({
                             showClosure={false}
                         />
                     </div>
+                    )}
+                    
 
-                    <div className="flex flex-col gap-2">
+                    <div className={controlsOnly ? "flex gap-2 overflow-x-auto" : "flex flex-col gap-2"}>
                         {Tools.map((tool) => (
                             <button
                                 key={tool.id}
@@ -409,38 +524,40 @@ export default function StepEnvelope({
                 </div>
             </section>
 
+            
             <aside className="hidden self-start lg:sticky lg:top-6 lg:block">
-                <h2 className="mb-3 font-medium">Choose a template</h2>
-                <div className="grid grid-cols-3 gap-2">
-                    {ENVELOPE_THEMES.map((template) => (
-                        <button
-                            key={template.id}
-                            type="button"
-                            title={template.name}
-                            onClick={() => setDesign({
-                                theme: template.id,
-                                bodyColor: undefined,
-                                bodyPattern: undefined,
-                                flapColor: undefined,
-                                flapPattern: undefined,
-                                flapShape: undefined,
-                            })}
-                            className={`aspect-square rounded-xl border ${
-                                draft.design.theme === template.id ? "border-white" : "border-white/20"
-                            }`}
-                        >
-                            <div className="p-1">
-                                <TemplateThumbnail
-                                    theme={buildTheme({ v: 1, theme: template.id })}
-                                />
-                                <span className="mt-2 block truncate text-center text-xs">
-                                    {template.name}
-                                </span>
-                            </div>
-                        </button>
-                    ))}
+                    <h2 className="mb-3 font-medium">Choose a template</h2>
+                    <div className="grid grid-cols-3 gap-2">
+                        {ENVELOPE_THEMES.map((template) => (
+                            <button
+                                key={template.id}
+                                type="button"
+                                title={template.name}
+                                onClick={() => setDesign({
+                                    theme: template.id,
+                                    bodyColor: undefined,
+                                    bodyPattern: undefined,
+                                    flapColor: undefined,
+                                    flapPattern: undefined,
+                                    flapShape: undefined,
+                                })}
+                                className={`aspect-square rounded-xl border ${
+                                    draft.design.theme === template.id ? "border-white" : "border-white/20"
+                                }`}
+                            >
+                                <div className="p-1">
+                                    <TemplateThumbnail
+                                        theme={buildTheme({ v: 1, theme: template.id })}
+                                    />
+                                    <span className="mt-2 block truncate text-center text-xs">
+                                        {template.name}
+                                    </span>
+                                </div>
+                            </button>
+                        ))}
                 </div>
-            </aside>
+            </aside>  
+            
 
             <Sheet
                 open={activeTool !== null}
