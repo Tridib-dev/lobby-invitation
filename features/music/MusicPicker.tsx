@@ -3,6 +3,8 @@
 import { useEffect, useRef, useState } from "react";
 import { MIN_LOOP, PREVIEW_SECONDS, type MusicPack } from "@/src/lib/music";
 import { useAudioLoop } from "./useLoopAudio";
+import { Check, Minus, Pause, Play, Search, X } from "lucide-react";
+
 
 type Result = {
   trackId: number;
@@ -24,6 +26,8 @@ export default function MusicPicker({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const previewRef = useRef<HTMLAudioElement | null>(null);
+  const searchInputRef = useRef<HTMLInputElement | null>(null);
+  const selectedTrackRef = useRef<HTMLElement | null>(null);
 
   const selectedAudio = useAudioLoop(
     value?.trackId,
@@ -37,8 +41,6 @@ export default function MusicPicker({
     const term = query.trim();
 
     if (term.length < 2) {
-      setResults([]);
-      setBusy(false);
       return;
     }
 
@@ -61,7 +63,7 @@ export default function MusicPicker({
           setError("Could not search right now. Try again.");
         }
       } finally {
-        setBusy(false);
+        if(!controller.signal.aborted) setBusy(false);
       }
     }, 350);
 
@@ -70,6 +72,17 @@ export default function MusicPicker({
       controller.abort();
     };
   }, [query]);
+
+  useEffect(() => {
+    if(!value?.trackId) return;
+
+    requestAnimationFrame(() => {
+      selectedTrackRef.current?.scrollIntoView({
+        behavior : "smooth",
+        block : "start",
+      });
+    });
+  },[value?.trackId])
 
   useEffect(() => {
     return () => {
@@ -136,6 +149,25 @@ export default function MusicPicker({
 
   return (
     <div className="space-y-5">
+      <style>
+        {`
+          @keyframes picker-eq {
+            0%, 100% { transform: scaleY(0.25); }
+            50% { transform: scaleY(1); }
+          }
+          .picker-eq-bar {
+            animation: picker-eq 900ms ease-in-out infinite;
+            transform-origin: bottom;
+          }
+          .picker-eq-bar:nth-child(2) { animation-delay: -300ms; }
+          .picker-eq-bar:nth-child(3) { animation-delay: -600ms; }
+          .picker-eq-bar:nth-child(4) { animation-delay: -150ms; }
+          @media (prefers-reduced-motion: reduce) {
+            .picker-eq-bar { animation: none; }
+          }
+        `}
+      </style>
+
       <header>
         <h1 className="text-xl font-semibold text-white">Choose a song</h1>
         <p className="mt-1 text-sm text-white/60">
@@ -144,7 +176,10 @@ export default function MusicPicker({
       </header>
 
       {value && (
-        <section className="flex items-center gap-3 rounded-2xl bg-emerald-950/50 p-3">
+        <section
+          ref={selectedTrackRef}
+          className="scroll-mt-4 flex items-center gap-3 rounded-2xl bg-emerald-950/50 p-3"
+        >
           <img src={value.artwork} alt="" className="h-14 w-14 rounded-xl object-cover"/>
           <div className="min-w-0 flex-1">
             <p className="truncate font-medium text-white">{value.name}</p>
@@ -160,7 +195,7 @@ export default function MusicPicker({
             aria-label="Remove selected song"
             className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white/10 text-xl hover:bg-white/20"
           >
-            −
+            <Minus aria-hidden="true" className="h-4 w-4" />
           </button>
         </section>
       )}
@@ -213,19 +248,42 @@ export default function MusicPicker({
       )}
 
       <div className="relative">
-        <span
-          aria-hidden="true"
-          className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-white/60"
-        >
-          ⌕
-        </span>
+        <Search aria-hidden="true" className="h-4 w-4 pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-white/60" /> 
         <input
+          ref={searchInputRef}
           value={query}
-          onChange={(event) => setQuery(event.target.value)}
+          onChange={(event) => {
+            const nextQuery = event.target.value;
+            setQuery(nextQuery);
+            setError("");
+
+            if (nextQuery.trim().length < 2) {
+              setResults([]);
+              setBusy(false);
+            } else {
+              setBusy(true);
+            }
+          }}
           placeholder="Search songs or artists"
           aria-label="Search songs or artists"
           className="w-full rounded-xl bg-white/10 py-3 pl-11 pr-4 text-white outline-none placeholder:text-white/45 focus:ring-2 focus:ring-white/40"
-        />
+        /> 
+        {query && (
+          <button
+            type="button"
+            onClick={() => {
+              setQuery("");
+              setResults([]);
+              setBusy(false);
+              setError("");
+              searchInputRef.current?.focus();
+            }}
+            aria-label="Clear song search"
+            className="absolute right-3 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full text-white/60 hover:bg-white/10 hover:text-white"
+          >
+            <X aria-hidden="true" className="h-4 w-4" />
+          </button>
+        )}
       </div>
 
       {!searching && !value && (
@@ -234,16 +292,31 @@ export default function MusicPicker({
           <p className="mt-3 max-w-xs text-sm text-white/60">
             Search for a song, play a preview, then confirm it with the check.
           </p>
+          <p className="mt-3 text-center text-[11px] text-white/40">
+            Song previews and artwork provided by Apple.
+          </p>
         </div>
       )}
 
       {searching && busy && (
-        <p className="text-sm text-white/60">Searching songs…</p>
+        <ul aria-label="Loading songs" className="space-y-1" >
+          {[ 0 , 1 , 2 , 3].map((item) => (
+            <li key={item} className="flex animate-pulse items-center gap-3 rounded-xl p-2">
+              <div className="h-12 w-12 shrink-0 rounded-lg bg-white/10" />
+              <div className="min-w-0 flex-1 space-y-2">
+                <div className="h-3 w-3/4 rounded bg-white/10" />
+                <div className="h-3 w-1/2 rounded bg-white/10" />
+              </div>
+              <div className="h-8 w-8 shrink-0 rounded-full bg-white/10" />
+              <div className="h-10 w-10 shrink-0 rounded-full bg-white/10" />
+            </li> 
+          ))}
+        </ul>
       )}
       {error && <p className="text-sm text-red-300">{error}</p>}
 
       {results.length > 0 && (
-        <ul className="max-h-[42dvh] space-y-1 overflow-y-auto overscroll-contain">
+        <ul className="space-y-1">
           {results.map((track) => {
             const isPlaying = previewingId === track.trackId;
 
@@ -256,7 +329,17 @@ export default function MusicPicker({
                     aria-label={`${isPlaying ? "Stop" : "Play"} preview: ${track.name}`}
                     className="flex min-w-0 flex-1 items-center gap-3 text-left"
                   >
-                    <img src={track.artwork} alt="" className="h-12 w-12 shrink-0 rounded-lg object-cover" />
+                    <span className="relative h-12 w-12 shrink-0 overflow-hidden rounded-lg">
+                      <img src={track.artwork} alt="" className="h-full w-full object-cover"/>
+                      
+                      {isPlaying && (
+                        <span aria-label="Playing preview" className="absolute bottom-1 left-1 flex h-4 items-end gap-0.5 rounded bg-black/60 px-1 py-0.5">
+                          {[0,1,2,3].map((bar) => (
+                            <i key={bar} className="picker-eq-bar h-full w-0.5 rounded-sm bg-white" />
+                          ))}
+                        </span>
+                      )}
+                    </span>
                     <span className="min-w-0 flex-1">
                       <span className="block truncate text-sm font-medium text-white">
                         {track.name}
@@ -267,25 +350,9 @@ export default function MusicPicker({
                     </span>
 
                     {isPlaying ? (
-                      <span
-                        aria-hidden="true"
-                        className="flex h-8 items-end gap-1"
-                      >
-                        {[12, 22, 16, 26, 13].map((height, index) => (
-                          <span
-                            key={index}
-                            className="w-1 animate-pulse rounded-full bg-emerald-300"
-                            style={{
-                              height,
-                              animationDelay: `${index * 100}ms`,
-                            }}
-                          />
-                        ))}
-                      </span>
+                      <Pause aria-hidden="true" className="h-4 w-4 shrink-0 text-emerald-300" />
                     ) : (
-                      <span aria-hidden="true" className="text-white/60">
-                        ▶
-                      </span>
+                      <Play aria-hidden="true" className="h-4 w-4 shrink-0 text-white/70" />
                     )}
                   </button>
 
@@ -293,9 +360,9 @@ export default function MusicPicker({
                     type="button"
                     onClick={() => confirmSong(track)}
                     aria-label={`Select ${track.name}`}
-                    className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-emerald-500 text-lg font-bold text-black hover:bg-emerald-400"
+                    className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-emerald-700 text-lg font-bold text-black hover:bg-emerald-500"
                   >
-                    ✓
+                    <Check aria-hidden="true" className="h-4 w-4 text-white" />
                   </button>
                 </div>
               </li>
@@ -307,10 +374,8 @@ export default function MusicPicker({
       {searching && !busy && !error && results.length === 0 && (
         <p className="text-sm text-white/55">No matching songs found.</p>
       )}
+      
 
-      <p className="text-[11px] text-white/40">
-        Song previews and artwork provided by Apple.
-      </p>
     </div>
   );
 }

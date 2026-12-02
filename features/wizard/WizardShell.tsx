@@ -41,7 +41,7 @@ export default function WizardShell({
     children : ReactNode
 }) {
     return(
-        <main className="min-h-screen bg-neutral-900 p-4 text-white">
+        <main className="min-h-screen bg-neutral-900 p-4 pb-24 text-white">
             <div className={`mx-auto w-full ${wide ? "max-w-6xl" : "max-w-md"}`}>
                 <header className="mx-auto max-w-md py-6 space-y-3">
                     <p className="text-sm text-white/60">
@@ -61,7 +61,7 @@ export default function WizardShell({
 
                 {/* {hint && <p className="text-sm text-amber-300">{hint}</p>} */}
 
-                <footer className="sticky bottom-3 z-20 mx-auto mt-6 w-full rounded-2xl bg-neutral-900/95 px-4 py-3 shadow-lg backdrop-blur">
+                <footer className="fixed bottom-1 left-1/2 z-50 w-[calc(100%-2rem)] max-w-6xl -translate-x-1/2 rounded-2xl bg-neutral-900/95 px-4 py-3 shadow-lg backdrop-blur">
                     <div className={`mx-auto space-y-2 ${wide ? "max-w-xl" : "max-w-md"}`}>
                         {hint && <p className="text-sm text-amber-300">{hint}</p>}
                         <div className="flex gap-3">
