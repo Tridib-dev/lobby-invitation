@@ -10,6 +10,7 @@ import Sheet from "./Sheet";
 import { useState } from "react";
 import type { EnvelopeTheme } from "@/src/envelopes/theme";
 import { FLAP_SHAPES , type flapShapeId } from "@/src/envelopes/flapShapes";
+import { Check } from "lucide-react";
 
 
 const Envelope3D = dynamic(
@@ -96,12 +97,20 @@ function Optionbutton({
       aria-label={name}
       aria-pressed={selected}
       onClick={onClick}
-      className={`rounded-xl p-3 text-center transition ${
-        selected ? "bg-white/10" : "bg-white/5 hover:bg-white/10"
-      }`}
+      className={`relative rounded-xl border p-3 text-center transition ${
+        selected
+        ? "border-blue-600 bg-emerald-300/15 ring-2 ring-inset ring-blue-500/70"
+        : "border-white/10 bg-white/5 hover:border-white/30 hover:bg-white/10"
+    }`}
     >
       {children}
       <span className="mt-2 block text-center text-xs text-white">{name}</span>
+
+      {selected && (
+        <span className="absolute right-2 top-2 z-10 flex h-6 w-6 items-center justify-center rounded-full bg-blue-500 text-neutral-950 shadow">
+            <Check aria-hidden="true" className="h-4 w-4 text-white" />
+        </span>
+      )}
     </button>
   );
 }

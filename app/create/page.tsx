@@ -14,6 +14,7 @@ import StepClosure from "@/features/wizard/StepClosure";
 import StepEnvelope from "@/features/wizard/StepEnvelope";
 import StepCard from "@/features/wizard/StepCard";
 import StepMusic from "@/features/wizard/StepMusic";
+import { useRouter } from "next/navigation";
 
 
 
@@ -41,6 +42,7 @@ export default function CreatePage(){
     const [ busy , setBusy ] = useState(false);
     const [ submitError , setSubmitError ] = useState<string | null>(null);
     const [ created , setCreated ] = useState<Created | null > (null);
+    const router = useRouter();
 
 
     if(!ready) return <main className="min-h-screen bg-neutral-900" />;
@@ -109,7 +111,9 @@ export default function CreatePage(){
             nextLabel = {last ? (busy ? "Creating..." : "Create invitation") : "Next"}
             nextDisabled = { !!error || busy }
             hint = {error ?? submitError}
-            wide = {step.id === "envelope" || step.id === "closure" || step.id === "card" }
+            wide={step.id === "envelope" || step.id === "closure" || step.id === "card"} 
+            onExit={() => router.push("/")}
+
         >
             {step.id === "event" && <StepEvent draft={draft} update={update} /> }
             {step.id === "host" && <StepHost draft={draft} update={update} /> }

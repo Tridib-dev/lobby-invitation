@@ -45,6 +45,15 @@ body {
   animation:  preview-shimmer 1.5s ease-in-out infinite;
 }
 
+.sheet-scroll-area {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.sheet-scroll-area::-webkit-scrollbar {
+  display: none;
+}
+
 @media (prefers-reduced-motion: reduce){
   .preview-skeleton::after {
     animation: none;

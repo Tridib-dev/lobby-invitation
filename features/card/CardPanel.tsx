@@ -3,7 +3,21 @@
 import CardView from "./CardView";
 import Foldcard from "./Foldcard";
 import { useCardSpec } from "./useCardSpec";
-import type { CardTexts } from "@/src/cards/spec";
+import { defaultSlots, type CardTexts , type CardSpec } from "@/src/cards/spec";
+
+
+const PLAIN_LETTER_SPEC : CardSpec = {
+  v: 1,
+  id: "plain-letter",
+  name: "Plain letter",
+  genre: "plain",
+  aspect: 0.8,
+  bg: { color: "#fffaf0" },
+  layers: [],
+  slots: defaultSlots(),
+  source: [],
+};
+
 
 export default function CardPanel ({
     id,
@@ -17,6 +31,10 @@ export default function CardPanel ({
     fold?: boolean;
 }) {
     const { spec , loading } = useCardSpec(id);
+
+    if (!id && showStatus) {
+        return <CardView spec={PLAIN_LETTER_SPEC} texts={texts} paused />;
+    }
 
     if(!spec) {
         if(!showStatus) return null;

@@ -1,8 +1,8 @@
 "use client";
 
 
-import { type ReactNode } from "react";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { type ReactNode , useState } from "react";
+import { ChevronLeft, ChevronRight , LogOut} from "lucide-react";
 
 export type StepDef = { id : string ; label : string};
 
@@ -28,6 +28,7 @@ export default function WizardShell({
     nextDisabled,
     hint,
     wide,
+    onExit,
     children,
 } : {
     steps : StepDef[];
@@ -38,16 +39,29 @@ export default function WizardShell({
     nextDisabled? : boolean;
     hint? : string | null;
     wide?:boolean;
+    onExit : () => void;
     children : ReactNode
 }) {
+    const [confirmExit , setConfirmExit] = useState(false);
     return(
         <main className="min-h-screen bg-neutral-900 p-4 pb-24 text-white">
             <div className={`mx-auto w-full ${wide ? "max-w-6xl" : "max-w-md"}`}>
                 <header className="mx-auto max-w-md py-6 space-y-3">
-                    <p className="text-sm text-white/60">
-                        Step {index + 1} of {steps.length} · {steps[index].label}
-                    </p>
-                    <div className="flex gap-1.5">
+                    <div className="flex items-center justify-between gap-3">
+                        <button
+                            type="button"
+                            onClick={() => setConfirmExit(true)}
+                            className="inline-flex shrink-0 items-center gap-2 rounded-xl bg-white/10 px-3 py-2 text-sm text-white/80 transition hover:bg-white/15 hover:text-white"
+                        >
+                            <LogOut aria-hidden="true" className="h-4 w-4 rotate-180" />
+                            Exit
+                        </button>
+                        
+                        <p className="text-sm text-white/60">
+                            Step {index + 1} of {steps.length} · {steps[index].label}
+                        </p>
+                    </div>
+                    <div className="flex gap-1.5 space-y-3">
                         {steps.map((s,i) => (
                             <div
                                 key={s.id}
@@ -87,6 +101,45 @@ export default function WizardShell({
                     </div>
                 </footer>
             </div>
+            {confirmExit && (
+                <div
+                    className="fixed inset-0 z-[100] flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm"
+                    onClick={() => setConfirmExit(false)}
+                >
+                    <section
+                        role="alertdialog"
+                        aria-modal="true"
+                        aria-labelledby="exit-wizard-title"
+                        aria-describedby="exit-wizard-description"
+                        onClick={(event) => event.stopPropagation()}
+                        className="w-full max-w-sm rounded-2xl border border-white/10 bg-neutral-900 p-5 shadow-2xl"
+                    >
+                    <h2 id="exit-wizard-title" className="text-lg font-semibold">
+                        Leave invitation setup!
+                    </h2>
+                    <p id="exit-wizard-description" className="mt-2 text-sm text-white/65">
+                        Are you sure you want to exit the wizard ?
+                    </p>
+
+                    <div className="mt-5 grid grid-cols-2 gap-3">
+                        <button
+                            type="button"
+                            onClick={() => setConfirmExit(false)}
+                            className="rounded-xl bg-white/10 px-4 py-3 font-medium hover:bg-white/15"
+                        >
+                            Keep creating
+                        </button>
+                        <button
+                            type="button"
+                            onClick={onExit}
+                            className="rounded-xl bg-white px-4 py-3 font-medium text-neutral-900 hover:bg-red-600/85 hover:text-white text-black"
+                        >
+                            Exit wizard
+                        </button>
+                    </div>
+                    </section>
+                </div>
+                )}
         </main>
     );
 }
