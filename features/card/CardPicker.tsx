@@ -37,7 +37,6 @@ export default function CardPicker({
     if(!items) return <p className="tet-sm text-white/50"> Loading Cards...</p>;
     if(items.length === 0) return <p className="text-sm text-white/50"> No card templates yet.</p>
     
-    const genres = Array.from(new Set(items.map((i) => i.genre)));
     const ring = (on : boolean) => (on ? " ring-2 ring-inset bg-white/10" : "ring-1 ring-inset ring-white/10 hover:ring-white/25");
     return (
         <div className="space-y-2">
