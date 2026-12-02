@@ -16,7 +16,7 @@ async function load(id : string) {
 }
 
 
-export async function generateMetadat({params} : Props ) : Promise<Metadata>  {
+export async function generateMetadata({params} : Props ) : Promise<Metadata>  {
     const { id } = await params;
     const p = await load(id);
     if(!p) return { title : "Invitation not found" };
