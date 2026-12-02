@@ -30,7 +30,13 @@ export async function generateMetadata({params} : Props ) : Promise<Metadata>  {
         timeZone : "Asia/Kolkata",
     });
     const title = `You're invited to ${p.title}`;
-    const description = [p.host_name && `Hosted by ${p.host_name}` , when , p.location].filter(Boolean).join(" . ");
+    const description = [
+        `Join us to celebrate ${p.title}.`,
+        p.host_name ? `Hosted by ${p.host_name}.` : "",
+        `The celebration is on ${when}.`,
+        p.location ? `Join us at ${p.location}.` : "",
+        "Open your invitation for the full event details.",
+        ].filter(Boolean).join(" ");
 
     const payload = encodeInvitePayload({
         v : 1,
@@ -54,6 +60,7 @@ export async function generateMetadata({params} : Props ) : Promise<Metadata>  {
             title,
             description,
             images: [{ url: image, width: 1200, height: 630, alt: title }],
+            siteName: "Lobby Invitations",
         },
         twitter: {
             card: "summary_large_image",
@@ -62,7 +69,7 @@ export async function generateMetadata({params} : Props ) : Promise<Metadata>  {
         images: [image],
         },
     };
-    }
+}
 
 export default async function  InvitePage({ params } : Props ) {
     const { id } = await params;

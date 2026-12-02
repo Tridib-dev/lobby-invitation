@@ -48,6 +48,21 @@ export async function GET(request : Request){
                         </div>
                     ) : null}
                 </div>
+
+                <div
+                    style={{
+                        display: "flex",
+                        alignSelf: "flex-start",
+                        borderRadius: 999,
+                        padding: "16px 28px",
+                        background: accent,
+                        color: "white",
+                        fontSize: 26,
+                        fontWeight: 700,
+                    }}
+                >
+                    Open invitation
+                </div>
             </div>
         ),
         {   
