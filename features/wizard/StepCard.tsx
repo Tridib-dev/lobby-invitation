@@ -6,13 +6,14 @@ import CardPicker from "../card/CardPicker";
 import { Draft } from "./types";
 
 export default function StepCard({
-    draft,
-    update,
-} : {
-    draft : Draft;
-    update : (patch : Partial<Draft>) => void;
+  draft,
+  update,
+  controlsOnly = false,
+}: {
+  draft: Draft;
+  update: (patch: Partial<Draft>) => void;
+  controlsOnly?: boolean;
 }) {
-
     const parsedDate = Date.parse(draft.startsAtLocal)
     const DateText = Number.isNaN(parsedDate) ? "Date and Time" : formatWhen(new Date(parsedDate).toISOString());
 
@@ -33,6 +34,15 @@ export default function StepCard({
                 ,
             },
         });
+    }
+
+    if (controlsOnly) {
+        return (
+            <CardPicker
+            value={draft.design.cardLayout}
+            onChange={selectCard}
+            />
+        );
     }
 
     return (

@@ -35,7 +35,7 @@ export default function InviteGate({id , initial} : {id : string , initial : Pro
 
     if(!project.locked) return (
         <main className="h-dvh w-full bg-neutral-900">
-            <InviteExperience invite={project} fill />
+            <InviteExperience invite={project} fill showReplay />
         </main>
     );
     return (

@@ -38,9 +38,11 @@ function shapeLabel(shape: WaxShape) {
 export default function StepClosure({
   draft,
   update,
+  controlsOnly = false,
 }: {
   draft: Draft;
   update: (patch: Partial<Draft>) => void;
+  controlsOnly?: boolean;
 }) {
   const [mobileTab, setMobileTab] = useState<MobileTab>("shape");
 
@@ -260,8 +262,9 @@ export default function StepClosure({
   }
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[minmax(0,1.5fr)_340px] lg:items-start">
-        <section className="min-w-0 lg:sticky lg:top-6 lg:self-start">
+    <div className={`grid gap-6 ${controlsOnly ? "grid-cols-1" : "lg:grid-cols-[minmax(0,1.5fr)_340px] lg:items-start"}`}>
+        {!controlsOnly && (
+          <section className="min-w-0 lg:sticky lg:top-6 lg:self-start">
             <h1 className="mb-4 text-xl font-semibold">Choose your closure</h1>
 
             <div className="grid grid-cols-1 items-center gap-3 lg:grid-cols-[minmax(0,1fr)_64px]">
@@ -276,7 +279,8 @@ export default function StepClosure({
                     />
                 </div>
             </div>
-       </section>
+          </section>
+        )}
 
   
         <section className="mt-5 rounded-2xl bg-neutral-950/70 p-4 lg:hidden">
