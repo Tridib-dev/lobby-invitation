@@ -12,7 +12,7 @@ import { specUrls } from "@/src/cards/spec";
 import { useAudioLoop } from "@/features/music/useLoopAudio";
 import NowPlaying from "@/features/music/NowPlaying";
 import { getWaxSealColor , TAPE_COLORS } from "@/src/envelopes/closures";
-
+import { RotateCcw } from "lucide-react";
 
 
 const Envelope3D = dynamic(() => import ("@/components/envelope3d/Envelope3d"), {
@@ -34,13 +34,15 @@ export default function InviteExperience({
   invite,
   fill,
   showClosure = true,
+  showReplay = false,
 }: {
   invite: Shown;
   fill?: boolean;
   showClosure?: boolean;
+  showReplay ?: boolean;
 }) {
     const { title , location , message , hostName , startsAt , design } = invite;
-
+    const [replayKey , setReplayKey] = useState(0);
     const theme = useMemo(() => buildTheme(design) , [design]);
     const accent = accentHex(design?.accent);
     const cardId = design?.cardLayout;
@@ -92,6 +94,7 @@ export default function InviteExperience({
     return (
         <div style={{ position: "relative", width: "100%", height: fill ? "100%" : undefined }}>
             <Envelope3D
+                key={replayKey}
                 theme={theme}
                 letter={letter}
                 cardSpec={spec}
@@ -106,6 +109,22 @@ export default function InviteExperience({
                 tapeColor={showClosure ? tapeColor : undefined}
             />  
                
+            {showReplay && (
+                <button 
+                    type="button"
+                    onClick={() =>  {
+                        sound.stop();
+                        setOpening(false);
+                        setReplayKey((key) => key + 1);
+                    }}
+                    aria-label="Replay invitation"
+                    title="Replay invitation"
+                    className="absolute left-4 top-4 z-30 inline-flex items-center gap-2 rounded-xl bg-neutral-900/85 px-3 py-2 text-sm text-white shadow-lg backdrop-blur transition hover:bg-neutral-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+                >
+                    <RotateCcw  aria-hidden="true" className="h-4 w-4" />
+                    <span>Replay</span>
+                </button>
+            )}
             {showClosure && !opening && (
                 <p className="pointer-events-none absolute inset-x-0 bottom-6 z-20 px-4 text-center text-sm text-white/80 drop-shadow-[0_1px_3px_rgba(0,0,0,1)]">
                     {instruction}

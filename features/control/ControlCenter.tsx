@@ -15,6 +15,7 @@ import StepClosure from "../wizard/StepClosure";
 import StepMusic from "../wizard/StepMusic";
 import StepCard from "../wizard/StepCard";
 import {
+  AlertTriangle,
   CalendarDays,
   Copy,
   Eye,
@@ -25,6 +26,7 @@ import {
   Share2,
   ShieldCheck,
   Stamp,
+  X,
 } from "lucide-react";
 
 
@@ -91,6 +93,7 @@ export default function ControlCenter({ id }: { id: string }) {
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const [deletePhrase, setDeletePhrase] = useState("");
   const [copied, setCopied] = useState<"guest" | "control" | null>(null);
   const [activeTab, setActiveTab] = useState<ControlTab>("details");
   const [savedDraft, setSavedDraft] = useState<Draft | null>(null);
@@ -225,7 +228,6 @@ export default function ControlCenter({ id }: { id: string }) {
       setPhase("deleted");
     } catch (e) {
       setMsg({ ok: false, text: e instanceof Error ? e.message : "Could not delete" });
-      setConfirmDelete(false);
     } finally {
       setBusy(false);
     }
@@ -285,12 +287,6 @@ export default function ControlCenter({ id }: { id: string }) {
   const eventError = validateStep("event", draft);
 const currentIndex = CONTROL_TABS.findIndex((tab) => tab.id === activeTab);
 
-function showPreview() {
-  document
-    .getElementById("control-preview")
-    ?.scrollIntoView({ behavior: "smooth", block: "start" });
-}
-
 function moveTab(direction: -1 | 1) {
   const nextIndex = Math.max(
     0,
@@ -310,15 +306,16 @@ return (
           </a>
 
           <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={showPreview}
+            <a
+              href={`/i/${encodeURIComponent(id)}`}
+              target="_blank"
+              rel="noopener noreferrer"
               className="flex items-center gap-2 rounded-xl bg-white/10 px-3 py-2 hover:bg-white/15"
-              aria-label="Show preview"
+              aria-label="Open guest invitation preview in a new tab"
             >
               <Eye aria-hidden="true" className="h-5 w-5" />
               <span className="hidden sm:inline">Preview</span>
-            </button>
+            </a>
 
             <details className="relative">
               <summary className="flex cursor-pointer list-none items-center gap-2 rounded-xl bg-white/10 px-3 py-2 hover:bg-white/15">
@@ -441,40 +438,33 @@ return (
           )}
 
           {activeTab === "settings" && (
-            <section className="space-y-3 rounded-xl border border-red-400/30 p-4">
-              <h2 className="font-semibold text-red-300">Delete this invitation</h2>
-              {!confirmDelete ? (
-                <button
-                  type="button"
-                  onClick={() => setConfirmDelete(true)}
-                  className="w-full rounded-lg bg-red-500/20 py-2 font-medium text-red-200"
-                >
-                  Delete…
-                </button>
-              ) : (
-                <div className="flex gap-2">
-                  <button
-                    type="button"
-                    onClick={() => setConfirmDelete(false)}
-                    className="flex-1 rounded-lg bg-white/10 py-2"
-                  >
-                    Cancel
-                  </button>
-                  <button
-                    type="button"
-                    onClick={remove}
-                    disabled={busy}
-                    className="flex-1 rounded-lg bg-red-500 py-2 font-medium disabled:opacity-50"
-                  >
-                    Yes, delete forever
-                  </button>
+            <section className="space-y-5 rounded-2xl bg-white/[0.04] p-5">
+              <div className="flex items-start gap-3">
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-rose-400/10 text-rose-200">
+                  <AlertTriangle aria-hidden="true" className="h-5 w-5" />
+                </span>
+                <div>
+                  <h2 className="font-semibold text-white">Delete this invitation</h2>
+                  <p className="mt-1 text-sm leading-6 text-white/60">
+                    Permanently remove this invitation and its guest link. This cannot be undone.
+                  </p>
                 </div>
-              )}
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  setDeletePhrase("");
+                  setMsg(null);
+                  setConfirmDelete(true);
+                }}
+                className="rounded-xl bg-red-600 px-4 py-2.5 font-medium text-white transition hover:bg-red-700/60"
+              >
+                Delete invitation
+              </button>
             </section>
           )}
-
           {/* Sticky bottom actions */}
-          <div className="sticky bottom-0 z-20 mt-auto shrink-0 border-t border-white/10 bg-neutral-900/95 px-4 py-3 backdrop-blur">
+          <div className="fixed inset-x-0 bottom-0 z-50 shrink-0 border-t border-white/10 bg-neutral-900/95 px-4 pt-3 pb-[calc(env(safe-area-inset-bottom)+0.75rem)] backdrop-blur lg:sticky lg:inset-auto lg:bottom-0 lg:z-20 lg:mt-auto lg:px-4 lg:py-3">
             {eventError && (
               <p className="mb-2 text-sm text-amber-300">{eventError}</p>
             )}
@@ -516,6 +506,97 @@ return (
             </div>
           </div>
         </DesignWorkspace>
+
+        {confirmDelete && (
+          <div
+            className="fixed inset-0 z-[100] flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm"
+            onMouseDown={(event) => {
+              if (event.target === event.currentTarget && !busy) {
+                setConfirmDelete(false);
+                setDeletePhrase("");
+              }
+            }}
+          >
+            <form
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="delete-dialog-title"
+              aria-describedby="delete-dialog-description"
+              onSubmit={(event) => {
+                event.preventDefault();
+                void remove();
+              }}
+              className="w-full max-w-md space-y-6 rounded-2xl border border-white/10 bg-neutral-900 p-5 shadow-2xl sm:p-6"
+            >
+              <div className="flex items-start justify-between gap-4">
+                <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-red-500/15 text-red-300">
+                  <AlertTriangle aria-hidden="true" className="h-5 w-5" />
+                </span>
+                <button
+                  type="button"
+                  aria-label="Close delete confirmation"
+                  disabled={busy}
+                  onClick={() => {
+                    setConfirmDelete(false);
+                    setDeletePhrase("");
+                  }}
+                  className="rounded-lg p-2 text-white/60 transition hover:bg-white/10 hover:text-white disabled:opacity-40"
+                >
+                  <X aria-hidden="true" className="h-5 w-5" />
+                </button>
+              </div>
+
+              <div>
+                <h2 id="delete-dialog-title" className="text-lg font-semibold">
+                  Delete invitation &quot;{draft.title || "Untitled invitation"}&quot;?
+                </h2>
+                <p id="delete-dialog-description" className="mt-2 text-sm leading-6 text-white/65">
+                  This permanently deletes the invitation and its guest link. You cannot undo this action.
+                </p>
+              </div>
+
+              <label htmlFor="delete-confirmation" className="block space-y-3 text-sm">
+                <span className="block">Type <strong className="text-white">DELETE</strong> to confirm.</span>
+                <input
+                  id="delete-confirmation"
+                  autoFocus
+                  autoComplete="off"
+                  spellCheck={false}
+                  value={deletePhrase}
+                  onChange={(event) => setDeletePhrase(event.target.value)}
+                  disabled={busy}
+                  className="block w-full rounded-xl border border-white/15 bg-white/5 px-3 py-3 text-white outline-none transition placeholder:text-white/35 focus:border-red-300 focus:ring-2 focus:ring-red-300/20"
+                  placeholder="DELETE"
+                />
+              </label>
+
+              {msg && !msg.ok && (
+                <p role="alert" className="text-sm text-red-300">{msg.text}</p>
+              )}
+
+              <div className="grid grid-cols-2 gap-3 pt-1">
+                <button
+                  type="button"
+                  disabled={busy}
+                  onClick={() => {
+                    setConfirmDelete(false);
+                    setDeletePhrase("");
+                  }}
+                  className="min-w-0 rounded-xl bg-white/10 px-3 py-3 text-sm font-medium transition hover:bg-white/15 disabled:opacity-50 sm:px-4"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={busy || deletePhrase.trim() !== "DELETE"}
+                  className="min-w-0 rounded-xl bg-red-600 px-4 py-2.5 font-medium text-white transition hover:bg-red-700/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-300"
+                >
+                  {busy ? "Deleting..." : "Delete forever"}
+                </button>
+              </div>
+            </form>
+          </div>
+        )}
       </div>
     </main>
   );

@@ -264,12 +264,12 @@ export default function StepEnvelope({
         {
             id : "bodyColor" , 
             name : "Body color",
-            preview : <span className="h-7 w-7 rounded-lg border border-white/20 "  style ={{ backgroundColor : theme.paper }} />
+            preview : <span className="block h-7 w-7 shrink-0 rounded-lg border border-white/20" style={{ backgroundColor: draft.design.bodyColor ?? theme.paper }} />
         },
         {
             id : "flapColor" , 
             name : "Flap color",
-            preview : <span className="h-7 w-7 rounded-lg border border-white/20 "  style ={{ backgroundColor : theme.flapPaper ?? theme.paper }} />
+            preview : <span className="block h-7 w-7 shrink-0 rounded-lg border border-white/20" style={{ backgroundColor: draft.design.flapColor ?? theme.flapPaper ?? theme.paper }} />
         },
     ];
 

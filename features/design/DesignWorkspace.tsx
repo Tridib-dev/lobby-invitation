@@ -20,7 +20,7 @@ export default function DesignWorkSpace({
                     : "h-full min-h-0"
             }
             >
-            <div className="min-h-0 min-w-0 overflow-hidden rounded-2xl bg-black/30">
+            <div className="h-full min-h-0 min-w-0 overflow-hidden rounded-2xl bg-black/30">
                 {preview}
             </div>
 
@@ -33,7 +33,7 @@ export default function DesignWorkSpace({
       </div>
 
       {/* Only this editor panel scrolls */}
-      <div className="flex h-full min-h-0 min-w-0 flex-col overflow-y-auto overscroll-contain pb-4">
+      <div className="flex h-full min-h-0 min-w-0 flex-col overflow-y-auto overscroll-contain pb-28 lg:pb-4">
         {children}
       </div>
     </div>
