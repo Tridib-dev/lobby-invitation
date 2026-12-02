@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { sql } from "@/src/server/db";
 import InviteGate from "@/components/InviteGate";
 import { ProjectView } from "@/src/lib/projectsClient";
-
+import { encodeInvitePayload } from "@/src/lib/codec";
 
 
 type Props = { params : Promise<{ id : string }> };
@@ -23,6 +23,7 @@ export async function generateMetadat({params} : Props ) : Promise<Metadata>  {
     if (p.visibility === "private") {
         return { title : "A private invitation" , description : "Enter a password to open this invitation."};
     }
+    const startsAt = new Date(p.starts_at);
     const when = new Date(p.start_at).toLocaleString("en-IN" , {
         dateStyle : "full",
         timeStyle : "short",
@@ -30,9 +31,38 @@ export async function generateMetadat({params} : Props ) : Promise<Metadata>  {
     });
     const title = `You're invited to ${p.title}`;
     const description = [p.host_name && `Hosted by ${p.host_name}` , when , p.location].filter(Boolean).join(" . ");
-    return { title , description , openGraph : {title , description }, twitter : { card : "summary" , title , description}};
-}
 
+    const payload = encodeInvitePayload({
+        v : 1,
+        title : p.title,
+        host : p.host_name ?? "",
+        guest: "",
+        date: startsAt.toISOString(),
+        location: p.location ?? "",
+        note: p.message ?? "",
+        template: "envelope",
+        accent: "#ec3750",
+    })
+    const image = `/api/og?p=${encodeURIComponent(payload)}`;
+
+
+    return {
+        title,
+        description,
+        openGraph: {
+            type: "website",
+            title,
+            description,
+            images: [{ url: image, width: 1200, height: 630, alt: title }],
+        },
+        twitter: {
+            card: "summary_large_image",
+            title,
+            description,
+        images: [image],
+        },
+    };
+    }
 
 export default async function  InvitePage({ params } : Props ) {
     const { id } = await params;
