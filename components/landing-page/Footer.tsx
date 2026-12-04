@@ -104,7 +104,13 @@ export default function Footer() {
                 className="pointer-events-none absolute inset-0 overflow-hidden"
                 style={{ zIndex: 0, backgroundColor: "#e88d42" }}
             >
-                <img ref={sky} src={`${ART}/parallax/sky-2.jpg`} alt="" className="absolute left-0 top-0 h-[115%] w-full object-cover" style={{ zIndex : 0 , maskImage : fade , WebkitMaskImage : fade , willChange : "transform" }} />
+                <img 
+                    ref={sky} 
+                    src={`${ART}/parallax/sky-2.jpg`} 
+                    alt="" 
+                    className="absolute left-0 top-0 h-[115%] w-full object-cover" 
+                    style={{ zIndex : 0 , maskImage : fade , WebkitMaskImage : fade , willChange : "transform" }} 
+                />
                 <div
                     className="absolute inset-0 z-[1]"
                 >
@@ -121,18 +127,62 @@ export default function Footer() {
                         }}
                     />
                 </div>
-                <div className="absolute inset-x-0 bottom-0 h-[16vh]" style={{ zIndex : 2 , background : "linear-gradient(to top, rgba(40,18,12,0.75), transparent)" }} />
+                <div 
+                    className="absolute inset-x-0 bottom-0 h-[16vh]" 
+                    style={{ 
+                        zIndex : 2 , 
+                        background : "linear-gradient(to top, rgba(40,18,12,0.75), transparent)",
+                    }} 
+                />
             </div>
 
-            <div className="relative mx-auto flex min-h-[calc(100svh+6vh)] w-[min(100%,1800px)] flex-row items-end justify-between gap-1 pb-[5vh] pt-[18vh] translate-y-[clamp(12px,3vh,36px)]" style={{ zIndex : 3 }}>
-                <div className="relative w-[clamp(170px,38vw,550px)] shrink-0 self-end translate-y-[clamp(10px,2vh,24px)]" style={{ filter: "drop-shadow(0 18px 16px rgba(28,15,8,.3))" }}>
-                    <img src={`${ART}/objects/tress%20and%20bushes/grarss-2.png`} alt="" aria-hidden="true" className="absolute bottom-[0%] right-[67%] z-20 w-[24%] max-w-none scale-x-[-1]" style={{ ...FOLIAGE_BLEND, filter: "drop-shadow(0 8px 8px rgba(35,22,13,.3))" }} />
-                     <img src={`${ART}/objects/tress%20and%20bushes/grass-1.png`} alt="" aria-hidden="true" className="pointer-events-none absolute bottom-[0%] left-[7%] z-20 w-[26%] max-w-none" style={{ ...FOLIAGE_BLEND, filter: "drop-shadow(0 8px 8px rgba(35,22,13,.34))" }} />
+            <div 
+                className="relative mx-auto flex min-h-[78svh] w-[min(100%,1800px)] flex-row items-end justify-between gap-1 pb-[5vh] pt-[8vh] translate-y-[clamp(12px,3vh,36px)]" 
+                style={{ zIndex : 3 }}
+            >
+                <div 
+                    className="relative w-[clamp(170px,38vw,550px)] shrink-0 self-end translate-y-[clamp(10px,2vh,24px)]" 
+                    style={{ filter: "drop-shadow(0 18px 16px rgba(28,15,8,.3))" }}
+                >
+                    <img 
+                        src={`${ART}/objects/tress%20and%20bushes/grarss-2.png`} 
+                        alt="" 
+                        aria-hidden="true" 
+                        className="absolute bottom-[0%] right-[67%] z-20 w-[24%] max-w-none scale-x-[-1]" 
+                        style={{ ...FOLIAGE_BLEND, filter: "drop-shadow(0 8px 8px rgba(35,22,13,.3))" }} 
+                    />
+                    <img 
+                        src={`${ART}/objects/tress%20and%20bushes/grass-1.png`} 
+                        alt="" 
+                        aria-hidden="true" 
+                        className="pointer-events-none absolute bottom-[0%] left-[7%] z-20 w-[26%] max-w-none" 
+                        style={{ ...FOLIAGE_BLEND, filter: "drop-shadow(0 8px 8px rgba(35,22,13,.34))" }} 
+                    />
 
-                    <img src={`${ART}/objects/sign-board/sign-board.webp`} alt="" aria-hidden="true" className="relative z-10 block h-auto w-full" />
-                    <img src={`${ART}/objects/tress%20and%20bushes/grass-1.png`} alt="" aria-hidden="true" className="pointer-events-none absolute -bottom-[1%] -right-[5%] z-20 w-[52%] max-w-none" style={{ ...FOLIAGE_BLEND, filter: "drop-shadow(0 7px 8px rgba(35,22,13,.32))" }} />
-                    <div className="absolute inset-0 z-30" style={{ color: "#17110d", textShadow: "0 1px 0 rgba(255,245,220,.7), 0 -1px 1px rgba(0,0,0,.38)", fontFamily: "var(--font-lora), serif" }}>
-                        <div className="absolute left-[15%] top-[7%] flex h-[11%] w-[70%] items-center justify-center overflow-hidden text-center">
+                    <img 
+                        src={`${ART}/objects/sign-board/sign-board.webp`} 
+                        alt="" 
+                        aria-hidden="true" 
+                        className="relative z-10 block h-auto w-full" 
+                    />
+                    <img 
+                        src={`${ART}/objects/tress%20and%20bushes/grass-1.png`} 
+                        alt="" 
+                        aria-hidden="true" 
+                        className="pointer-events-none absolute -bottom-[1%] -right-[5%] z-20 w-[52%] max-w-none" 
+                        style={{ ...FOLIAGE_BLEND, filter: "drop-shadow(0 7px 8px rgba(35,22,13,.32))" }} 
+                    />
+                    <div 
+                        className="absolute inset-0 z-30" 
+                        style={{ 
+                            color: "#17110d", 
+                            textShadow: "0 1px 0 rgba(255,245,220,.7), 0 -1px 1px rgba(0,0,0,.38)", 
+                            fontFamily: "var(--font-lora), serif" 
+                        }}
+                    >
+                        <div 
+                            className="absolute left-[15%] top-[7%] flex h-[11%] w-[70%] items-center justify-center overflow-hidden text-center"
+                        >
                             <h2 className="m-0 text-[clamp(13px,1.4vw,22px)] font-bold leading-tight">A note for you :)</h2>
                         </div>
                         <div className="absolute left-[17%] top-[23%] flex h-[19%] w-[66%] items-center justify-center overflow-hidden text-center">
@@ -162,23 +212,108 @@ export default function Footer() {
                 </div>
                 <div className="relative flex w-[36%] shrink-0 items-end justify-end gap-0 self-end translate-x-[clamp(10px,2vw,36px)] translate-y-[clamp(8px,2vh,22px)]">
                     {mailBox && (
-                        <div className="relative z-10" style={{ height : MAILBOX_H , width : `calc(${MAILBOX_H} * ${mailBox.w / mailBox.h})`, marginRight: "clamp(-28px,-1.6vw,-8px)" }}>
-                            <div aria-hidden className="absolute -bottom-[2%] left-[4%] right-[4%] h-[10%] rounded-[50%] blur-md" style={{ background: "radial-gradient(ellipse, rgba(20,12,8,.48), rgba(20,12,8,0) 72%)" }} />
-                            <img src={`${ART}/objects/tress%20and%20bushes/bush-2.png`} alt="" aria-hidden="true" className="absolute -bottom-[2%] -left-[26%] z-0 w-[150%] max-w-none" style={{ ...FOLIAGE_BLEND, filter: "drop-shadow(0 8px 8px rgba(35,22,13,.3))" }} />
-                            <div className="absolute inset-0 z-10" style={{ transform: "translateY(-clamp(90px,10vh,130px))" }}>
-                                <img src={mailBox.url} alt="A red mailbox" className="block h-full w-full" style={{ filter: "drop-shadow(0 10px 8px rgba(0,0,0,.38))" }} />
-                                <div id={PERCH_ID} style={{ position : "absolute" , left : `${PERCH.x}%` , top : `${PERCH.y}%` , width : 1 , height : 1 }} />
+                        <div 
+                            className="relative z-10" 
+                            style={{ 
+                                height : MAILBOX_H , 
+                                width : `calc(${MAILBOX_H} * ${mailBox.w / mailBox.h})`, 
+                                marginRight: "clamp(-28px,-1.6vw,-8px)" 
+                            }}
+                        >
+                            <div 
+                                aria-hidden 
+                                className="absolute -bottom-[2%] left-[4%] right-[4%] h-[10%] rounded-[50%] blur-md" 
+                                style={{ 
+                                    background: "radial-gradient(ellipse, rgba(20,12,8,.48), rgba(20,12,8,0) 72%)" 
+                                }} 
+                            />
+                            <img 
+                                src={`${ART}/objects/tress%20and%20bushes/bush-2.png`} 
+                                alt="" 
+                                aria-hidden="true" 
+                                className="absolute -bottom-[2%] -left-[26%] z-0 w-[150%] max-w-none" 
+                                style={{ 
+                                    ...FOLIAGE_BLEND, 
+                                    filter: "drop-shadow(0 8px 8px rgba(35,22,13,.3))"
+                                }} 
+                            />
+                            <div 
+                                className="absolute inset-0 z-10" 
+                                style={{ transform: "translateY(-clamp(90px,10vh,130px))" }}
+                            >
+                                <img 
+                                    src={mailBox.url} 
+                                    alt="A red mailbox" 
+                                    className="block h-full w-full" 
+                                    style={{ 
+                                        filter: "drop-shadow(0 10px 8px rgba(0,0,0,.38))" 
+                                    }} 
+                                />
+                                <div 
+                                    id={PERCH_ID} 
+                                    style={{ 
+                                        position : "absolute" , 
+                                        left : `${PERCH.x}%` , 
+                                        top : `${PERCH.y}%` , 
+                                        width : 1 , 
+                                        height : 1 
+                                    }} 
+                                />
                             </div>
-                            <img src={`${ART}/objects/tress%20and%20bushes/grarss-2.png`} alt="" aria-hidden="true" className="pointer-events-none absolute -bottom-[1%] left-[16%] z-20 w-[68%] max-w-none" style={{ ...FOLIAGE_BLEND, filter: "drop-shadow(0 8px 8px rgba(35,22,13,.34))" }} />
+                            <img 
+                                src={`${ART}/objects/tress%20and%20bushes/grarss-2.png`} 
+                                alt="" 
+                                aria-hidden="true" 
+                                className="pointer-events-none absolute -bottom-[1%] left-[16%] z-20 w-[68%] max-w-none" 
+                                style={{ 
+                                    ...FOLIAGE_BLEND, 
+                                    filter: "drop-shadow(0 8px 8px rgba(35,22,13,.34))" 
+                                }} 
+                            />
                         </div>
                     )}
                     {house && (
-                        <div className="relative z-0" style={{ height: HOUSE_H, width: `calc(${HOUSE_H} * ${house.w / house.h})` }}>
-                            <div aria-hidden className="absolute -bottom-[2%] left-[5%] right-[5%] h-[10%] rounded-[50%] blur-lg" style={{ background: "radial-gradient(ellipse, rgba(20,12,8,.5), rgba(20,12,8,0) 72%)" }} />
-                            <img src={`${ART}/objects/tress%20and%20bushes/bush-1.png`} alt="" aria-hidden="true" className="absolute -bottom-[1%] -right-[18%] z-0 w-[44%] max-w-none" style={{ ...FOLIAGE_BLEND, filter: "drop-shadow(0 8px 8px rgba(35,22,13,.3))" }} />
-                            <img src={house.url} alt="A little house" className="relative z-10 block h-full w-full" style={{ filter: "drop-shadow(0 12px 10px rgba(0,0,0,.38))" }} />
-                            <img src={`${ART}/objects/tress%20and%20bushes/grass-1.png`} alt="" aria-hidden="true" className="pointer-events-none absolute bottom-[0%] left-[7%] z-20 w-[100%] max-w-none" style={{ ...FOLIAGE_BLEND, filter: "drop-shadow(0 8px 8px rgba(35,22,13,.34))" }} />
-                            <img src={`${ART}/objects/tress%20and%20bushes/bush-2.png`} alt="" aria-hidden="true" className="pointer-events-none absolute bottom-[1%] right-[-8%] z-20 w-[34%] max-w-none" style={{ ...FOLIAGE_BLEND, filter: "drop-shadow(0 8px 8px rgba(35,22,13,.34))" }} />
+                        <div 
+                            className="relative z-0" 
+                            style={{ 
+                                height: HOUSE_H, 
+                                width: `calc(${HOUSE_H} * ${house.w / house.h})` 
+                            }}
+                        >
+                            <div 
+                                aria-hidden 
+                                className="absolute -bottom-[2%] left-[5%] right-[5%] h-[10%] rounded-[50%] blur-lg" 
+                                style={{ 
+                                    background: "radial-gradient(ellipse, rgba(20,12,8,.5), rgba(20,12,8,0) 72%)" 
+                                }} 
+                            />
+                            <img 
+                                src={`${ART}/objects/tress%20and%20bushes/bush-1.png`} 
+                                alt="" 
+                                aria-hidden="true" 
+                                className="absolute -bottom-[1%] -right-[18%] z-0 w-[44%] max-w-none" 
+                                style={{ ...FOLIAGE_BLEND, filter: "drop-shadow(0 8px 8px rgba(35,22,13,.3))" }} 
+                            />
+                            <img 
+                                src={house.url} 
+                                alt="A little house" 
+                                className="relative z-10 block h-full w-full" 
+                                style={{ filter: "drop-shadow(0 12px 10px rgba(0,0,0,.38))" }} 
+                            />
+                            <img 
+                                src={`${ART}/objects/tress%20and%20bushes/grass-1.png`} 
+                                alt="" 
+                                aria-hidden="true" 
+                                className="pointer-events-none absolute bottom-[0%] left-[7%] z-20 w-[100%] max-w-none" 
+                                style={{ ...FOLIAGE_BLEND, filter: "drop-shadow(0 8px 8px rgba(35,22,13,.34))" }} 
+                            />
+                            <img 
+                                src={`${ART}/objects/tress%20and%20bushes/bush-2.png`} 
+                                alt="" 
+                                aria-hidden="true" 
+                                className="pointer-events-none absolute bottom-[1%] right-[-8%] z-20 w-[34%] max-w-none" 
+                                style={{ ...FOLIAGE_BLEND, filter: "drop-shadow(0 8px 8px rgba(35,22,13,.34))" }} 
+                            />
                         </div>
                     )}
                 </div>
