@@ -158,6 +158,19 @@ export default function Hero() {
            </div>
         </div>
       )}
+      <div
+        aria-hidden
+        style={{
+          position: "absolute",
+          insetInline: 0,
+          bottom: 0,
+          height: "18vh",
+          zIndex: 5,
+          pointerEvents: "none",
+          background:
+            "linear-gradient(to bottom, rgba(159,191,192,0) 0%, rgba(159,191,192,.38) 58%, #9fbfc0 100%)",
+        }}
+      />
       {/* eslint-enable @next/next/no-img-element */}
     </section>
   );
