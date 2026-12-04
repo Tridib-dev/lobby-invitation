@@ -17,6 +17,10 @@ const FONTS: Record<SlotFont, string> = {
   serif: 'Georgia, "Times New Roman", "Noto Serif Bengali", serif',
   script: '"Snell Roundhand", "Brush Script MT", "Noto Serif Bengali", cursive',
   sans: 'system-ui, -apple-system, "Segoe UI", "Noto Sans Bengali", sans-serif',
+  tanker: "var(--font-tanker), sans-serif",
+  "clash-display": "var(--font-clash-display), sans-serif",
+  "clash-grotesk": "var(--font-clash-grotesk), sans-serif",
+  "trica-neon": "var(--font-trica-neon), sans-serif",
 };
 
 const round = (n: number) => Math.round(n * 10) / 10;
