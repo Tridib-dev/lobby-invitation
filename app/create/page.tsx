@@ -17,7 +17,6 @@ import StepMusic from "@/features/wizard/StepMusic";
 import { useRouter } from "next/navigation";
 
 
-
 const STEPS : StepDef[] = [
     {id : "event" , label : "Event"},
     {id : "host" , label : "Host"},

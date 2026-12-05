@@ -24,7 +24,7 @@ export async function generateMetadata({params} : Props ) : Promise<Metadata>  {
         return { title : "A private invitation" , description : "Enter a password to open this invitation."};
     }
     const startsAt = new Date(p.starts_at);
-    const when = new Date(p.start_at).toLocaleString("en-IN" , {
+    const when = new Date(p.starts_at).toLocaleString("en-IN" , {
         dateStyle : "full",
         timeStyle : "short",
         timeZone : "Asia/Kolkata",
@@ -89,7 +89,7 @@ export default async function  InvitePage({ params } : Props ) {
             id : p.id,
             title : p.title,
             location : p.location,
-            hostName : p.host_namel,
+            hostName : p.host_name,
             message : p.message,
             startsAt : new Date(p.starts_at).toISOString(),
             design : p.design,

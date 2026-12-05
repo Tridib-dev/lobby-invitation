@@ -36,7 +36,7 @@ export const ENVELOPE_COLORS = [
     {id : "cream" , name : "Cream" , hex : "#fffaf0" },
     {id : "kraft" , name : "Kraft" , hex : "#c49a6c" },
     {id : "blush" , name : "Blush" , hex : "#e8c4c0" },
-    {id : "rose" , name : "Rose" , hex : "b04a63" },
+    {id : "rose" , name : "Rose" , hex : "#b04a63" },
     {id : "burgandy" , name : "Burgandy" , hex : "#450c19" },
     {id : "wine" , name : "Wine" , hex : "#5a1424" },
     {id : "forest" , name : "Forest" , hex : "#1f3a2c" },

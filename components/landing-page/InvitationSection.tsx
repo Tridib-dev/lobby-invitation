@@ -1,8 +1,8 @@
 "use client";
-import ProjectCard, { ProjectCardSkeleton } from "@/features/community/ProjectCard";
+import ProjectCard from "@/features/community/ProjectCard";
 import Link from "next/link";
 import React, { Fragment , useEffect , useState } from "react";
-ProjectCardSkeleton
+
 export type InvitationSectionProps = {
     id : string;
     title : string;
@@ -12,18 +12,6 @@ export type InvitationSectionProps = {
 };
 
 const INK = "#2b2622";
-
-const PALETTE = [
-{ body: "#f6ead6", flap: "#ead6b8" }, 
-{ body: "#f4d6d6", flap: "#e8bcbc" }, 
-{ body: "#f6e7a8", flap: "#e8d27e" },
-{ body: "#cfe2c6", flap: "#b4cfa8" }, 
-{ body: "#cfe1ee", flap: "#b0cde2" }, 
-{ body: "#ddd2ef", flap: "#c5b7e0" },
-{ body: "#f8d9c0", flap: "#efc09b" },
-];
-
-const hash = (s : string) => [...s].reduce((a , c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7);
 
 
 function usePerPaper() {

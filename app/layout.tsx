@@ -61,10 +61,32 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   title: "Lobby Invitations",
-  description: "Create a 3D envelope invitation, share the link, manage it later",
+  description: "Create a awesome envelope invitation, share the link with ur folks , manage it later and live in the moment",
   metadataBase : new URL(
-    process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"
-  )
+    process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000",
+  ),
+  applicationName : "Lobby Invitations",
+  openGraph : {
+    type : "website",
+    siteName : "Lobby Invitations",
+    title : "Lobby Invitations",
+    description : "Create a awesome envelope invitation, share the link with ur folks , manage it later and live in the moment",
+    images : [
+      {
+        url: "/og/default.png",
+        width: 1200,
+        height: 630,
+        alt: "Lobby Invitations",
+      },
+    ]
+  },
+
+  twitter : {
+    card: "summary_large_image",
+    title: "Lobby Invitations",
+    description: "Create a beautiful invitation, share it with your folk, and manage it in one place.",
+    images: ["/og/default.png"], 
+  }
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
