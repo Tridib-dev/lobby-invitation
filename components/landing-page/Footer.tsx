@@ -14,9 +14,9 @@ const ABOUT = "HI , Its Tridib, Your mail man,  say hello to me , any time !";
 
 const SOCIALS = [
     { label: "GitHub", href: "https://github.com/Tridib-dev" },
-    { label: "Instagram", href: "https://instagram.com/your-handle" },
-    { label: "LinkedIn", href: "https://linkedin.com/in/your-handle" },
-    { label: "X", href: "https://x.com/your-handle" },
+    { label: "Instagram", href: "https://instagram.com/tridib_dev_09" },
+    { label: "LinkedIn", href: "https://linkedin.com/in/tridib-dey-3276b5405" },
+    { label: "X", href: "https://x.com/tridib_deylabs" },
 ]
 
 const PERCH = { x : 70 , y : 16 };
