@@ -1,12 +1,13 @@
 "use client";
+import ProjectCard, { ProjectCardSkeleton } from "@/features/community/ProjectCard";
 import Link from "next/link";
 import React, { Fragment , useEffect , useState } from "react";
-
+ProjectCardSkeleton
 export type InvitationSectionProps = {
     id : string;
     title : string;
     viewing : string;
-    control : string;
+    control?: string;
     createdAt : number;
 };
 
@@ -23,59 +24,6 @@ const PALETTE = [
 ];
 
 const hash = (s : string) => [...s].reduce((a , c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7);
-
-
-function Card({
-    item,
-    href
-} : {
-    item : InvitationSectionProps;
-    href : string;
-}) {
-    const h = hash(item.id);
-    const col = PALETTE[h % PALETTE.length];
-    const tag : React.CSSProperties = {
-        border : "2px dashed rgba(43,38,34,0.45)" , background : "#fffaf0" , padding : "1px 8px" , fontSize : 11 , fontWeight : 700 , borderRadius : 3,
-    };
-
-    return (
-        <Link
-            href={href}
-            className="relative block aspect-3/2 overflow-hidden rounded-md transition duration-200 hover:-translate-y-1.5 hover:rotate-0"
-            style={{ 
-                background: col.body, 
-                color: INK, 
-                rotate: `${((h % 5) - 2) * 0.8}deg`, 
-                boxShadow: "0 8px 18px rgba(43,38,34,0.18), inset 0 0 0 1px rgba(43,38,34,0.08)" 
-            }}
-        >
-            <div 
-                style={{ 
-                    position: "absolute", 
-                    inset: "0 0 auto 0", 
-                    height: "52%", 
-                    background: col.flap, 
-                    clipPath: "polygon(0 0, 100% 0, 50% 100%)", 
-                    filter: "drop-shadow(0 2px 2px rgba(0,0,0,0.15))",
-                }} 
-            />
-            <div className="absolute inset-x-4 bottom-3 flex flex-col items-center gap-2">
-                <h3 
-                    className="m-0 max-w-full truncate text-lg font-semibold" 
-                    style={{
-                        fontFamily: "var(--font-lora), serif"
-                    }}
-                >
-                    {item.title}
-                </h3>
-                <div className="flex gap-2">
-                    <span style={tag}>View · {item.viewing}</span>
-                    <span style={tag}>Edit · {item.control}</span>
-                </div>
-            </div>
-        </Link>
-    );
-}
 
 
 function usePerPaper() {
@@ -174,12 +122,27 @@ export default function InvitationSection({
             ) : (
                 <div 
                     key={cur} 
-                    className="grid grid-cols-1 gap-7 sm:grid-cols-2 lg:grid-cols-3" 
+                    className="grid grid-cols-2 gap-4 sm:gap-7 lg:grid-cols-3" 
                     style={{ 
                         animation: "inv-in .4s ease both" 
                     }}
                 >
-                    {shown.map((it) => <Card key={it.id} item={it} href={`${hrefPrefix}/${it.id}`} />)}
+                    {shown.map((it) => (
+                        <ProjectCard
+                            key={it.id}
+                            id={it.id}
+                            title={it.title}
+                            visibility={it.viewing === "Password" ? "private" : "public"}
+                            manageAccess={
+                            it.control
+                                ? it.control === "Password"
+                                ? "password"
+                                : "public"
+                                : undefined
+                            }
+                            href={`${hrefPrefix}/${it.id}`}
+                        />
+                    ))}
                 </div>
             )}
             

@@ -56,24 +56,57 @@ export async function GET(req : Request) {
         );
     }
 
-    const q = (new URL(req.url).searchParams.get("q") ?? "")?.trim().slice(0,80);
-    const like = `%${q.replace(/[\\%_]/g, "\\$&")}%`;
+    const pageSize = 8;
+    const pageValue = Number(url.searchParams.get("page") ?? "1");
+    const page = Number.isInteger(pageValue) && pageValue > 0
+        ? Math.min(pageValue, 1_000_000)
+        : 1;
+    const visibility = url.searchParams.get("visibility") ?? "all";
+    const sort = url.searchParams.get("sort") ?? "newest";
 
-    const rows = await sql`
+    if (!(["all", "public", "private"] as const).includes(visibility as "all" | "public" | "private")) {
+        return NextResponse.json({ error: "Invalid visibility filter" }, { status: 400 });
+    }
+    if (sort !== "newest" && sort !== "oldest") {
+        return NextResponse.json({ error: "Invalid sort order" }, { status: 400 });
+    }
+
+    const q = (url.searchParams.get("q") ?? "").trim().slice(0,80);
+    const like = `%${q.replace(/[\\%_]/g, "\\$&")}%`;
+    const offset = (page - 1) * pageSize;
+
+    const [rows, countRows] = await Promise.all([
+        sql`
         select id, title, visibility, manage_access, created_at
         from projects
         where title ilike ${like}
-        order by created_at desc
-        limit 60`;
+          and (${visibility === "all"} or visibility = ${visibility})
+        order by
+          case when ${sort === "newest"} then created_at end desc,
+          case when ${sort === "oldest"} then created_at end asc,
+          id asc
+        limit ${pageSize}
+        offset ${offset}
+        `,
+        sql`
+        select count(*)::int as total
+        from projects
+        where title ilike ${like}
+          and (${visibility === "all"} or visibility = ${visibility})
+        `,
+    ]);
     return NextResponse.json(
         {
             items : rows.map((r) => ({
                 id : r.id,
                 title : r.title,
                 visibility : r.visibility,
-                manageAccess : r.manage_access,
+                manageAccess: r.manage_access,
                 createdAt : r.created_at,
             })),
+            total: Number(countRows[0]?.total ?? 0),
+            page,
+            pageSize,
         },
         { headers : { "cache-control" : "no-store" } },
     );
