@@ -73,7 +73,7 @@ export const metadata: Metadata = {
     description : "Create a awesome envelope invitation, share the link with ur folks , manage it later and live in the moment",
     images : [
       {
-        url: "/og/default.png",
+        url: "/og/Demo.png",
         width: 1200,
         height: 630,
         alt: "Lobby Invitations",
@@ -85,7 +85,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "Lobby Invitations",
     description: "Create a beautiful invitation, share it with your folk, and manage it in one place.",
-    images: ["/og/default.png"], 
+    images: ["/og/Demo.png"], 
   }
 };
 
