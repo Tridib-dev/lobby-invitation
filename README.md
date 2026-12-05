@@ -183,9 +183,9 @@ node scripts/convert-motifs.cjs : Converts image files inside art-src/
 
 ### liscences .
 For the cutom fonts :
-Trica Neon font: [OFL.txt](/C:/Users/Tridib Dey/Documents/programming/lobby-invitation/app/fonts/liscences/OFL.txt)
-Fontshare fonts: [FFL.txt](/C:/Users/Tridib Dey/Documents/programming/lobby-invitation/app/fonts/liscences/FFL.txt)
-Clash Display note: [Befonts-License.txt](/C:/Users/Tridib Dey/Documents/programming/lobby-invitation/app/fonts/liscences/Befonts-License.txt)
+Trica Neon font: OFL.txt
+Fontshare fonts: FFL.txt
+Clash Display note: Befonts-License.txt
 
 For the art work media we used free liscenced assests from magnific , unsplash
 for objects like thw wooden board , bird animation sheet , mailbox , post box , envelope image ,clouds leaves e.t.c. , some forground assets , some patterns ,[even though most of theme were previously designed by me] , the assets in cards also belong from unsplash free liscenced  ....
