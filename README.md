@@ -4,7 +4,7 @@ An open-source invitation card generator for events. Fill in the details,
 get a shareable link, and paste it into WhatsApp, Discord or Slack. The
 link shows a preview card, and guests open an interactive invitation.
 
-![Lobby Invitations](public/og/demo.png)
+![Lobby Invitations](public/og/Demo.png)
 
 ## Features
 
