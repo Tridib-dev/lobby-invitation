@@ -20,7 +20,7 @@ export interface CardLayer {
 }
 
 export type SlotKey = "greeting" | "title" | "date" | "location" | "note" | "host";
-export type SlotFont = "serif" | "script" | "sans";
+export type SlotFont = "serif" | "script" | "sans" | "tanker" | "clash-display" | "clash-grotesk" | "trica-neon" ;
 
 export interface CardSlot {
   key: SlotKey;

@@ -345,7 +345,7 @@ export default function CardLab({ id }: { id: string }) {
                   value={slot.font}
                   onChange={(e) => patchSlot(slot.key, { font: e.target.value as CardSlot["font"] })}
                 >
-                  {(["serif", "script", "sans"] as const).map((f) => (
+                  {([ "serif", "script", "sans", "tanker", "clash-display", "clash-grotesk", "trica-neon" ] as const).map((f) => (
                     <option key={f} value={f} className="text-black">
                       {f}
                     </option>

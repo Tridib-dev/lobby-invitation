@@ -81,65 +81,65 @@ const toolLabels: Record<Tool, string> = {
 
 
 function Optionbutton({
-  selected,
-  name,
-  children,
-  onClick,
+    selected,
+    name,
+    children,
+    onClick,
 }: {
-  selected: boolean;
-  name: string;
-  children: React.ReactNode;
-  onClick: () => void;
+    selected: boolean;
+    name: string;
+    children: React.ReactNode;
+    onClick: () => void;
 }) {
-  return (
-    <button
-      type="button"
-      aria-label={name}
-      aria-pressed={selected}
-      onClick={onClick}
-      className={`relative rounded-xl border p-3 text-center transition ${
-        selected
-        ? "border-blue-600 bg-emerald-300/15 ring-2 ring-inset ring-blue-500/70"
-        : "border-white/10 bg-white/5 hover:border-white/30 hover:bg-white/10"
-    }`}
-    >
-      {children}
-      <span className="mt-2 block text-center text-xs text-white">{name}</span>
+    return (
+        <button
+            type="button"
+            aria-label={name}
+            aria-pressed={selected}
+            onClick={onClick}
+            className={`relative rounded-xl p-3 text-center transition ${
+                selected
+                    ? "border border-[#f5dfbb] bg-[#f5dfbb]/15 ring-2 ring-inset ring-[#f5dfbb]/70 shadow-md"
+                    : "bg-[#3b281f]/85 hover:bg-[#5b4032]/95"
+            }`}
+        >
+            {children}
+            <span className="mt-2 block text-center text-sm font-medium text-[#fff3d6]">{name}</span>
 
-      {selected && (
-        <span className="absolute right-2 top-2 z-10 flex h-6 w-6 items-center justify-center rounded-full bg-blue-500 text-neutral-950 shadow">
-            <Check aria-hidden="true" className="h-4 w-4 text-white" />
-        </span>
-      )}
-    </button>
-  );
+            {selected && (
+                <span className="absolute right-2 top-2 z-10 flex h-6 w-6 items-center justify-center rounded-full bg-[#f5dfbb] text-[#30241f] shadow">
+                    <Check aria-hidden="true" className="h-4 w-4 text-[#30241f]" />
+                </span>
+            )}
+        </button>
+    );
 }
 
 
 
 function toCssBlendMode(
-  blend: GlobalCompositeOperation | undefined,
+    blend: GlobalCompositeOperation | undefined,
 ): React.CSSProperties["mixBlendMode"] {
-  const supported: Record<string, React.CSSProperties["mixBlendMode"]> = {
-    normal: "normal",
-    multiply: "multiply",
-    screen: "screen",
-    overlay: "overlay",
-    darken: "darken",
-    lighten: "lighten",
-    color: "color",
-    "color-dodge": "color-dodge",
-    "color-burn": "color-burn",
-    "hard-light": "hard-light",
-    "soft-light": "soft-light",
-    difference: "difference",
-    exclusion: "exclusion",
-    hue: "hue",
-    saturation: "saturation",
-    luminosity: "luminosity",
-  };
+    const supported: Record<string, React.CSSProperties["mixBlendMode"]> = {
+        normal: "normal",
+        multiply: "multiply",
+        screen: "screen",
+        overlay: "overlay",
+        darken: "darken",
+        lighten: "lighten",
+        color: "color",
+        "color-dodge": "color-dodge",
+        "color-burn": "color-burn",
+        "hard-light": "hard-light",
+        "soft-light": "soft-light",
+        difference: "difference",
+        exclusion: "exclusion",
+        hue: "hue",
+        saturation: "saturation",
+        luminosity: "luminosity",
+    };
 
-  return blend ? supported[blend] ?? "normal" : "normal";
+    return blend ? supported[blend] ?? "normal" : "normal";
 }
 
 
@@ -258,7 +258,11 @@ export default function StepEnvelope({
             id : "flapPattern" , 
             name : "Flap pattern",
             preview : selectedFlap ? (
-                <img src={selectedFlap.src} alt="" className="h-7 w-7 rounded-lg object-cover"/>
+                <img 
+                    src={selectedFlap.src} 
+                    alt="" 
+                    className="h-7 w-7 rounded-lg  object-cover"
+                />
             ) : <span className="text-xs">Default</span>,
         },
         {
@@ -296,13 +300,13 @@ export default function StepEnvelope({
             const selectedId = isBody ? draft.design.bodyPattern : draft.design.flapPattern;
 
             return (
-                <div className="grid gird-cols-2 gap-3 ">
+                <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
                     <Optionbutton
                         name="Template Default"
                         selected={!selectedId}
                         onClick={() => setDesign(isBody ? { bodyPattern : undefined } : {flapPattern : undefined })}
                     >
-                        <span className="flex aspect-square flex-col items-center justify-center rounded-xl bg-white/5 p-1 text-center hover:bg-white/10">
+                        <span className="flex aspect-square flex-col items-center justify-center rounded-xl bg-[#4a3023]/70 p-2 text-center text-[#fff3d6]">
                             Default
                         </span>
                     </Optionbutton>
@@ -313,7 +317,11 @@ export default function StepEnvelope({
                             selected={selectedId === pattern.id}
                             onClick={() => setDesign(isBody ? { bodyPattern : pattern.id } : { flapPattern : pattern.id })}
                         >
-                            <img src={pattern.src} alt="" className="h-24 w-full rounded-full object-cover" />
+                            <img 
+                                src={pattern.src} 
+                                alt="" 
+                                className="aspect-square  w-full rounded-xl  object-cover" 
+                            />
                         </Optionbutton>
                     ))}    
                 </div>
@@ -324,7 +332,7 @@ export default function StepEnvelope({
         const selectedColor = isBody ? draft.design.bodyColor : draft.design.flapColor;
 
         return (
-            <div className="grid grid-cols-3 gap-3">
+            <div className="grid grid-cols-3 gap-3 sm:grid-cols-4 lg:grid-cols-5">
                 {ENVELOPE_COLORS.map((color) => (
                     <Optionbutton 
                         key={color.id}
@@ -391,10 +399,10 @@ export default function StepEnvelope({
                         flapShape: undefined,
                     })
                     }
-                    className={`w-24 shrink-0 snap-start rounded-xl p-2 ${
-                    draft.design.theme === template.id
-                        ? "bg-white/10"
-                        : "bg-white/5 hover:bg-white/10"
+                    className={`w-28 shrink-0 snap-start rounded-xl border p-2 text-[#fff3d6] transition ${
+                        draft.design.theme === template.id
+                            ? "border-[#f5dfbb] bg-[#f5dfbb]/15 ring-2 ring-inset ring-[#f5dfbb]/70 shadow-lg"
+                            : "border-[#f5dfbb]/30 bg-[#3b281f]/85 hover:border-[#f5dfbb]/60 hover:bg-[#5b4032]/95"
                     }`}
                 >
                     <TemplateThumbnail theme={buildTheme({ v: 1, theme: template.id })} />
@@ -421,10 +429,10 @@ export default function StepEnvelope({
                         flapShape: undefined,
                     })
                     }
-                    className={`rounded-xl p-2 ${
-                    draft.design.theme === template.id
-                        ? "bg-white/10"
-                        : "bg-white/5 hover:bg-white/10"
+                    className={`w-28 shrink-0 snap-start rounded-xl border p-2 text-[#fff3d6] transition ${
+                        draft.design.theme === template.id
+                            ? "border-[#f5dfbb] bg-[#f5dfbb]/15 ring-2 ring-inset ring-[#f5dfbb]/70 shadow-lg"
+                            : "border-[#f5dfbb]/30 bg-[#3b281f]/85 hover:border-[#f5dfbb]/60 hover:bg-[#5b4032]/95"
                     }`}
                 >
                     <TemplateThumbnail theme={buildTheme({ v: 1, theme: template.id })} />
@@ -485,7 +493,12 @@ export default function StepEnvelope({
                                 key={tool.id}
                                 type="button"
                                 onClick={() => setActiveTool(tool.id)}
-                                className="flex aspect-square flex-col items-center justify-center rounded-xl border border-white/15 bg-white/15 p-1 text-center hover:border-white/50 "
+                                className={`flex aspect-square flex-col items-center justify-center rounded-xl border p-2 text-center text-[#fff3d6] shadow-md backdrop-blur-sm transition ${
+                                            activeTool === tool.id
+                                                ? "border-[#f5dfbb] bg-[#f5dfbb]/20 ring-2 ring-inset ring-[#f5dfbb]/60"
+                                                : "border-[#f5dfbb]/35 bg-[#4a3023]/90 hover:border-[#f5dfbb]/70 hover:bg-[#704b33]/95"
+                                            }`
+                                }
                                 aria-label={tool.name}
                             >
                                 {tool.preview}

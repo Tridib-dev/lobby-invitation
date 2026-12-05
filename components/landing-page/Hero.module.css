@@ -1,0 +1,126 @@
+.hero {
+    --s : 0;
+    position: relative;
+    height : 100svh;
+    min-height : 640px;
+    overflow:  hidden;
+    background : var(--paper , #fbf6ec);
+    isolation: isolate;
+}
+
+
+.layer {
+    position: absolute;
+    left : 0;
+    width: 100%;
+    object-fit: cover;
+    user-select: none;
+    will-change: transform;
+}
+
+.sky {
+    top : 0;
+    height: 125%;
+    z-index: 0;
+    transform: translate3d(0, calc(var(--s)  * 0.55px ),  0);
+}
+
+.hills {
+    bottom : 14%;
+    height: 62%;
+    z-index: 1;
+    transform: translate3d(0, calc(var(--s)  * 0.38px ),  0);
+}
+
+.trees {
+    bottom : 8%;
+    height: 46%;
+    z-index: 2;
+    transform: translate3d(0, calc(var(--s)  * 0.22px ),  0);
+}
+
+.grass {
+    bottom : 0;
+    height: 24%;
+    z-index:3;
+    transform: translate3d(0, calc(var(--s)  * 0.06px ),  0);
+}
+
+.copy {
+    position: absolute;
+    z-index: 4;
+    top :  clamp(56px, 11vh, 120px);
+    left : 50%;
+    width: min(92%, 760px);
+    text-align: center;
+    color: var(--ink, #2b2622);
+    transform: translate3d(-50% , calc(var(--s) * -0.12px), 0);
+}
+
+
+.title {
+    margin : 0;
+    font-family:  var(--font-lora), Georgia, serif;
+    font-weight: 600;
+    font-size: clamp(2.6rem, 8vw, 5.6rem);
+    line-height: 1.02;
+    letter-spacing: -0.02em;
+}
+
+.kalika  {
+    margin : 1rem auto 1.6rem;
+    max-width: 34rem;
+    font-family: var(--font-manrope) , system-ui , sans-serif;
+    font-size: clamp(1rem, 2.2vw, 1.2rem);
+    line-height: 1.55;
+}
+
+.cta {
+    display: inline-block;
+    padding : 0.85rem 1rem;
+    border-radius: 999px;
+    background: var(--ink , #2b2622);
+    color : var(--paper , #fbf6ec);
+    font-family: var(--font-manrope), system-ui, sans-serif;
+    font-weight: 600;
+    text-decoration: none;
+    box-shadow: 0 6px 0 rgba(43, 38, 34, 0.25);
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.cta:hover{
+    transform: translateY(-2px);
+    box-shadow: 0 8px 0 rgba(43, 38, 34, 0.25);
+}
+
+.cta:active {
+    transform: translateY(4px);
+    box-shadow:  0 2px 0 rgba(43, 38, 34, 0.25); 
+}
+
+.cta:focus-visible {
+    outline: 3px solid #5b8fb9;
+    outline-offset: 3px;
+}
+
+
+.postbox{
+    position: absolute;
+    z-index: 5;
+    left: 50%;
+    bottom : 5%;
+    height : clamp(220px, 40vh, 400px);
+    width: auto;
+    transform: translate3d(-50%, calc(var(--s) * 0.1px), 0);
+    filter: drop-shadow(0 10px 8px rgba(43 , 38 , 34 , 0.25));
+}
+
+@media (max-width : 640px) {
+    .hills { 
+        bottom: 16%; 
+        height: 50%; 
+    }
+    .postbox { 
+        height: clamp(180px, 32vh, 280px); 
+    }
+}

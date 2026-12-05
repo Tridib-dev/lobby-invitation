@@ -1,0 +1,54 @@
+import Community from "@/features/community/Community";
+import Link from "next/link";
+import { Home } from "lucide-react";
+
+
+
+export const metadata = {
+  title: "Community · Lobby Invitations",
+  description: "Browse invitations shared with the Lobby Invitations community.",
+};
+
+export default function CommunityPage() {
+  return (
+    <main className="relative isolate min-h-svh overflow-x-clip bg-[#d98b5b] text-white">
+      <Link
+          href="/"
+          aria-label="Go to home"
+          title="Home"
+          className="fixed left-4 top-4 z-50 hidden sm:grid size-11 place-items-center rounded-full  text-[#fff3d6] shadow-lg transition hover:bg-[#3d1d0d] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f5dfbb]"
+      >
+          <Home size={30} aria-hidden="true" />
+      </Link>
+
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10">
+        <div
+          className="absolute inset-0 bg-cover bg-center"
+          style={{ backgroundImage: "url('/art/parallax/sky-2.jpg')" }}
+        />
+        <div className="absolute inset-0 bg-gradient-to-b from-[#30241f]/35 via-[#8e4937]/35 to-[#d98b5b]/75" />
+        <img
+          src="/art/parallax/potential-bg-trees-bg.png"
+          alt=""
+          className="absolute bottom-0 left-1/2 h-[58svh] w-auto max-w-none -translate-x-1/2 object-contain object-bottom opacity-80 sm:left-0 sm:h-auto sm:w-full sm:max-w-full sm:translate-x-0"
+        />
+        <div className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-[#251d19]/65 to-transparent" />
+      </div>
+
+      <div className="mx-auto w-[min(92%,1100px)] py-12 sm:py-16">
+        <header className="mb-10 text-center sm:mb-14">
+          <h1
+            className="text-4xl font-semibold sm:text-6xl"
+            style={{ fontFamily: "var(--font-lora), serif" }}
+          >
+            From the community
+          </h1>
+          <p className="mt-3 text-base text-white/85 sm:text-lg">
+            Browse invitations shared with everyone. Password protected invitations stay locked until you enter their password.
+          </p>
+        </header>
+        <Community />
+      </div>
+    </main>
+  );
+}
