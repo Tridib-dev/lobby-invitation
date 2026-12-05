@@ -29,7 +29,11 @@ const SLOT_FONTS  : Record<SlotFont , string> = {
   serif : 'Georgia, "Times New Roman" , serif',
   script : '"Brush Script MT", cursive',
   sans : "system-ui , sans-serif",
-}
+  tanker: 'Impact, "Arial Narrow", sans-serif',
+  "clash-display": '"Arial Narrow", Impact, sans-serif',
+  "clash-grotesk": 'system-ui, sans-serif',
+  "trica-neon": '"Courier New", monospace',
+};
 
 
 function loadCanvasImage (src:string) : Promise<HTMLImageElement> {
