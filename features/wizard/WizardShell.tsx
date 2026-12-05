@@ -117,7 +117,7 @@ export default function WizardShell({
             </div>
             {confirmExit && (
                 <div
-                    className="fixed inset-0 z-[100] flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm"
+                    className="fixed inset-0 z-100 flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm"
                     onClick={() => setConfirmExit(false)}
                 >
                     <section
@@ -131,6 +131,7 @@ export default function WizardShell({
                     <h2 id="exit-wizard-title" className="text-lg font-semibold">
                         Leave invitation setup :-(
                     </h2>
+
                     <p id="exit-wizard-description" className="mt-2 text-sm text-white/65">
                         Are you sure you want to exit the wizard ?
                     </p>
@@ -141,14 +142,14 @@ export default function WizardShell({
                             onClick={() => setConfirmExit(false)}
                             className="rounded-xl bg-white/10 px-4 py-3 font-medium hover:bg-white/15"
                         >
-                            Keep creating
+                            Keep Creating
                         </button>
                         <button
                             type="button"
                             onClick={onExit}
                             className="rounded-xl bg-white px-4 py-3 font-medium text-neutral-900 hover:bg-red-600/85 hover:text-white"
                         >
-                            Exit wizard
+                            Exit Wizard
                         </button>
                     </div>
                     </section>
