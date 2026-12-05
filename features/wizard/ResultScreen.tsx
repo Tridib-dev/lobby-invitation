@@ -55,31 +55,64 @@ export  default function ResultScreen({
     }
 
     return (
-        <main className="relative isolate min-h-screen overflow-hidden bg-neutral-900 px-4 py-10 text-white sm:py-16">
+        <main 
+            className="relative isolate min-h-screen overflow-hidden px-4 py-10 text-white sm:py-16"
+            style={{
+                backgroundColor : "#d98b5b",
+                backgroundImage: "url('/art/parallax/potential-bg-trees-bg.png'), linear-gradient(rgba(61, 29, 13, 0.35), rgba(61, 29, 13, 0.55)), url('/art/parallax/sky-2.jpg')",
+                backgroundSize: "cover, 100% 100%, cover",
+                backgroundPosition: "left bottom, center, center top",
+                backgroundRepeat: "no-repeat",
+            }}
+        >
         <style>{`
             @keyframes invitation-confetti-fall {
-            0% { opacity: 0; transform: translateY(-20px) rotate(0deg); }
-            12% { opacity: 1; }
-            100% { opacity: 0; transform: translateY(360px) rotate(620deg); }
+                0% { opacity: 0; transform: translateY(-20px) rotate(0deg); }
+                12% { opacity: 1; }
+                100% { opacity: 0; transform: translateY(360px) rotate(620deg); }
             }
 
             .invitation-confetti-piece {
-            position: absolute;
-            top: -12px;
-            width: 8px;
-            height: 13px;
-            border-radius: 2px;
-            animation: invitation-confetti-fall 2.8s ease-out forwards;
+                position: absolute;
+                top: -12px;
+                width: 8px;
+                height: 13px;
+                border-radius: 2px;
+                animation: invitation-confetti-fall 2.8s ease-out forwards;
+            }
+
+            @keyframes mailbox-envelope-enter {
+                0% {
+                    opacity : 1;
+                    transform : translate(-50% , 180px) scale(1);
+                }
+
+                75% {
+                    opacity : 1;
+                    transform : translate(-50% , 0) scale(0.8);
+                }
+
+                100% {
+                    opacity : 0;
+                    transform : translate(-50% , -10px) scale(0.35);
+                }
+            }
+
+            .mailbox-envelope {
+                animation: mailbox-envelope-enter 2.2s ease-in-out both;
             }
 
             @media (prefers-reduced-motion: reduce) {
-            .invitation-confetti-piece { animation: none; opacity: 0; }
+                .invitation-confetti-piece { 
+                    animation: none; 
+                    opacity: 0; 
+                }
             }
         `}</style>
 
         <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-x-0 top-0 z-[-1] h-80 overflow-hidden"
+            className="pointer-events-none absolute bottom-8 left-1/2 z-0 w-72 -translate-x-1/2 sm:w-96"
         >
             {Array.from({ length: 28 }, (_, index) => (
             <span
@@ -94,70 +127,50 @@ export  default function ResultScreen({
             />
             ))}
         </div>
+        <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-0 bottom-[10vh] z-0 flex justify-center"
+        >
+            <div className="relative h-[30vh] w-auto aspect-4000/6023">
+                <img
+                    src="/art/objects/envelope/envelope-yellow.webp"
+                    alt=""
+                    className="mailbox-envelope absolute left-1/2 top-[25%] z-10 w-[55%] "
+                />
+
+                <img
+                    src="/art/objects/post-box/red-mail-letter-box.png"
+                    alt=""
+                    className="absolute inset-0 z-5 h-full w-full object-contain opacity-75"
+                />
+            </div>
+        </div>
 
         <div className="mx-auto w-full max-w-xl space-y-7 text-center">
             <header className="space-y-2">
-            <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-emerald-400/15 text-emerald-300">
-                <BadgeCheck aria-hidden="true" className="h-8 w-8" />
-            </span>
-            <h1 className="text-2xl font-semibold sm:text-3xl">
-                Your invitation is ready
-            </h1>
-            <p className="text-sm text-white/60">
-                It’s ready to share with your guests.
-            </p>
+                <h1 className="text-3xl font-semibold font-lora sm:text-3xl">
+                    Your invitation is ready
+                </h1>
+                <p className="text-sm text-white/60">
+                    It’s ready to share with your guests.
+                </p>
             </header>
 
-            <section className="rounded-3xl bg-linear-to-br from-white/15 to-white/5 p-6 text-left shadow-xl ring-1 ring-white/10 sm:p-8">
-            <p className="text-xs font-medium uppercase tracking-[0.18em] text-white/55">
-                Invitation for
-            </p>
-            <h2 className="mt-3 wrap-break-word text-2xl font-bold leading-tight sm:text-3xl">
-                {title}
-            </h2>
-            <p className="mt-4 inline-flex items-center gap-2 rounded-full bg-emerald-300/10 px-3 py-1.5 text-sm text-emerald-200">
+            <section className="rounded-3xl bg-linear-to-br from-[#3b281f]/90 to-[#3b281f]/80 p-6 text-left shadow-xl ring-1 ring-white/10 sm:p-8">
+            <p className="inline-flex items-center gap-2 rounded-xl bg-emerald-300/10 px-2 py-1.5 text-sm text-emerald-200">
                 <BadgeCheck aria-hidden="true" className="h-4 w-4" />
                 Created successfully
             </p>
+            <p className="mt-2 text-xs px-2 font-medium tracking-[0.18em] text-white/90">
+                Invitation for
+            </p>
+            <h2 className=" wrap-break-word px-1 text-2xl font-bold leading-tight sm:text-3xl">
+                {title}
+            </h2>
+            
             </section>
 
-            <section className="rounded-2xl bg-white/5 p-5 text-left ring-1 ring-white/10">
-            <h3 className="mb-4 text-sm font-semibold uppercase tracking-wide text-white/60">
-                Privacy
-            </h3>
-
-            <div className="grid gap-4 sm:grid-cols-2">
-                <div className="flex items-start gap-3">
-                {viewingProtected ? (
-                    <LockKeyhole className="mt-0.5 h-5 w-5 shrink-0 text-amber-200" />
-                ) : (
-                    <Globe2 className="mt-0.5 h-5 w-5 shrink-0 text-emerald-200" />
-                )}
-                <div>
-                    <p className="text-xs text-white/50">Guest viewing</p>
-                    <p className="mt-1 font-medium">
-                    {viewingProtected ? "Password protected" : "Public"}
-                    </p>
-                </div>
-                </div>
-
-                <div className="flex items-start gap-3">
-                {controlProtected ? (
-                    <LockKeyhole className="mt-0.5 h-5 w-5 shrink-0 text-amber-200" />
-                ) : (
-                    <Globe2 className="mt-0.5 h-5 w-5 shrink-0 text-emerald-200" />
-                )}
-                <div>
-                    <p className="text-xs text-white/50">Control center</p>
-                    <p className="mt-1 font-medium">
-                    {controlProtected
-                        ? "Password protected"
-                        : "Anyone with the link can manage"}
-                    </p>
-                </div>
-                </div>
-            </div>
-            </section>
+            
 
             <div className="space-y-3">
             <button
@@ -186,14 +199,14 @@ export  default function ResultScreen({
                 href={`/i/${id}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex min-h-14 items-center justify-center gap-2 rounded-2xl bg-white/10 px-3 text-sm font-medium transition hover:bg-white/15 active:scale-[0.98]"
+                className="inline-flex min-h-14 items-center justify-center gap-2 rounded-2xl bg-[#3b281f]/90  px-3 text-sm font-medium transition hover:bg-[#3b281f] active:scale-[0.98]"
                 >
                 <ExternalLink aria-hidden="true" className="h-4 w-4 shrink-0" />
                 <span>Open invitation</span>
                 </a>
 
                 <details className="group relative min-w-0">
-                <summary className="flex min-h-14 cursor-pointer list-none items-center justify-center gap-2 rounded-2xl bg-white/10 px-3 text-sm font-medium transition hover:bg-white/15 [&::-webkit-details-marker]:hidden">
+                <summary className="flex min-h-14 cursor-pointer list-none items-center justify-center gap-2 rounded-2xl bg-[#3b281f]/90 px-3 text-sm font-medium transition hover:bg-white/15 [&::-webkit-details-marker]:hidden">
                     <CopyIcon aria-hidden="true" className="h-4 w-4 shrink-0" />
                     <span>{copied ? "Copied" : "Copy a link"}</span>
                     <ChevronDown
@@ -206,7 +219,7 @@ export  default function ResultScreen({
                     <button
                     type="button"
                     onClick={() => void copyLink("guest")}
-                    className="flex w-full items-center justify-between rounded-lg px-3 py-3 text-sm hover:bg-white/10"
+                    className="flex w-full items-center justify-between rounded-lg px-3 py-3 text-sm hover:bg-[#3b281f]/90"
                     >
                     <span>Copy guest link</span>
                     {copied === "guest" && (
@@ -216,7 +229,7 @@ export  default function ResultScreen({
                     <button
                     type="button"
                     onClick={() => void copyLink("control")}
-                    className="flex w-full items-center justify-between rounded-lg px-3 py-3 text-sm hover:bg-white/10"
+                    className="flex w-full items-center justify-between rounded-lg px-3 py-3 text-sm hover:bg-[#3b281f]/90"
                     >
                     <span>Copy control-center link</span>
                     {copied === "control" && (
@@ -237,7 +250,7 @@ export  default function ResultScreen({
             <button
             type="button"
             onClick={onAnother}
-            className="text-sm text-white/55 underline underline-offset-4 transition hover:text-white"
+            className="text-sm text-white/90 underline underline-offset-4 transition hover:text-white"
             >
             Create another invitation
             </button>

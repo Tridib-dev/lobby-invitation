@@ -124,7 +124,9 @@ export default function StepClosure({
               aria-pressed={selected}
               onClick={() => chooseShape(item)}
               className={`rounded-xl p-3 text-center transition ${
-                selected ? "bg-white/15" : "bg-white/5 hover:bg-white/10"
+                selected
+                  ? "border border-[#f5dfbb] bg-[#f5dfbb]/15 ring-1 ring-[#f5dfbb]/60"
+                  : "border border-[#f5dfbb]/20 bg-[#4a3023]/75 hover:border-[#f5dfbb]/45 hover:bg-[#5b4032]/90"
               }`}
             >
               <span className="mx-auto flex aspect-square max-w-28 items-center justify-center rounded-full bg-white/10 text-xs">
@@ -167,8 +169,8 @@ export default function StepClosure({
             }}
             className={`rounded-xl p-3 text-center transition ${
               selectedEmblem === emblem
-                ? "bg-white/15"
-                : "bg-white/5 hover:bg-white/10"
+                ? "border border-[#f5dfbb] bg-[#f5dfbb]/15 ring-1 ring-[#f5dfbb]/60"
+                : "border border-[#f5dfbb]/20 bg-[#4a3023]/75 hover:border-[#f5dfbb]/45 hover:bg-[#5b4032]/90"
             }`}
           >
             <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-white/10 text-lg">
@@ -308,8 +310,8 @@ export default function StepClosure({
                     }
                     className={`rounded-lg px-4 py-2.5 text-sm font-medium ${
                         closure.kind === "wax"
-                        ? "bg-white text-neutral-900"
-                        : "text-white/70"
+                          ? "border-[#f5dfbb] bg-[#f5dfbb] text-[#30241f] shadow-md"
+                          : "border-[#f5dfbb]/25 bg-[#4a3023]/90 text-[#fff3d6] hover:bg-[#5b4032]"
                     }`}
                 >
                     Wax seal
@@ -367,94 +369,109 @@ export default function StepClosure({
             </section>
 
 
-      <aside className="hidden space-y-6 lg:block">
+      <aside className="hidden lg:sticky lg:top-6 lg:block">
+        <div className="flex h-[calc(100svh-14rem)] max-h-180 flex-col overflow-hidden rounded-3xl border border-[#f5dfbb]/20 bg-[#3b281f] text-[#fff3d6] shadow-xl">
+          {/* Fixed header: keep the tabs outside the scrolling area */}
+          <div className="shrink-0 border-b border-[#f5dfbb]/15 bg-[#3b281f] p-5">
+            <div className="grid grid-cols-2 gap-3">
+              <button
+                type="button"
+                aria-pressed={closure.kind === "wax"}
+                onClick={() =>
+                  setClosure({
+                    kind: "wax",
+                    shape: "classic",
+                    color: WAX_SEALS.classic.colors[0].id,
+                    emblem: WAX_SEALS.classic.emblems[0],
+                  })
 
-        <div className="mt-4 grid grid-cols-2 gap-3">
-          <button
-            type="button"
-            aria-pressed={closure.kind === "wax"}
-            onClick={() =>
-              setClosure({
-                kind: "wax",
-                shape: "classic",
-                color: WAX_SEALS.classic.colors[0].id,
-                emblem: WAX_SEALS.classic.emblems[0],
-              })
-            }
-            className={`rounded-2xl p-4 text-center font-semibold transition ${
-              closure.kind === "wax"
-                ? "bg-white text-neutral-900"
-                : "bg-white/10 hover:bg-white/15"
-            }`}
-          >
-            Wax seal
-          </button>
+                }
+                className={`rounded-2xl border p-4 text-center font-semibold transition ${
+                  closure.kind === "wax"
+                    ? "border-[#f5dfbb] bg-[#f5dfbb] text-[#30241f] shadow-md"
+                    : "border-[#f5dfbb]/25 bg-[#4a3023]/90 text-[#fff3d6] hover:bg-[#5b4032]"
+                }`}
+              >
+                Wax seal
+              </button>
 
-          <button
-            type="button"
-            aria-pressed={closure.kind === "tape"}
-            onClick={() =>
-              setClosure({ kind: "tape", color: TAPE_COLORS[0].id })
-            }
-            className={`rounded-2xl p-4 text-center font-semibold transition ${
-              closure.kind === "tape"
-                ? "bg-white text-neutral-900"
-                : "bg-white/10 hover:bg-white/15"
-            }`}
-          >
-            Tape
-          </button>
-        </div>
-        {closure.kind === "wax" ? (
-          <>
-            {SHAPES.map((item) => (
-              <section key={item} className="space-y-3">
-                <div className="flex items-center justify-between">
-                  <h2 className="font-medium">{shapeLabel(item)}</h2>
-                  <button
-                    type="button"
-                    aria-pressed={closure.shape === item}
-                    onClick={() => chooseShape(item)}
-                    className={`rounded-full px-3 py-1 text-xs ${
-                      closure.shape === item ? "bg-white text-neutral-900" : "bg-white/10"
-                    }`}
-                  >
-                    Select shape
-                  </button>
+              <button
+                type="button"
+                aria-pressed={closure.kind === "tape"}
+                onClick={() =>
+                  setClosure({ kind: "tape", color: TAPE_COLORS[0].id })
+                }
+                className={`rounded-2xl border p-4 text-center font-semibold transition ${
+                  closure.kind === "tape"
+                    ? "border-[#f5dfbb] bg-[#f5dfbb] text-[#30241f] shadow-md"
+                    : "border-[#f5dfbb]/25 bg-[#4a3023]/90 text-[#fff3d6] hover:bg-[#5b4032]"
+                }`}
+
+              >
+                Tape
+              </button>
+            </div>
+          </div>
+
+          {/* Only this area scrolls */}
+          <div className="sheet-scroll-area min-h-0 flex-1 space-y-5 overflow-y-auto px-5 pb-5 pt-4">
+            {closure.kind === "wax" ? (
+              <>
+                {SHAPES.map((item) => (
+                  <section key={item} className="space-y-3">
+                    <div className="flex items-center justify-between">
+                      <h2 className="font-medium">{shapeLabel(item)}</h2>
+                      <button
+                        type="button"
+                        aria-pressed={closure.shape === item}
+                        onClick={() => chooseShape(item)}
+                        className={`rounded-full px-3 py-1 text-xs ${
+                          closure.shape === item
+                            ? "bg-[#f5dfbb] text-[#30241f]"
+                            : "bg-[#4a3023]/90 text-[#fff3d6]"
+                        }`}
+                      >
+
+                        Select shape
+                      </button>
+                    </div>
+
+                    {renderEmblemChoices(item)}
+                    {closure.shape === item && renderWaxColors(item)}
+                  </section>
+                ))}
+              </>
+            ) : (
+              <section className="space-y-3">
+                <h2 className="font-medium">Tape color</h2>
+                <div className="flex flex-wrap gap-4">
+                  {TAPE_COLORS.map((item) => (
+                    <button
+                      key={item.id}
+                      type="button"
+                      aria-pressed={closure.color === item.id}
+                      onClick={() => setClosure({ kind: "tape", color: item.id })}
+                      className="flex w-16 flex-col items-center gap-2 text-center"
+                    >
+
+                      <span
+                        className={`h-11 w-11 rounded-full ${
+                          closure.color === item.id
+                            ? "ring-2 ring-[#f5dfbb] ring-offset-2 ring-offset-[#3b281f]"
+                            : ""
+                        }`}
+                        style={{ backgroundColor: item.hex }}
+                      />
+                      <span className="text-xs">{item.name}</span>
+                    </button>
+                  ))}
                 </div>
 
-                {renderEmblemChoices(item)}
-
-                {closure.shape === item && renderWaxColors(item)}
+                
               </section>
-            ))}
-          </>
-        ) : (
-          <section className="space-y-3">
-            <h2 className="font-medium">Tape color</h2>
-            <div className="flex flex-wrap gap-4">
-              {TAPE_COLORS.map((item) => (
-                <button
-                  key={item.id}
-                  type="button"
-                  aria-pressed={closure.color === item.id}
-                  onClick={() => setClosure({ kind: "tape", color: item.id })}
-                  className="flex w-16 flex-col items-center gap-2 text-center"
-                >
-                  <span
-                    className={`h-11 w-11 rounded-full ${
-                      closure.color === item.id
-                        ? "ring-2 ring-white ring-offset-2 ring-offset-neutral-900"
-                        : ""
-                    }`}
-                    style={{ backgroundColor: item.hex }}
-                  />
-                  <span className="text-xs">{item.name}</span>
-                </button>
-              ))}
-            </div>
-          </section>
-        )}
+            )}
+          </div>
+        </div>
       </aside>
     </div>
   );
