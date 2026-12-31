@@ -112,7 +112,7 @@ export default function Hero() {
             width: `calc(${POSTBOX_H} * ${box.w / box.h})`,
             containerType: "inline-size", 
             willChange: "transform",
-            transform : "transform3d(-50%,0,0)",
+            transform : "translate3d(-50%,0,0)",
           }}
         >
             <img src={box.url} alt="A red post box" draggable={false}

@@ -3,6 +3,7 @@ import { Geist, Geist_Mono  , Bitter , Lora , Manrope} from "next/font/google";
 import "./globals.css";
 import localFont from "next/font/local";
 import Pigeon from "@/components/pigeon/Pigeon";
+import StyledComponentsRegistry from "@/components/StyledComponentsRegistry";
 
 
 const bitter = Bitter({
@@ -93,7 +94,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en" className={`${lora.variable} ${manrope.variable}`}>
       <body>
-        {children}
+        <StyledComponentsRegistry>{children}</StyledComponentsRegistry>
       </body>
     </html>
   );
