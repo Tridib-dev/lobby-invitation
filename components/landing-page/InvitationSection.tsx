@@ -104,7 +104,10 @@ export default function InvitationSection({
 
 
             {blurb && (
-                <p className="mx-auto mb-10 mt-3 max-w-xl text-center text-lg">{blurb}</p>
+                <p className={`mx-auto mt-3 max-w-xl text-center text-lg ${
+                        !loading && shown.length === 0 ? "mb-2" : "mb-10"
+                    }`}
+                >{blurb}</p>
             )}
 
             {loading ? (
@@ -118,7 +121,7 @@ export default function InvitationSection({
                     ))} 
                 </div>
             ) : shown.length === 0  ? (
-                <div className="mt-10">
+                <div className="mt-[-30]">
                     {empty}
                 </div>
             ) : (

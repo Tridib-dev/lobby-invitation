@@ -1,4 +1,6 @@
 import { motion, useReducedMotion, type Transition } from 'motion/react';
+import Link from 'next/link';
+
 
 const FOLDER_SPRING: Transition = {
   type: 'spring',
@@ -62,11 +64,14 @@ export function EmptyStateFolder() {
     const transition = reduce ? { duration : 0} : FOLDER_SPRING;
 
     return (
-        <div className="flex w-full flex-col items-center px-4 pb-16 pt-20">
-            <motion.div
+        <motion.div 
+                className="flex w-fit mx-auto flex-col items-center px-4 pb-16 pt-20" 
                 initial="rest"
                 animate="rest"
                 whileHover="hover"
+        >
+            <div
+                
                 className="relative h-53 w-75 max-w-full select-none perspective-[900px]"
             >
                 <div className="absolute inset-x-4 bottom-0 h-24 rounded-3xl  shadow-[0_24px_40px_-8px_rgba(90,40,10,0.35)] " />
@@ -125,8 +130,17 @@ export function EmptyStateFolder() {
                         </div>
                     </div>
                 </motion.div>
-            </motion.div>
-        </div>
+                
+            </div>
+
+            <Link
+                href="/create"
+                className="mt-6 inline-flex min-h-14 w-48 items-center justify-center rounded-xl  bg-[#96430f] px-6 py-3 text-base font-semibold text-white transition hover:bg-[#77350e] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#fff3d6]"
+            >
+                Create invitation
+            </Link>
+
+        </motion.div>
     )
 }
  
