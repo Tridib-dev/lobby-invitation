@@ -2,15 +2,9 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono  , Bitter , Lora , Manrope} from "next/font/google";
 import "./globals.css";
 import localFont from "next/font/local";
-import Pigeon from "@/components/pigeon/Pigeon";
 import StyledComponentsRegistry from "@/components/StyledComponentsRegistry";
+import NextTopLoader from 'nextjs-toploader';
 
-
-const bitter = Bitter({
-  subsets : ["latin"],
-  variable : "--font-bitter",
-  display : "swap",
-})
 
 
 const lora = Lora({
@@ -94,6 +88,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en" className={`${lora.variable} ${manrope.variable}`}>
       <body>
+        <NextTopLoader 
+          color="#f0d7a7"
+          height={3} 
+          showSpinner={false}
+        />
         <StyledComponentsRegistry>{children}</StyledComponentsRegistry>
       </body>
     </html>
