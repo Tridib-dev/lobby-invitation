@@ -80,7 +80,7 @@ export default function CloudReveal() {
                 ref={(el) => {
                     items.current[i] = el;
                 }}
-                src={`${DIR}/cloud-${cloud.f}.png`}
+                src={`${DIR}/cloud-${cloud.f}.webp`}
                 alt=""
                 style={{
                     position: "absolute",
