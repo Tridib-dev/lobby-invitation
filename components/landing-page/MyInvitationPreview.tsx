@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import InvitationSection, { type InvitationSectionProps } from "@/components/landing-page/InvitationSection";
 import { loadMine } from "@/src/lib/myProjects";
+import { EmptyStateFolder } from "./EmptyStateFolder";
 
 export default function MyInvitationPreview() {
   const [items, setItems] = useState<InvitationSectionProps[]>([]);
@@ -38,10 +39,7 @@ export default function MyInvitationPreview() {
       hrefPrefix="/edit"
       paged
       empty={
-        <>
-          You haven&apos;t made one yet. {" "}
-          <Link href="/create" className="font-bold underline">Create your first</Link>.
-        </>
+        <EmptyStateFolder />
       }
       loading={loading}
     />

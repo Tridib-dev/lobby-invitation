@@ -16,7 +16,6 @@ const INK = "#2b2622";
 
 
 function usePerPaper() {
-    // Keep the server/first client render valid; the media query refines this after mount.
     const [n , setN] = useState(2);
 
     useEffect(() => {
@@ -119,7 +118,7 @@ export default function InvitationSection({
                     ))} 
                 </div>
             ) : shown.length === 0  ? (
-                <div className="mt-10 text-center">
+                <div className="mt-10">
                     {empty}
                 </div>
             ) : (
