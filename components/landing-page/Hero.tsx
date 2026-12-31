@@ -57,6 +57,7 @@ export default function Hero() {
     <section style={{ position: "relative", height: "100svh", minHeight: 640, overflow: "hidden", isolation: "isolate", background: "#fbf6ec" }}>
       {/* eslint-disable @next/next/no-img-element */}
       <img
+        data-startup-image="true"
         ref={(e) => { els.current.sky = e; }}
         src={`${ART}/sky.webp`} 
         alt="" 
@@ -70,8 +71,8 @@ export default function Hero() {
         ref={(e) => { els.current.hills = e; }}
         style={{ position: "absolute", left: 0, right: 0, bottom: 0, height: HILLS_H, display: "flex", zIndex: 1, willChange: "transform", ...fadeTop(45) }}
       >
-        <img src={`${ART}/back-hills.webp`} alt="" draggable={false} style={tile} />
-        <img src={`${ART}/back-hills.webp`} alt="" draggable={false} style={{ ...tile, transform: "scaleX(-1)" }} />
+        <img src={`${ART}/back-hills.webp`} data-startup-image="true" alt="" draggable={false} style={tile} />
+        <img src={`${ART}/back-hills.webp`} data-startup-image="true" alt="" draggable={false} style={{ ...tile, transform: "scaleX(-1)" }} />
       </div>
 
       <div
@@ -88,7 +89,10 @@ export default function Hero() {
 
       <img
         ref={(e) => { els.current.grass = e; }}
-        src={`${ART}/ground-grass.webp`} alt="" draggable={false}
+        src={`${ART}/ground-grass.webp`} 
+        alt=""
+        data-startup-image="true" 
+        draggable={false}
         style={{ 
           position: "absolute", 
           left: 0, 
@@ -115,8 +119,18 @@ export default function Hero() {
             transform : "translate3d(-50%,0,0)",
           }}
         >
-            <img src={box.url} alt="A red post box" draggable={false}
-            style={{ width: "100%", height: "100%", display: "block", filter: "drop-shadow(0 10px 8px rgba(43,38,34,0.28))" }} />
+            <img 
+              src={box.url} 
+              alt="A red post box"
+              data-startup-image="true" 
+              draggable={false}
+              style={{ 
+                width: "100%", 
+                height: "100%", 
+                display: "block", 
+                filter: "drop-shadow(0 10px 8px rgba(43,38,34,0.28))" 
+              }} 
+            />
             <div style={{ 
                     position : "absolute" , 
                     left : `${PLAQUE.x}%`,
