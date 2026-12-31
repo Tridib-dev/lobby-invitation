@@ -7,6 +7,8 @@ import {
   PERCH_ID,
   frameSrc,
 } from "@/src/lib/birdFrames"
+
+
 /* ---------- tuning knobs ---------- */
 const FLY_W = 120; 
 const PERCH_W = 147; 
@@ -78,8 +80,13 @@ export default function Pigeon() {
     };
 
     let raf = 0;
+    const schedule = () => {
+      if(!raf) raf = requestAnimationFrame(tick);
+    };
+    
+    
     const tick = (now: number) => {
-      raf = requestAnimationFrame(tick);
+      raf = 0
       const dt = Math.min(0.05, (now - S.last) / 1000);
       S.last = now;
       S.t += dt;
@@ -99,9 +106,9 @@ export default function Pigeon() {
           setPerched(true);
           el.style.opacity = "1";
           el.style.transform = `translate(
-  ${perch.x - FLY_W / 2}px,
-  ${perch.y - 110 + PERCH_FOOT_OFFSET}px
-)`;
+            ${perch.x - FLY_W / 2}px,
+            ${perch.y - 110 + PERCH_FOOT_OFFSET}px
+          )`;
         } else el.style.opacity = "0";
         return;
       }
@@ -169,6 +176,7 @@ export default function Pigeon() {
         if (S.phase === 0 && !S.flapping) {
           S.mode = "perched";
           S.x = perch.x; S.y = perch.y; S.vx = 0; S.vy = 0;
+
         }
       } else if (S.mode === "takeoff" && perch) {
         // Advance the flight path one step at the end of each flap cycle.
@@ -186,9 +194,11 @@ export default function Pigeon() {
         S.vy += (k * (ty - S.y) - c * S.vy) * dt;
         S.x += S.vx * dt;
         S.y += S.vy * dt;
+
       }
 
       /* ----- flapping: always starts and ends on wings-down ----- */
+      
       if (S.mode === "cruise") S.flapping = true;
       let rate = 0;
       if (S.mode === "cruise") rate = idle ? 1.3 : 2.3 + clamp(-S.vy / 160, 0, 1.4);
@@ -214,15 +224,20 @@ export default function Pigeon() {
       S.sx += (S.face - S.sx) * Math.min(1, dt * 9);
 
       /* ----- render ----- */
-      if (S.mode === "hidden") { el.style.opacity = "0"; return; }
+      if (S.mode === "hidden") { 
+        el.style.opacity = "0"; 
+        return; 
+      }
       el.style.opacity = "1";
 
+      
       if (S.mode === "perched") {
         setPerched(true);
         const breath = 1 + 0.006 * Math.sin(S.t * 1.4);
         const tilt = 0.25 * Math.sin(S.t * 0.7);
         el.style.transform = `translate(${S.x - FLY_W / 2}px, ${S.y - 110}px) rotate(${tilt}deg) scale(${breath})`;
         el.style.transformOrigin = "50% 100%";
+        schedule();
         return;
       }
 
@@ -234,10 +249,20 @@ export default function Pigeon() {
       el.style.transformOrigin = "50% 70%";
       el.style.transform =
         `translate(${S.x - FLY_W / 2}px, ${S.y - 110 + bob}px) rotate(${rot}deg) scaleX(${S.sx})`;
+      schedule();
     };
 
-    raf = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf);
+
+
+    const onScroll = () => schedule();
+
+    window.addEventListener("scroll" , onScroll , { passive : true });
+    schedule();
+
+    return () => {
+      removeEventListener("scroll",onScroll);
+      cancelAnimationFrame(raf);
+    }
   }, []);
 
   return (
