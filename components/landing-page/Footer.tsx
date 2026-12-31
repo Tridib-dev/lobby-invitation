@@ -255,7 +255,7 @@ export default function Footer() {
                                 }} 
                             />
                             <div 
-                                className="absolute inset-0 z-10" 
+                                className="absolute md:inset-0 z-10 mt-[-60]" 
                                 style={{ transform: "translateY(-clamp(90px,10vh,130px))" }}
                             >
                                 <img 
