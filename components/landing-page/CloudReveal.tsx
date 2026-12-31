@@ -5,10 +5,12 @@ import { useEffect, useRef } from "react";
 const DIR = "/art/parallax/clouds";
 
 const CLOUDS = [
-  { from: "left", direction: 1,  x: 0, y: 0,  h: 34, f: 5 },
-  { from: "left", direction: 1,  x: 8, y: 42, h: 18, f: 2 },
-  { from: "right", direction: -1, x: 0, y: 0,  h: 34, f: 2 },
-  { from: "right", direction: -1, x: 8, y: 42, h: 18, f: 5 },
+  { from: "left",  direction:  1, x: -8, y:  5, h: 60, travel: 55, flip: false, f: 5 },
+  { from: "right", direction: -1, x: 13, y: 6, h: 38, travel: 62, flip: true,  f: 5 },
+  { from: "left",  direction:  1, x: 22, y: 41, h: 34, travel: 60, flip: true,  f: 5 },
+  { from: "right", direction: -1, x:  2, y:  7, h: 49, travel: 52, flip: false, f: 5 },
+  { from: "left",  direction:  1, x: 43, y: 16, h: 52, travel: 58, flip: true,  f: 5 },
+  { from: "right", direction: -1, x: 25, y: 30, h: 60, travel: 65, flip: false, f: 5 },
 ];
 
 
@@ -17,13 +19,8 @@ const clamp = (value: number) => Math.min(1, Math.max(0, value));
 export default function CloudReveal() {
   const outer = useRef<HTMLElement>(null);
   const items = useRef<(HTMLImageElement | null)[]>([]);
-  const startTop = useRef<number | null>(null);
 
   useEffect(() => {
-    const reduceMotion = window.matchMedia(
-      "(prefers-reduced-motion: reduce)"
-    ).matches;
-
     let raf = 0;
 
     const apply = () => {
@@ -32,11 +29,9 @@ export default function CloudReveal() {
         if (!el) return;
 
         const top = el.getBoundingClientRect().top;
-        startTop.current ??= top;
 
-
-        const startAt = window.innerHeight * 0.72;
-        const distance = window.innerHeight * 0.24;
+        const startAt = window.innerHeight * 0.4 ;
+        const distance = window.innerHeight * 1.6;
         const progress = clamp((startAt - top) / distance);
 
         const eased = progress * progress * (3 - 2 * progress);
@@ -45,9 +40,9 @@ export default function CloudReveal() {
             const image = items.current[i];
             if (!image) return;
 
-            image.style.transform = `translate3d(${cloud.direction * eased * 160}vw, 0, 0)` + (cloud.from === "right" ? " scaleX(-1)" : "");
+            image.style.transform = `translate3d(${cloud.direction * eased * cloud.travel}vw, 0, 0)` + (cloud.flip ? " scaleX(-1)" : "");
             
-            image.style.opacity = String(1 - clamp((progress - 0.9) / 0.2));
+            image.style.opacity = String(1 - clamp((progress - 0.65) / 0.35));
         });
     };
 
@@ -72,7 +67,7 @@ export default function CloudReveal() {
         aria-hidden
         style={{
             position: "relative",
-            height: "38vh",
+            height: "68vh",
             marginTop: 0,
             overflow: "hidden",
             zIndex: 1,

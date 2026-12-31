@@ -3,9 +3,9 @@
   "id": "crossroads",
   "name": "crossroads",
   "genre": "crossroads",
-  "aspect": 0.8,
+  "aspect": 0.5625,
   "bg": {
-    "color": "#f4ecdc",
+    "color": "#827355",
     "src": "/cards/crossroads/bg.webp"
   },
   "layers": [
@@ -94,7 +94,7 @@
       "src": "/cards/crossroads/train.webp",
       "x": 58.6,
       "y": 69.3,
-      "w": 63,
+      "w": 87,
       "rotate": 0,
       "z": 7,
       "motion": {
@@ -108,8 +108,8 @@
     {
       "id": "l8",
       "src": "/cards/crossroads/train-front-1.webp",
-      "x": 49.3,
-      "y": 35.1,
+      "x": 50.3,
+      "y": 37.6,
       "w": 28,
       "rotate": 0,
       "z": 7,
@@ -156,11 +156,11 @@
       "upper": false,
       "z": 100,
       "key": "date",
-      "x": 49.4,
+      "x": 50.1,
       "y": 58.1,
       "w": 44,
       "size": 3.2,
-      "font": "serif"
+      "font": "tanker"
     },
     {
       "align": "center",
