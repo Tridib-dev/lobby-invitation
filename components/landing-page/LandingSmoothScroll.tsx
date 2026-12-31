@@ -12,7 +12,7 @@ export default function LandingSmoothScroll({
             root
             options={{
                 autoRaf : true,
-                lerp : 0.12,
+                lerp : 0.25,
                 anchors : true,
                 respectReducedMotion : true,
             }}

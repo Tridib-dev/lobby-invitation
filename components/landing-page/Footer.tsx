@@ -1,7 +1,6 @@
 "use client";
 
 import { PERCH_ID } from "@/src/lib/birdFrames";
-import { useTrimmed } from "@/src/lib/useTrimmed";
 import React, { useEffect, useRef } from "react";
 import { FiGithub, FiInstagram, FiLinkedin } from "react-icons/fi";
 
@@ -22,6 +21,13 @@ const SOCIALS = [
 const PERCH = { x : 70 , y : 16 };
 const HOUSE_H = "clamp(92px, 23vw, 440px)";
 const MAILBOX_H = "clamp(58px, 12vw, 230px)";
+
+const HOUSE_SRC = `${ART}/objects/houses/house-trimmed.webp`;
+const HOUSE_RATIO = 3250 / 4513;
+
+const MAILBOX_SRC = `${ART}/objects/post-box/mail-box-trimmed.webp`;
+const MAILBOX_RATIO = 3801 / 4179;
+ 
 const FOLIAGE_BLEND: React.CSSProperties = {
     opacity: 0.88,
     mixBlendMode: "multiply",
@@ -45,8 +51,6 @@ export default function Footer() {
     const root = useRef<HTMLElement>(null);
     const sky = useRef<HTMLImageElement>(null);
     const trees = useRef<HTMLImageElement>(null);
-    const house = useTrimmed(`${ART}/objects/houses/house.webp`);
-    const mailBox = useTrimmed(`${ART}/objects/post-box/mail-box.webp`);
 
     useEffect(() => {
         let raf = 0;
@@ -107,6 +111,8 @@ export default function Footer() {
                 <img 
                     ref={sky} 
                     src={`${ART}/parallax/sky-2.jpg`} 
+                    loading="lazy"
+                    decoding="async"
                     alt="" 
                     className="absolute left-0 top-0 h-[115%] w-full object-cover" 
                     style={{ zIndex : 0 , maskImage : fade , WebkitMaskImage : fade , willChange : "transform" }} 
@@ -117,6 +123,8 @@ export default function Footer() {
                     <img
                         ref={trees}
                         src={`${ART}/parallax/potential-bg-trees-bg.png`}
+                        loading="lazy"
+                        decoding="async"
                         alt=""
                         className="absolute bottom-0 left-0 w-full"
                         style={{
@@ -146,13 +154,17 @@ export default function Footer() {
                 >
                     <img 
                         src={`${ART}/objects/tress%20and%20bushes/grarss-2.png`} 
+                        loading="lazy"
+                        decoding="async"
                         alt="" 
                         aria-hidden="true" 
                         className="absolute bottom-[0%] right-[67%] z-20 w-[24%] max-w-none scale-x-[-1]" 
                         style={{ ...FOLIAGE_BLEND, filter: "drop-shadow(0 8px 8px rgba(35,22,13,.3))" }} 
                     />
                     <img 
-                        src={`${ART}/objects/tress%20and%20bushes/grass-1.png`} 
+                        src={`${ART}/objects/tress%20and%20bushes/grass-1.png`}     
+                        loading="lazy"
+                        decoding="async"
                         alt="" 
                         aria-hidden="true" 
                         className="pointer-events-none absolute bottom-[0%] left-[7%] z-20 w-[26%] max-w-none" 
@@ -160,13 +172,17 @@ export default function Footer() {
                     />
 
                     <img 
-                        src={`${ART}/objects/sign-board/sign-board.webp`} 
+                        src={`${ART}/objects/sign-board/sign-board.webp`}     
+                        loading="lazy"
+                        decoding="async"
                         alt="" 
                         aria-hidden="true" 
                         className="relative z-10 block h-auto w-full" 
                     />
                     <img 
                         src={`${ART}/objects/tress%20and%20bushes/grass-1.png`} 
+                        loading="lazy"
+                        decoding="async"
                         alt="" 
                         aria-hidden="true" 
                         className="pointer-events-none absolute -bottom-[1%] -right-[5%] z-20 w-[52%] max-w-none" 
@@ -211,12 +227,11 @@ export default function Footer() {
                     </div>
                 </div>
                 <div className="relative flex w-[36%] shrink-0 items-end justify-end gap-0 self-end translate-x-[clamp(10px,2vw,36px)] translate-y-[clamp(8px,2vh,22px)]">
-                    {mailBox && (
                         <div 
                             className="relative z-10" 
                             style={{ 
                                 height : MAILBOX_H , 
-                                width : `calc(${MAILBOX_H} * ${mailBox.w / mailBox.h})`, 
+                                width: `calc(${MAILBOX_H} * ${MAILBOX_RATIO})`,
                                 marginRight: "clamp(-28px,-1.6vw,-8px)" 
                             }}
                         >
@@ -229,6 +244,8 @@ export default function Footer() {
                             />
                             <img 
                                 src={`${ART}/objects/tress%20and%20bushes/bush-2.png`} 
+                                loading="lazy"
+                                decoding="async"
                                 alt="" 
                                 aria-hidden="true" 
                                 className="absolute -bottom-[2%] -left-[26%] z-0 w-[150%] max-w-none" 
@@ -242,7 +259,9 @@ export default function Footer() {
                                 style={{ transform: "translateY(-clamp(90px,10vh,130px))" }}
                             >
                                 <img 
-                                    src={mailBox.url} 
+                                    src={MAILBOX_SRC} 
+                                    loading="lazy"
+                                    decoding="async"
                                     alt="A red mailbox" 
                                     className="block h-full w-full" 
                                     style={{ 
@@ -262,6 +281,8 @@ export default function Footer() {
                             </div>
                             <img 
                                 src={`${ART}/objects/tress%20and%20bushes/grarss-2.png`} 
+                                loading="lazy"
+                                decoding="async"
                                 alt="" 
                                 aria-hidden="true" 
                                 className="pointer-events-none absolute -bottom-[1%] left-[16%] z-20 w-[68%] max-w-none" 
@@ -271,13 +292,12 @@ export default function Footer() {
                                 }} 
                             />
                         </div>
-                    )}
-                    {house && (
+
                         <div 
                             className="relative z-0" 
                             style={{ 
                                 height: HOUSE_H, 
-                                width: `calc(${HOUSE_H} * ${house.w / house.h})` 
+                                width: `calc(${HOUSE_H} * ${HOUSE_RATIO})`,
                             }}
                         >
                             <div 
@@ -289,19 +309,25 @@ export default function Footer() {
                             />
                             <img 
                                 src={`${ART}/objects/tress%20and%20bushes/bush-1.png`} 
+                                loading="lazy"
+                                decoding="async"
                                 alt="" 
                                 aria-hidden="true" 
                                 className="absolute -bottom-[1%] -right-[18%] z-0 w-[44%] max-w-none" 
                                 style={{ ...FOLIAGE_BLEND, filter: "drop-shadow(0 8px 8px rgba(35,22,13,.3))" }} 
                             />
                             <img 
-                                src={house.url} 
+                                src={HOUSE_SRC} 
+                                loading="lazy"
+                                decoding="async"
                                 alt="A little house" 
                                 className="relative z-10 block h-full w-full" 
                                 style={{ filter: "drop-shadow(0 12px 10px rgba(0,0,0,.38))" }} 
                             />
                             <img 
                                 src={`${ART}/objects/tress%20and%20bushes/grass-1.png`} 
+                                loading="lazy"
+                                decoding="async"
                                 alt="" 
                                 aria-hidden="true" 
                                 className="pointer-events-none absolute bottom-[0%] left-[7%] z-20 w-[100%] max-w-none" 
@@ -309,13 +335,14 @@ export default function Footer() {
                             />
                             <img 
                                 src={`${ART}/objects/tress%20and%20bushes/bush-2.png`} 
+                                loading="lazy"
+                                decoding="async"
                                 alt="" 
                                 aria-hidden="true" 
                                 className="pointer-events-none absolute bottom-[1%] right-[-8%] z-20 w-[34%] max-w-none" 
                                 style={{ ...FOLIAGE_BLEND, filter: "drop-shadow(0 8px 8px rgba(35,22,13,.34))" }} 
                             />
                         </div>
-                    )}
                 </div>
             </div>
         </footer>
