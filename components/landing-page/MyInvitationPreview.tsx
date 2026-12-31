@@ -7,6 +7,7 @@ import { loadMine } from "@/src/lib/myProjects";
 
 export default function MyInvitationPreview() {
   const [items, setItems] = useState<InvitationSectionProps[]>([]);
+  const [loading , setLoading] = useState(true);
 
   useEffect(() => {
     const refresh = () => {
@@ -17,6 +18,7 @@ export default function MyInvitationPreview() {
         control: project.manageAccess === "password" ? "Password" : "Open",
         createdAt: Date.parse(project.createdAt) || 0,
       })));
+      setLoading(false);
     };
 
     refresh();
@@ -31,7 +33,7 @@ export default function MyInvitationPreview() {
   return (
     <InvitationSection
       title="My invitations"
-      blurb="The newest ones sit on top."
+      blurb="Invitations created by you"
       items={items}
       hrefPrefix="/edit"
       paged
@@ -41,6 +43,7 @@ export default function MyInvitationPreview() {
           <Link href="/create" className="font-bold underline">Create your first</Link>.
         </>
       }
+      loading={loading}
     />
   );
 }

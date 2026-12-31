@@ -58,6 +58,7 @@ export default function CommunityPreview() {
       hrefPrefix="/i"
       cta={{ href: "/community", label: "See everything in the community" }}
       empty={empty}
+      loading={loading}
     />
   );
 }

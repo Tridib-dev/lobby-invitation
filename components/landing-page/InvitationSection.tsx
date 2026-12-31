@@ -1,7 +1,8 @@
 "use client";
-import ProjectCard from "@/features/community/ProjectCard";
 import Link from "next/link";
 import React, { Fragment , useEffect , useState } from "react";
+import ProjectCard , { ProjectCardSkeleton } from "@/features/community/ProjectCard";
+
 
 export type InvitationSectionProps = {
     id : string;
@@ -42,6 +43,7 @@ export default function InvitationSection({
     items,
     hrefPrefix,
     paged = false,
+    loading=false,
     cta,
     empty,
 } :{
@@ -54,6 +56,7 @@ export default function InvitationSection({
         href : string;
         label : string; 
     }
+    loading?: boolean
     empty?: React.ReactNode;
 }) {
     const per = usePerPaper();
@@ -105,14 +108,26 @@ export default function InvitationSection({
                 <p className="mx-auto mb-10 mt-3 max-w-xl text-center text-lg">{blurb}</p>
             )}
 
-            {shown.length === 0 ? (
-                <div className="mt-10 text-center">{empty}</div>
+            {loading ? (
+                <div
+                    className="mt-10 grid grid-cols-2 gap-4 sm:gap-7 lg:grid-cols-3"
+                    aria-busy='true'
+                    aria-label="loading invitations"
+                >
+                    {Array.from({ length : paged ? per : 6 }, (_, index) => (
+                        <ProjectCardSkeleton key={index} />
+                    ))} 
+                </div>
+            ) : shown.length === 0  ? (
+                <div className="mt-10 text-center">
+                    {empty}
+                </div>
             ) : (
                 <div 
-                    key={cur} 
-                    className="grid grid-cols-2 gap-4 sm:gap-7 lg:grid-cols-3" 
-                    style={{ 
-                        animation: "inv-in .4s ease both" 
+                    key={cur}
+                    className="grid grid-cols-2 gap-4 sm:gap-7 lg:grid-cols-3"
+                    style={{
+                        animation : 'inv-in .4s ease both'
                     }}
                 >
                     {shown.map((it) => (
@@ -122,11 +137,11 @@ export default function InvitationSection({
                             title={it.title}
                             visibility={it.viewing === "Password" ? "private" : "public"}
                             manageAccess={
-                            it.control
-                                ? it.control === "Password"
-                                ? "password"
-                                : "public"
-                                : undefined
+                                it.control 
+                                    ?   it.control === "Password"
+                                            ?   "password"
+                                            :   "public" 
+                                    :   undefined
                             }
                             href={`${hrefPrefix}/${it.id}`}
                         />
