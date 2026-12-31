@@ -1,5 +1,9 @@
 import { motion, useReducedMotion, type Transition } from 'motion/react';
 import Link from 'next/link';
+import { useState } from 'react';
+import UseAnimations from 'react-useanimations';
+import mail from 'react-useanimations/lib/mail';
+
 
 
 const FOLDER_SPRING: Transition = {
@@ -60,6 +64,7 @@ const CARDS = [
 
 export function EmptyStateFolder() {
     const reduce = useReducedMotion();
+    const [createHovered, setCreateHovered] = useState(false);
 
     const transition = reduce ? { duration : 0} : FOLDER_SPRING;
 
@@ -77,7 +82,7 @@ export function EmptyStateFolder() {
                 <div className="absolute inset-x-4 bottom-0 h-24 rounded-3xl  shadow-[0_24px_40px_-8px_rgba(90,40,10,0.35)] " />
 
                 <svg className="absolute inset-0" width="300" height="212" aria-hidden>
-                    <path d={BACK} fill="rgba(120,50,40,0.28)" stroke="rgba(255,255,255,0.55)" />
+                    <path d={BACK} fill="rgba(120,50,40,0.28)" stroke="none" />
                 </svg>
 
                 {CARDS.map((card , i) => (
@@ -116,7 +121,7 @@ export function EmptyStateFolder() {
                     />
 
                     <svg className="absolute inset-0 overflow-visible" width="300" height="168" aria-hidden>
-                        <path d={FRONT} fill="none" stroke="rgba(255,255,255,0.85)" strokeWidth="1.25" />
+                        <path d={FRONT} fill="none" stroke="rgba(255,255,255,0.4)" strokeWidth="1.25" />
                     </svg>
 
                     <div className="absolute bottom-5 left-6 text-white [text-shadow:0_1px_6px_rgba(40,10,5,0.55)]">
@@ -135,8 +140,11 @@ export function EmptyStateFolder() {
 
             <Link
                 href="/create"
-                className="mt-6 inline-flex min-h-14 w-48 items-center justify-center rounded-xl  bg-[#96430f] px-6 py-3 text-base font-semibold text-white transition hover:bg-[#77350e] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#fff3d6]"
+                className="mt-6 inline-flex min-h-14 w-56 items-center justify-center gap-2 whitespace-nowrap rounded-xl  bg-[#8a4a1f] px-5 py-3 text-base font-semibold text-white transition hover:bg-[#b65709] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#fff3d6] "
+                onPointerEnter={() => setCreateHovered(true)}
+                onPointerLeave={() => setCreateHovered(false)}
             >
+                <UseAnimations animation={mail} interaction="click-toggle" active={createHovered} size={24} />
                 Create invitation
             </Link>
 
