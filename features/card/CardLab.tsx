@@ -17,8 +17,8 @@ import {
 
 const SAMPLE: CardTexts = {
   guest: "Dear Guest",
-  title: "Tridib weds Tiyas",
-  date: "Thursday, 10 December 2026 at 5:00 pm",
+  title: "just an invitation",
+  date: "Thursday, 25 December 1857 at 5:00 pm",
   location: "Hayatt, Salt Lake, Kolkata",
   note: "We would be honoured by your presence.",
   host: "the families",

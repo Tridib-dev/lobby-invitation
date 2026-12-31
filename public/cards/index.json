@@ -1,6 +1,13 @@
 {
   "items": [
     {
+      "id": "crossroads",
+      "name": "crossroads",
+      "genre": "crossroads",
+      "aspect": 0.8,
+      "bg": "/cards/crossroads/bg.webp"
+    },
+    {
       "id": "nature-1",
       "name": "nature-1",
       "genre": "wedding",

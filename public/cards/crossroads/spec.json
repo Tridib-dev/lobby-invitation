@@ -1,0 +1,213 @@
+{
+  "v": 1,
+  "id": "crossroads",
+  "name": "crossroads",
+  "genre": "crossroads",
+  "aspect": 0.8,
+  "bg": {
+    "color": "#f4ecdc",
+    "src": "/cards/crossroads/bg.webp"
+  },
+  "layers": [
+    {
+      "id": "l1",
+      "src": "/cards/crossroads/berlin.webp",
+      "x": 74.3,
+      "y": 4.8,
+      "w": 15.5,
+      "rotate": 0,
+      "z": 1,
+      "motion": {
+        "kind": "none",
+        "amount": 2,
+        "duration": 6,
+        "delay": 0
+      },
+      "parallax": 0
+    },
+    {
+      "id": "l2",
+      "src": "/cards/crossroads/bridge.webp",
+      "x": 48.9,
+      "y": 76.7,
+      "w": 105,
+      "rotate": 0,
+      "z": 8,
+      "motion": {
+        "kind": "none",
+        "amount": 2,
+        "duration": 6,
+        "delay": 0
+      },
+      "parallax": 0
+    },
+    {
+      "id": "l3",
+      "src": "/cards/crossroads/rome.webp",
+      "x": 90.5,
+      "y": 5.1,
+      "w": 15.5,
+      "rotate": 0,
+      "z": 3,
+      "motion": {
+        "kind": "none",
+        "amount": 2,
+        "duration": 6,
+        "delay": 0
+      },
+      "parallax": 0
+    },
+    {
+      "id": "l4",
+      "src": "/cards/crossroads/track.webp",
+      "x": 51.1,
+      "y": 92.4,
+      "w": 102,
+      "rotate": 0,
+      "z": 4,
+      "motion": {
+        "kind": "none",
+        "amount": 2,
+        "duration": 6,
+        "delay": 0
+      },
+      "parallax": 0
+    },
+    {
+      "id": "l6",
+      "src": "/cards/crossroads/train-front.webp",
+      "x": 8.8,
+      "y": 15.4,
+      "w": 16.5,
+      "rotate": 0,
+      "z": 6,
+      "motion": {
+        "kind": "none",
+        "amount": 2,
+        "duration": 6,
+        "delay": 0
+      },
+      "parallax": 0
+    },
+    {
+      "id": "l7",
+      "src": "/cards/crossroads/train.webp",
+      "x": 58.6,
+      "y": 69.3,
+      "w": 63,
+      "rotate": 0,
+      "z": 7,
+      "motion": {
+        "kind": "drift",
+        "amount": 20,
+        "duration": 6,
+        "delay": 0
+      },
+      "parallax": 2
+    },
+    {
+      "id": "l8",
+      "src": "/cards/crossroads/train-front-1.webp",
+      "x": 49.3,
+      "y": 35.1,
+      "w": 28,
+      "rotate": 0,
+      "z": 7,
+      "motion": {
+        "kind": "none",
+        "amount": 2,
+        "duration": 6,
+        "delay": 0
+      },
+      "parallax": 0
+    }
+  ],
+  "slots": [
+    {
+      "align": "center",
+      "color": "#fbfd81",
+      "weight": 400,
+      "upper": false,
+      "z": 100,
+      "key": "greeting",
+      "x": 50,
+      "y": 12.5,
+      "w": 71,
+      "size": 3.8,
+      "font": "serif"
+    },
+    {
+      "align": "center",
+      "color": "#d8df81",
+      "weight": 700,
+      "upper": false,
+      "z": 100,
+      "key": "title",
+      "x": 50.4,
+      "y": 21.5,
+      "w": 66,
+      "size": 7.1,
+      "font": "serif"
+    },
+    {
+      "align": "center",
+      "color": "#fbfed7",
+      "weight": 400,
+      "upper": false,
+      "z": 100,
+      "key": "date",
+      "x": 49.4,
+      "y": 58.1,
+      "w": 44,
+      "size": 3.2,
+      "font": "serif"
+    },
+    {
+      "align": "center",
+      "color": "#ffffff",
+      "weight": 400,
+      "upper": false,
+      "z": 100,
+      "key": "location",
+      "x": 50,
+      "y": 64,
+      "w": 33,
+      "size": 2.4,
+      "font": "serif"
+    },
+    {
+      "align": "center",
+      "color": "#ffffff",
+      "weight": 400,
+      "upper": false,
+      "z": 100,
+      "key": "note",
+      "x": 49.7,
+      "y": 42.9,
+      "w": 55,
+      "size": 2.5,
+      "font": "tanker"
+    },
+    {
+      "align": "center",
+      "color": "#ffffff",
+      "weight": 400,
+      "upper": false,
+      "z": 100,
+      "key": "host",
+      "x": 49.5,
+      "y": 93.2,
+      "w": 32,
+      "size": 2.1,
+      "font": "serif"
+    }
+  ],
+  "source": [
+    {
+      "author": "",
+      "url": "",
+      "licence": "",
+      "changes": ""
+    }
+  ]
+}
