@@ -59,9 +59,15 @@ export default function Leaves({
                     <div key={i} style={{ position : "absolute" , left : 0 , top : `${r(i, seed + 3) * 85}%` , animation : `leaf-x ${dur}s linear ${-r(i, seed + 9) * dur}s infinite` }}>
                         <img 
                             src={LEAVES[i % LEAVES.length]} 
-                            alt="" style={{ width : 22 + r(i,seed + 5) * 34 , 
-                            display : "block" , 
-                            animation : `leaf-y ${sway}s ease-in-out ${-r(i, seed + 2) * sway}s infinite` }} />
+                            alt="" 
+                            loading="lazy"
+                            decoding="async"
+                            style={{ 
+                                width : 22 + r(i,seed + 5) * 34 ,
+                                display : "block" , 
+                                animation : `leaf-y ${sway}s ease-in-out ${-r(i, seed + 2) * sway}s infinite` 
+                            }} 
+                        />
                     </div>
                 );
             })}

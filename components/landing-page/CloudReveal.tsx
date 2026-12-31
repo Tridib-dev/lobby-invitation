@@ -75,6 +75,7 @@ export default function CloudReveal() {
         }}
         >
         {CLOUDS.map((cloud, i) => (
+            // eslint-disable-next-line @next/next/no-img-element
             <img
                 key={i}
                 ref={(el) => {
@@ -82,6 +83,8 @@ export default function CloudReveal() {
                 }}
                 src={`${DIR}/cloud-${cloud.f}.webp`}
                 alt=""
+                loading="lazy"
+                decoding="async"
                 style={{
                     position: "absolute",
                     left: cloud.from === "left" ? `${cloud.x}vw` : undefined,
