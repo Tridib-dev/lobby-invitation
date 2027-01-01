@@ -14,7 +14,11 @@ export default function SiteNavigation() {
     const pathName = usePathname();
     const [ createHovered , setCreateHovered ] = useState(false);
 
-    const hidden = pathName === '/create' || pathName.startsWith("/i/") || pathName.startsWith("/edit/");
+    const hidden = 
+        pathName === '/create' 
+        || pathName.startsWith("/i/") 
+        || pathName.startsWith("/edit/")
+        || pathName.startsWith("/community");
 
     if(hidden) return null;
 
