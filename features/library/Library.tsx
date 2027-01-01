@@ -4,6 +4,8 @@ import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import InputBox from "@/components/InputBox";
 import { KEY , removeMine , type SavedProject } from "@/src/lib/myProjects";
 import ProjectCard, { ProjectCardSkeleton } from "../community/ProjectCard";
+import { EmptyStateFolder } from "@/components/landing-page/EmptyStateFolder";
+
 
 
 type Visibility = "all" | "public" | "private" ;
@@ -194,16 +196,17 @@ export default function Library () {
             {loading ? (
                 <div className="grid gap-4 sm:grid-cols-2" aria-hidden="true">
                     {Array.from({ length : pageSize } , (_, index) => (
-                        <ProjectCardSkeleton key="index" />
+                        <ProjectCardSkeleton key={index} />
                     ))} 
                 </div>
             ) : shown.length === 0 ? (
-                <p className="text-center text-sm text-white/75">
-                    {projects.length === 0 
-                        ? "You haven't created any invitations yet"
-                        : "No invitations match your search or filters"
-                    }
-                </p>                
+                projects.length === 0 ? (
+                    <EmptyStateFolder />
+                ) : (
+                    <p className="text-center text-sm text-white/75">
+                        No invitations match your search or filters
+                    </p>
+                )
             ) : (
                 <div className="grid gap-4 sm:grid-cols-2">
                     {shown.map((p) => (
