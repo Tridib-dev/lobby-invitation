@@ -29,11 +29,12 @@ export default function SiteNavigation() {
                 <Link className="site-nav-brand" href="/" aria-label="Lobby invitations home">
                     <Image 
                         className="site-nav-logo"
-                        src="/next.svg"
-                        alt="Next js"
-                        width={92}
-                        height={19}
+                        src="/logo.svg"
+                        alt=""
+                        width={50}
+                        height={50}
                     />
+                    <span className="site-nav-wordmark" >Lobby Invitations</span>
                 </Link>
 
                 <div className="site-nav-links">

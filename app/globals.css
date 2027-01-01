@@ -60,7 +60,8 @@ html.landing-hide-scrollbar::-webkit-scrollbar {
   z-index: 110;
   top: 16px;
   left: 50%;
-  width: min(92vw, 840px);
+  width: min(100% - 64px);
+  max-width: 1440px;
   transform: translateX(-50%);
 }
 
@@ -90,11 +91,27 @@ html.landing-hide-scrollbar::-webkit-scrollbar {
 
 .site-nav-brand {
   min-height: 38px;
+  gap: 4px;
+  color: white;
+  text-decoration: none;
 }
 
 .site-nav-logo {
   filter : brightness(0) invert(1);
+  width: 42px;
+  height: 42px;
+  object-fit: contain;
 }
+
+
+.site-nav-wordmark {
+  font-family: var(--font-lora), Georgia, serif;
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  white-space: nowrap;
+}
+
 
 .site-nav-links {
   gap: clamp(12px, 2vw, 22px);
