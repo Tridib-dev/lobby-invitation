@@ -4,11 +4,15 @@
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-
+import { useState } from "react";
+import mail from "react-useanimations/lib/mail";
+import CreateInvitationButton from "@/components/CreateInvitationButton";
+import UseAnimations from "react-useanimations";
 
 
 export default function SiteNavigation() {
     const pathName = usePathname();
+    const [ createHovered , setCreateHovered ] = useState(false);
 
     const hidden = pathName === '/create' || pathName.startsWith("/i/") || pathName.startsWith("/edit/");
 
@@ -32,7 +36,24 @@ export default function SiteNavigation() {
                     {/* Gonna build the library next it will contain thgee page wityh my invitations */}
                     <Link href="/">Library</Link> 
                     <Link href="/community">Community</Link>
-                    <Link className="site-nav-cta" href="/create">Explore</Link>
+                    <div 
+                        className="site-nav-create" 
+                        onPointerEnter={() => setCreateHovered(true)} 
+                        onPointerLeave={() => setCreateHovered(false)}
+                    >
+                        <CreateInvitationButton href="/create">
+                            <span className="flex w-full items-center justify-center gap-2 whitespace-nowrap">
+                                <UseAnimations
+                                    animation={mail}
+                                    interaction="click-toggle"
+                                    active={createHovered}
+                                    size={24}
+                                    aria-hidden='true'
+                                />
+                                Create Invitation
+                            </span>
+                        </CreateInvitationButton>
+                    </div>
                 </div>
             </nav>
         </header>

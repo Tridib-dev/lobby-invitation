@@ -152,7 +152,7 @@ export default function Hero() {
                       animation={mail}
                       interaction="click-toggle"
                       active={createHovered}
-                      size={24}
+                      size={32}
                       aria-hidden='true'
                     />
                     Create Invitation

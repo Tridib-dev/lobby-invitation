@@ -109,6 +109,13 @@ html.landing-hide-scrollbar::-webkit-scrollbar {
 }
 
 
+.site-nav-links > a {
+  font-size: 16px;
+  font-weight: 600;
+}
+
+
+
 .site-nav-links a:hover {
   opacity: 0.75;
 }
@@ -131,6 +138,14 @@ html.landing-hide-scrollbar::-webkit-scrollbar {
   outline-offset: 3px;
 }
 
+.site-nav-create {
+  width: 170px;
+  height: 42px;
+  flex: 0 0 auto;
+}
+
+
+
 @media (max-width: 520px) {
   .site-nav-wrap { 
     top : 10px;
@@ -151,8 +166,16 @@ html.landing-hide-scrollbar::-webkit-scrollbar {
     min-height: 34px;
   }
 
+  .site-nav-links > a {
+    font-size: 12px;
+  }
+
   .site-nav-links .site-nav-cta {
     padding: 0 9px;
+  }
+  .site-nav-create {
+    width: 145px;
+    height: 36px;
   }
 }
 
