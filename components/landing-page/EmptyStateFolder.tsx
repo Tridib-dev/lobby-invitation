@@ -140,7 +140,7 @@ export function EmptyStateFolder() {
 
             <Link
                 href="/create"
-                className="mt-15 inline-flex min-h-14 w-56 items-center justify-center gap-2 whitespace-nowrap rounded-xl  bg-[#442D20] px-5 py-3 text-base font-semibold text-white transition hover:bg-[#DECAA9] hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#fff3d6] "
+                className="mt-25 inline-flex min-h-14 w-56 items-center justify-center gap-2 whitespace-nowrap rounded-xl  bg-[#442D20] px-5 py-3 text-base font-semibold text-white transition hover:bg-[#DECAA9] hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#fff3d6] "
                 onPointerEnter={() => setCreateHovered(true)}
                 onPointerLeave={() => setCreateHovered(false)}
             >
