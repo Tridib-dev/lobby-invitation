@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import CreateInvitationButton from "@/components/CreateInvitationButton";
-import { CirclePlus } from "lucide-react";
+import UseAnimations from 'react-useanimations';
+import mail from 'react-useanimations/lib/mail';
 
 const ART = "/art/parallax";
 
@@ -33,7 +34,8 @@ const fadeTop = (pct: number) => {
 
 export default function Hero() {
   const els = useRef<Record<string, HTMLElement | null>>({});
-
+  const [createHovered , setCreateHovered] = useState(false);
+  
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     let raf = 0;
@@ -131,7 +133,10 @@ export default function Hero() {
                 filter: "drop-shadow(0 10px 8px rgba(43,38,34,0.28))" 
               }} 
             />
-            <div style={{ 
+            <div 
+              onPointerEnter={() => setCreateHovered(true)}
+              onPointerLeave={() => setCreateHovered(false)}
+              style={{ 
                     position : "absolute" , 
                     left : `${PLAQUE.x}%`,
                     top : `${PLAQUE.y}%`,
@@ -143,7 +148,13 @@ export default function Hero() {
            >
                 <CreateInvitationButton href="/create" >
                   <span className="flex w-full items-center justify-center gap-2 whitespace-nowrap">
-                    <CirclePlus size={20} />
+                    <UseAnimations
+                      animation={mail}
+                      interaction="click-toggle"
+                      active={createHovered}
+                      size={24}
+                      aria-hidden='true'
+                    />
                     Create Invitation
                   </span>
                 </CreateInvitationButton>
