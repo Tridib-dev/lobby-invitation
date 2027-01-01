@@ -67,7 +67,7 @@ html.landing-hide-scrollbar::-webkit-scrollbar {
 .site-nav{
   display: flex;
   min-height: 56px;
-  align-items: centre;
+  align-items: center;
   justify-content: space-between;
   gap: 20px;
   padding: 7px 8px 7px 14px;
@@ -151,7 +151,7 @@ html.landing-hide-scrollbar::-webkit-scrollbar {
     min-height: 34px;
   }
 
-  .site-nav-links .sitee-nav-cta {
+  .site-nav-links .site-nav-cta {
     padding: 0 9px;
   }
 }
