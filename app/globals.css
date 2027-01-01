@@ -60,7 +60,7 @@ html.landing-hide-scrollbar::-webkit-scrollbar {
   z-index: 110;
   top: 16px;
   left: 50%;
-  width: min(100% - 64px);
+  width: 94vw;
   max-width: 1440px;
   transform: translateX(-50%);
 }
