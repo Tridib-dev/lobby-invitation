@@ -119,7 +119,7 @@ const StyledWrapper = styled.div`
     width: 100%;
     height: 64px;
     background: linear-gradient(145deg, #a77b5a, #825e41);
-    border: 1px solid rgba(245, 223, 187, 0.25);
+    border: none;
     border-radius: 4px;
     box-shadow:
       inset 0 0 10px rgba(0, 0, 0, 0.6),

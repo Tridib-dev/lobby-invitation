@@ -121,13 +121,13 @@ export default function Community(){
     },[query]);
 
     return (
-        <section className="space-y-6 pb-24">
+        <section className="space-y-6">
             <label htmlFor="community-search" className="sr-only">Search invitations by title</label>
             <div
                 ref={searchBarRef}
                 className={`sticky top-0 z-40 mx-[-4.35vw] flex justify-center border-b px-[4.35vw] py-3 transition-colors duration-300 sm:static sm:mx-0 sm:border-b-0 sm:bg-transparent sm:px-0 sm:py-0 sm:shadow-none sm:backdrop-blur-none ${
                     searchStuck
-                        ? "border-[#f5dfbb]/15 bg-[#704b33]/40 shadow-md backdrop-blur-md"
+                        ? "border-transparent bg-[#704b33]/40 shadow-md backdrop-blur-md"
                         : "border-transparent bg-transparent shadow-none backdrop-blur-none"
                 }`}
             >
@@ -253,7 +253,7 @@ export default function Community(){
                         className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full px-3 py-2 text-sm text-[#fff3d6] transition hover:bg-[#f5dfbb]/10 disabled:cursor-not-allowed disabled:opacity-40"
                     >
                         <ChevronLeft size={25} />
-                        <span className="hidden sm:inline">Previous</span>
+                        <span className="hidden sm:inline">Prev</span>
                     </button>
 
                     {getPageNumbers(currentPage, totalPages).map((page, index) =>

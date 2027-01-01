@@ -21,12 +21,15 @@ export default function CommunityPage() {
           <Home size={30} aria-hidden="true" />
       </Link>
 
-      <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10">
+      <div aria-hidden="true" className="pointer-events-none fixed inset-0 -z-10">
         <div
           className="absolute inset-0 bg-cover bg-center"
           style={{ backgroundImage: "url('/art/parallax/sky-2.jpg')" }}
         />
-        <div className="absolute inset-0 bg-gradient-to-b from-[#30241f]/35 via-[#8e4937]/35 to-[#d98b5b]/75" />
+        <div className="absolute inset-0 bg-linear-to-b from-[#30241f]/35 via-[#8e4937]/35 to-[#d98b5b]/75" />
+      </div>
+      <div aria-hidden="true" className="pointer-events-none fixed inset-0 -z-10">
+
         <img
           src="/art/parallax/potential-bg-trees-bg.png"
           alt=""
