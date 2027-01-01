@@ -4,6 +4,7 @@ import "./globals.css";
 import localFont from "next/font/local";
 import StyledComponentsRegistry from "@/components/StyledComponentsRegistry";
 import NextTopLoader from 'nextjs-toploader';
+import SiteNavigation from "@/components/SiteNavigation.";
 
 
 
@@ -93,7 +94,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           height={3} 
           showSpinner={false}
         />
-        <StyledComponentsRegistry>{children}</StyledComponentsRegistry>
+        <StyledComponentsRegistry>
+          <SiteNavigation />
+          {children}
+        </StyledComponentsRegistry>
       </body>
     </html>
   );
