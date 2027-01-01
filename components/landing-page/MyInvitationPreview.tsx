@@ -32,16 +32,18 @@ export default function MyInvitationPreview() {
   }, []);
 
   return (
-    <InvitationSection
-      title="My invitations"
-      blurb="Invitations created by you"
-      items={items}
-      hrefPrefix="/edit"
-      paged
-      empty={
-        <EmptyStateFolder />
-      }
-      loading={loading}
-    />
+    <div id="library" className="scroll-mt-24">
+      <InvitationSection
+        title="My invitations"
+        blurb="Invitations created by you"
+        items={items}
+        hrefPrefix="/edit"
+        paged
+        empty={
+          <EmptyStateFolder />
+        }
+        loading={loading}
+      />
+    </div>
   );
 }

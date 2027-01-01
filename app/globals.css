@@ -55,6 +55,108 @@ html.landing-hide-scrollbar::-webkit-scrollbar {
 }
 
 
+.site-nav-wrap {
+  position : fixed;
+  z-index: 110;
+  top: 16px;
+  left: 50%;
+  width: min(92vw, 840px);
+  transform: translateX(-50%);
+}
+
+.site-nav{
+  display: flex;
+  min-height: 56px;
+  align-items: centre;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 7px 8px 7px 14px;
+  border: 1px solid rgb(255 255 255 / 9%);
+  border-radius: 13px;
+  background: #080808;
+  color: white;
+  box-shadow: 0 8px 30px rgb(0 0 0 / 19%);
+  font-size: 13px;
+  font-weight : 650;
+}
+
+
+.site-nav-brand,
+.site-nav-links,
+.site-nav-links a {
+  display: flex;
+  align-items: center;  
+}
+
+.site-nav-brand {
+  min-height: 38px;
+}
+
+.site-nav-logo {
+  filter : brightness(0) invert(1);
+}
+
+.site-nav-links {
+  gap: clamp(12px, 2vw, 22px);
+}
+
+.site-nav-links a {
+  min-height: 38px;
+  align-items: center;
+  justify-content: center;
+  white-space: nowrap;
+  transition: opacity 160ms ease, background-color 160ms ease;
+}
+
+
+.site-nav-links a:hover {
+  opacity: 0.75;
+}
+
+.site-nav-links .site-nav-cta {
+  gap: 5px;
+  padding : 0 13px;
+  border-radius: 9px;
+  background: #1712f5;
+}
+
+
+.site-nav-links .site-nav-cta:hover {
+  background: #302bff;
+  opacity: 1;
+}
+
+.site-nav a:focus-visible {
+  outline: 2px solid #c8c5ff;
+  outline-offset: 3px;
+}
+
+@media (max-width: 520px) {
+  .site-nav-wrap { 
+    top : 10px;
+    width: calc(100vw - 20px);
+  }
+
+  .site-nav {
+    gap: 8px;
+    padding-left: 10px;
+    font-size: 11px;
+  }
+
+  .site-nav-links { 
+    gap: 9px; 
+  }
+
+  .site-nav-links a {
+    min-height: 34px;
+  }
+
+  .site-nav-links .sitee-nav-cta {
+    padding: 0 9px;
+  }
+}
+
+
 @keyframes preview-shimmer {
   100% { 
     transform: translateX(100%); 
