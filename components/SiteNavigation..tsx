@@ -18,7 +18,8 @@ export default function SiteNavigation() {
         pathName === '/create' 
         || pathName.startsWith("/i/") 
         || pathName.startsWith("/edit/")
-        || pathName.startsWith("/community");
+        || pathName.startsWith("/community")
+        || pathName.startsWith("/library");
 
     if(hidden) return null;
 
@@ -37,8 +38,7 @@ export default function SiteNavigation() {
 
                 <div className="site-nav-links">
                     <Link href="/">Home</Link>
-                    {/* Gonna build the library next it will contain thgee page wityh my invitations */}
-                    <Link href="/">Library</Link> 
+                    <Link href="/library">Library</Link> 
                     <Link href="/community">Community</Link>
                     <div 
                         className="site-nav-create" 
